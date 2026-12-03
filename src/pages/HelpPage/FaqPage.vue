@@ -21,7 +21,7 @@ const search = ref(''),
   <main class="public-page faq-page">
     <div class="shell">
       <header v-enter-view class="public-heading">
-        <span class="eyebrow"><i></i>FAQ</span>
+        <span class="eyebrow"><i></i>{{ $t('footerCopy.faqLink') }}</span>
         <h1>{{ t('faq') }}</h1>
         <p>{{ t('v2.faqIntro') }}</p>
       </header>

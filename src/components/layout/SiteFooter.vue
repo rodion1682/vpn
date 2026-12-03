@@ -57,10 +57,9 @@ const year = computed(
         <div class="footer-brand">
           <SiteLogo />
           <p>
-            VPN, собранный под вас: срок, страны, устройства и трафик.<span
-              class="desktop-brand-copy"
-            >
-              Подключение в Happ и Hiddify.</span
+            {{ $t('footerCopy.description') }}
+            <span class="desktop-brand-copy">
+              {{ $t('footerCopy.clients') }}</span
             >
           </p>
           <div class="social-links">
@@ -81,8 +80,9 @@ const year = computed(
         </div>
         <nav :aria-label="t('v2.nav')">
           <h2>{{ t('v2.nav') }}</h2>
-          <RouterLink to="/">{{ t('home') }}</RouterLink><RouterLink to="/faq"
-            >FAQ</RouterLink
+          <RouterLink to="/">{{ t('home') }}</RouterLink><RouterLink
+            to="/faq"
+            >{{ $t('footerCopy.faqLink') }}</RouterLink
           ><RouterLink to="/how-it-works">{{ t('v2.guide') }}</RouterLink
           ><RouterLink to="/contacts">{{ t('v2.contact') }}</RouterLink
           ><RouterLink to="/account/buy">{{ t('v2.buy') }}</RouterLink>
@@ -101,7 +101,9 @@ const year = computed(
           <h2>{{ t('v2.company') }}</h2>
           <dl>
             <div v-for="[key, value] in details" :key="key">
-              <dt>{{ key === 'phone' ? 'Телефон' : t('v2.' + key) }}</dt>
+              <dt>
+                {{ key === 'phone' ? $t('payer.phone') : t('v2.' + key) }}
+              </dt>
               <dd>{{ value }}</dd>
             </div>
             <div v-if="site.supportEmail">
@@ -137,15 +139,13 @@ const year = computed(
             /><template v-else>{{ m.title }}</template></b
           >
           <p>
-            Оплата проходит на стороне платёжной системы. Покупки оплачиваются с
-            внутреннего баланса.
+            {{ $t('footerCopy.paymentInfo') }}
           </p>
         </div></template
       >
       <div class="footer-bottom">
         <p v-if="!compact" class="footer-note">
-          Для подключения требуется приложение Happ или Hiddify. Доступность VPN
-          зависит от устройства и сети.
+          {{ $t('footerCopy.requirements') }}
         </p>
         <div class="footer-credit">
           © {{ year }} TunnelVPN<template v-if="!compact"

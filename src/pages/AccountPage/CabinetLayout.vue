@@ -76,7 +76,8 @@ onScopeDispose(() => account.$reset())
         <div class="side-foot">
           <RouterLink to="/contacts" class="side-support"
             ><SvgIcon :icon="InfoIcon" /><span
-              >Поддержка<small v-if="site.supportEmail">{{
+              >{{ $t('support')
+              }}<small v-if="site.supportEmail">{{
                 site.supportEmail
               }}</small></span
             ></RouterLink

@@ -9,7 +9,7 @@ import { useDisplay } from '@/composables/useDisplay'
 import { useBuilder } from '@/features/subscription/builder'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import OptionBlock from '../OptionBlock.vue'
-import { locationRegion, regionNames } from '@/features/subscription/regions'
+import { locationRegion, regionName } from '@/features/subscription/regions'
 import LocationChoice from './LocationChoice.vue'
 
 const store = useBuilder()
@@ -51,7 +51,7 @@ const filtered = computed(() => {
         row.country_name,
         row.city,
         row.country_code,
-        regionNames[locationRegion(row)],
+        regionName(locationRegion(row), t),
       ].some(text => text?.toLocaleLowerCase().includes(term)),
     )
 })
@@ -81,7 +81,7 @@ function chipName(row) {
     <template #hint
       ><span class="desktop-country-hint">{{ includedHint }}</span
       ><span class="phone-country-count"
-        >Базовых стран: {{ included.length }}</span
+        >{{ $t('countryPicker.baseCountries') }} {{ included.length }}</span
       ></template
     >
     <BaseAsyncNotice
@@ -100,15 +100,17 @@ function chipName(row) {
         />
       </div>
       <div v-if="regions.length" class="filter-links">
-        <BaseButton variant="pill" :aria-pressed="!region" @click="region = ''"
-          >Все</BaseButton
-        ><BaseButton
+        <BaseButton
+          variant="pill"
+          :aria-pressed="!region"
+          @click="region = ''"
+          >{{ $t('v2.filters.all') }}</BaseButton><BaseButton
           v-for="code in regions"
           :key="code"
           variant="pill"
           :aria-pressed="region === code"
           @click="region = code"
-          >{{ regionNames[code] || code }}
+          >{{ regionName(code, t) }}
           <small>{{
             store.locations.filter(row => locationRegion(row) === code).length
           }}</small></BaseButton
@@ -146,8 +148,10 @@ function chipName(row) {
         @click="expanded = !expanded"
         >{{
           expanded
-            ? 'Свернуть список'
-            : 'Показать ещё ' + t('v2.countryCount', filtered.length - 6)
+            ? $t('countryPicker.collapse')
+            : $t('countryPicker.showMore') +
+              ' ' +
+              t('v2.countryCount', filtered.length - 6)
         }}</BaseButton
       >
     </template>

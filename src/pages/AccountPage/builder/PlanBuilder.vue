@@ -62,7 +62,7 @@ const store = useBuilder()
           <div class="glass info-card">
             <SvgIcon :icon="InfoIcon" />
             <p>
-              После оплаты ссылка и QR-код появятся в разделе «Подключение».
+              {{ $t('builderHelp.activation') }}
             </p>
           </div>
         </aside>

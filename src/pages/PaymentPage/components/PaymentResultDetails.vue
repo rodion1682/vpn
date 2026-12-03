@@ -14,8 +14,7 @@ const { t, money } = useDisplay()
 <template>
   <h2 v-if="status !== 'failed'" role="status">{{ t(status) }}</h2>
   <p v-if="status === 'failed'">
-    Не удалось пополнить баланс. Попробуйте ещё раз или выберите другой способ
-    оплаты.
+    {{ $t('paymentResult.cannotFund') }}
   </p>
   <div v-if="payment?.id" class="key-row">
     <span>{{ t('payment') }}</span><b>{{ payment.id }}</b>
@@ -24,18 +23,24 @@ const { t, money } = useDisplay()
     <span>{{ t('cab.amount') }}</span><b>{{ money(payment.amount) }}</b>
   </div>
   <div v-if="status === 'failed'" class="key-row">
-    <span>Статус</span><strong class="error-chip" role="status">Ошибка</strong>
+    <span>{{ $t('deposits.status') }}</span><strong
+      class="error-chip"
+      role="status"
+      >{{ $t('deposits.failed') }}</strong
+    >
   </div>
   <p v-if="balanceFailed" role="status">
-    Баланс пока недоступен.
-    <BaseButton @click="emit('reload')">Обновить</BaseButton>
+    {{ $t('paymentResult.balanceUnavailable') }}
+    <BaseButton @click="emit('reload')">{{
+      $t('paymentResult.reload')
+    }}</BaseButton>
   </p>
   <p v-if="funds">{{ t('balance') }} · {{ money(funds) }}</p>
   <BaseButton
     v-if="status === 'failed' || status === 'paymentExpired'"
     variant="primary"
     to="/account/top-ups"
-    >Пополнить ещё раз</BaseButton
+    >{{ $t('paymentResult.fundAgain') }}</BaseButton
   >
 
   <BaseButton v-if="status === 'pending'" @click="emit('reload')">

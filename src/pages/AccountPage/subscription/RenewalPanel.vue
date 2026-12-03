@@ -115,7 +115,7 @@ async function toggle(
       v-if="!overview && sub && plans.length"
       class="renew-period-selector"
     >
-      <legend>Срок автопродления</legend>
+      <legend>{{ $t('renewal.renewalPeriod') }}</legend>
       <div>
         <BaseRadio
           v-for="plan in plans"
@@ -132,7 +132,7 @@ async function toggle(
       </div>
     </fieldset>
     <p v-if="account.nextCharge">
-      Следующее списание
+      {{ $t('renewal.nextCharge') }}
       {{
         new Date(account.nextCharge.at).toLocaleDateString('ru', {
           day: 'numeric',
@@ -141,10 +141,11 @@ async function toggle(
         })
       }}
       · {{ money(account.nextCharge.amount) }}.
-      <span v-if="!overview && account.nextCharge.covered"
-        >Средств достаточно.</span
-      ><span v-else-if="!overview && account.nextCharge.shortfall"
-        >Не хватает {{ money(account.nextCharge.shortfall) }}.</span
+      <span v-if="!overview && account.nextCharge.covered">{{
+        $t('renewal.sufficient')
+      }}</span><span v-else-if="!overview && account.nextCharge.shortfall"
+        >{{ $t('funds.shortfall') }}
+        {{ money(account.nextCharge.shortfall) }}.</span
       >
     </p>
     <div class="funds-row">
@@ -156,9 +157,11 @@ async function toggle(
         :class="{ covered: account.nextCharge.covered }"
         >{{
           account.nextCharge.covered
-            ? '✓ Баланса хватает'
+            ? $t('funds.sufficient')
             : account.nextCharge.shortfall
-              ? 'Не хватает ' + money(account.nextCharge.shortfall)
+              ? $t('funds.shortfall') +
+                ' ' +
+                money(account.nextCharge.shortfall)
               : ''
         }}</small
       >
@@ -172,7 +175,7 @@ async function toggle(
       variant="text"
       class="renew-link"
       to="/account/subscription"
-      >Изменить срок →</BaseButton
+      >{{ $t('renewal.changePeriod') }}</BaseButton
     >
     <BaseButton v-else variant="text" to="/account/top-ups"
       >{{ t('cab.addFunds') }} →</BaseButton

@@ -190,12 +190,12 @@ async function submit() {
       class="shortfall-note"
     >
       <SvgIcon :icon="InfoIcon" /><span
-        >Для покупки не хватает <b>{{ money(shortfall) }}</b>.<template
+        >{{ $t('topUp.shortfall') }} <b>{{ money(shortfall) }}</b>.<template
           v-if="suggestedAmount()"
         >
-          Сумма уже указана.</template
+          {{ $t('topUp.amountPrefilled') }}</template
         >
-        После пополнения подтвердите покупку.</span
+        {{ $t('topUp.confirmAfterFunding') }}</span
       >
     </p>
     <BaseAsyncNotice
@@ -219,10 +219,12 @@ async function submit() {
               currencies.currencies.find(c => c.code === currency)?.symbol ||
               currency
             }}</span>
-            <small id="topup-range"
-              >От {{ money(limits.min_amount) }} до
-              {{ money(limits.max_amount) }}</small
-            >
+            <small id="topup-range">{{
+              t('topUp.range', {
+                minimum: money(limits.min_amount),
+                maximum: money(limits.max_amount),
+              })
+            }}</small>
           </div>
           <div v-if="limits.presets?.length" class="topup-presets">
             <BaseButton
@@ -235,10 +237,10 @@ async function submit() {
           </div>
         </template>
         <div class="currency-field">
-          <span id="topup-currency">Валюта</span>
+          <span id="topup-currency">{{ $t('currency') }}</span>
           <BaseSelect
             v-if="currencies.currencies.length > 1"
-            label="Валюта"
+            :label="$t('currency')"
             :model-value="currencies.selectedCode"
             :options="
               currencies.currencies.map(c => ({ value: c.code, label: c.code }))
@@ -264,11 +266,10 @@ async function submit() {
             ></BaseButton
           >
           <small class="payment-note"
-            ><SvgIcon :icon="LockIcon" /> Данные для оплаты вводятся на странице
-            платёжной системы</small
+            ><SvgIcon :icon="LockIcon" /> {{ $t('topUp.secureEntry') }}</small
           >
         </template>
-        <p v-else>Пополнение в этой валюте недоступно.</p>
+        <p v-else>{{ $t('topUp.unsupportedCurrency') }}</p>
       </fieldset>
     </form>
   </dialog>

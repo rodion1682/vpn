@@ -64,7 +64,7 @@ const details = computed(() =>
               <div v-for="[key, value] in details" :key="key">
                 <dt>
                   <SvgIcon :icon="icons[key]" />{{
-                    key === 'phone' ? 'Телефон' : t('v2.' + key)
+                    key === 'phone' ? $t('payer.phone') : t('v2.' + key)
                   }}
                 </dt>
                 <dd>
@@ -76,10 +76,11 @@ const details = computed(() =>
             </dl>
           </section>
           <section v-enter-view class="glass">
-            <h2><SvgIcon :icon="InfoIcon" /> Быстрее всего</h2>
+            <h2>
+              <SvgIcon :icon="InfoIcon" /> {{ $t('contactPage.fastest') }}
+            </h2>
             <p>
-              Если вопрос о платеже, укажите его номер из истории пополнений.
-              Это поможет найти операцию.
+              {{ $t('contactPage.paymentHelp') }}
             </p>
           </section>
         </aside>

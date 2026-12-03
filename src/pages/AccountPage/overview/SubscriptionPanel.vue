@@ -11,11 +11,11 @@ const term = computed(
   () =>
     periodLabel(sub.value) ||
     {
-      week: '1 неделя',
-      month: '1 месяц',
-      quarter: '3 месяца',
-      half_year: '6 месяцев',
-      year: '12 месяцев',
+      week: t('subscriptionHero.week'),
+      month: t('subscriptionHero.month'),
+      quarter: t('subscriptionHero.threeMonths'),
+      half_year: t('subscriptionHero.sixMonths'),
+      year: t('subscriptionHero.year'),
     }[sub.value?.period] ||
     '',
 )
@@ -47,7 +47,11 @@ const totalDays = computed(() =>
         {{ sub.tier }}<template v-if="term"> · {{ term }}</template>
       </p>
       <h2>
-        {{ sub.status === 'active' ? 'Активна до' : t('until') }}
+        {{
+          sub.status === 'active'
+            ? $t('subscriptionHero.activeUntil')
+            : t('until')
+        }}
         {{
           new Date(sub.expires_at)
             .toLocaleDateString(locale, {
@@ -62,7 +66,7 @@ const totalDays = computed(() =>
         <div>
           <span>{{ t('cab.available') }} </span>
           <b>{{ t('cab.days', sub.days_left) }}</b><small v-if="totalDays > 0"
-            >из {{ totalDays }}</small
+            >{{ $t('overviewCounts.of') }} {{ totalDays }}</small
           >
         </div>
         <progress
@@ -74,30 +78,36 @@ const totalDays = computed(() =>
       </div>
       <div class="subscription-tags">
         <span>{{ t('v2.countryCount', sub.locations?.length ?? 0) }}</span><span
-          >до {{ sub.device_limit }} устройств</span
-        ><span>{{ trafficLabel(sub.traffic_package_gb) }} / мес</span
+          >{{ $t('topUp.to') }} {{ sub.device_limit }}
+          {{ $t('subscriptionHero.devices') }}</span
+        ><span
+          >{{ trafficLabel(sub.traffic_package_gb) }}
+          {{ $t('subscriptionHero.perMonth') }}</span
         ><span class="tier-tag">{{ sub.tier }}</span>
       </div>
       <div class="subscription-actions">
-        <BaseButton to="/account/subscription" variant="primary"
-          >Продлить</BaseButton
-        >
-        <BaseButton v-if="sub.status === 'active'" to="/account/countries"
-          >＋ Докупить опции</BaseButton
-        >
+        <BaseButton to="/account/subscription" variant="primary">{{
+          $t('subscriptionHero.renew')
+        }}</BaseButton>
+        <BaseButton v-if="sub.status === 'active'" to="/account/countries">{{
+          $t('subscriptionHero.buyOptions')
+        }}</BaseButton>
       </div>
     </div>
   </section>
   <section v-enter-view v-else class="glass account-panel no-subscription">
     <span class="eyebrow"><i></i>{{ t('noSub') }}</span>
-    <h2>Соберите<br /><em>свою подписку</em></h2>
+    <h2>
+      {{ $t('subscriptionHero.create') }}<br /><em>{{
+        $t('subscriptionHero.yourSubscription')
+      }}</em>
+    </h2>
     <p>
-      Срок, тариф, страны, устройства и трафик — цена считается сразу. Оплата с
-      баланса, подключение в Happ или Hiddify.
+      {{ $t('subscriptionHero.chooseHelp') }}
     </p>
-    <BaseButton to="/account/buy" variant="primary"
-      >Открыть конструктор →</BaseButton
-    >
+    <BaseButton to="/account/buy" variant="primary">{{
+      $t('subscriptionHero.openBuilder')
+    }}</BaseButton>
   </section>
 </template>
 <style scoped>

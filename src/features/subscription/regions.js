@@ -1,12 +1,16 @@
-export const regionNames = {
-  europe: 'Европа',
-  asia: 'Азия',
-  north_america: 'Северная Америка',
-  south_america: 'Южная Америка',
-  middle_east: 'Ближний Восток',
-  africa: 'Африка',
-  oceania: 'Океания',
-  other: 'Другие страны',
+const regionLabels = {
+  europe: 'regions.europe',
+  asia: 'regions.asia',
+  north_america: 'regions.northAmerica',
+  south_america: 'regions.southAmerica',
+  middle_east: 'regions.middleEast',
+  africa: 'regions.africa',
+  oceania: 'regions.oceania',
+  other: 'regions.other',
+}
+
+export function regionName(code, t) {
+  return regionLabels[code] ? t(regionLabels[code]) : code
 }
 
 // Older catalog responses contain an ISO country code without a region.

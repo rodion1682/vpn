@@ -94,7 +94,11 @@ defineExpose({
         type="button"
         class="eye"
         :disabled="$attrs.disabled"
-        :aria-label="visible ? 'Скрыть пароль' : 'Показать пароль'"
+        :aria-label="
+          visible
+            ? $t('passwordVisibility.hide')
+            : $t('passwordVisibility.show')
+        "
         :aria-controls="id || generatedId"
         @click="visible = !visible"
       >

@@ -4,15 +4,19 @@ import { useAccountResource } from '../composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BasePagination from '@/components/base/BasePagination.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
 const props = defineProps({ recent: Boolean })
 const page = ref(1)
 const { money } = useDisplay()
 const labels = {
-  top_up: 'Пополнение',
-  purchase: 'Покупка',
-  refund: 'Возврат',
-  referral_bonus: 'Реферальный бонус',
-  adjustment: 'Корректировка',
+  top_up: t('statement.deposit'),
+  purchase: t('guide.buy.tab'),
+  refund: t('statement.refund'),
+  referral_bonus: t('statement.referral'),
+  adjustment: t('statement.adjustment'),
 }
 const { data, state, retry } = useAccountResource(
   () => '/balance/transactions?page=' + page.value,
@@ -25,10 +29,10 @@ const rows = computed(() => {
 <template>
   <section v-enter-view class="glass account-panel">
     <header class="balance-heading">
-      <h2>{{ recent ? 'Последние операции' : 'Выписка по балансу' }}</h2>
-      <RouterLink v-if="recent" to="/account/top-ups?view=statement"
-        >Все операции →</RouterLink
-      >
+      <h2>{{ recent ? $t('statement.recent') : $t('statement.title') }}</h2>
+      <RouterLink v-if="recent" to="/account/top-ups?view=statement">{{
+        $t('statement.all')
+      }}</RouterLink>
     </header>
     <BaseAsyncNotice
       v-if="state !== 'ready'"
@@ -36,8 +40,7 @@ const rows = computed(() => {
       @retry="retry"
     /><template v-else>
       <p v-if="!data.data?.length" class="empty-statement">
-        Операций пока нет. Здесь появятся пополнения, покупки и реферальные
-        бонусы.
+        {{ $t('statement.empty') }}
       </p>
       <div v-for="row in rows" :key="row.id" class="key-row">
         <span
@@ -47,10 +50,9 @@ const rows = computed(() => {
           >{{ row.amount.amount > 0 ? '+' : '−' }}</span
         >
         <div class="operation-text">
-          <b>{{ row.description || labels[row.type] || 'Операция' }}</b><small
-            v-if="row.description"
-            >{{ labels[row.type] }}</small
-          >
+          <b>{{
+            row.description || labels[row.type] || $t('statement.operation')
+          }}</b><small v-if="row.description">{{ labels[row.type] }}</small>
         </div>
         <time :datetime="row.created_at">{{
           new Date(row.created_at).toLocaleDateString('ru', {
@@ -63,7 +65,7 @@ const rows = computed(() => {
             >{{ row.amount.amount > 0 ? '+' : ''
             }}{{ money(row.amount) }}</strong
           ><small v-if="row.balance_after"
-            >Баланс {{ money(row.balance_after) }}</small
+            >{{ $t('balance') }} {{ money(row.balance_after) }}</small
           >
         </div>
       </div>
@@ -71,7 +73,7 @@ const rows = computed(() => {
         v-if="!recent"
         v-model="page"
         :total-pages="data.meta?.last_page || 1"
-        label="Выписка"
+        :label="$t('funds.statement')"
     /></template>
   </section>
 </template>

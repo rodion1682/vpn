@@ -38,7 +38,7 @@ function open() {
 <template>
   <section v-enter-view class="delete-account glass account-panel">
     <div>
-      <h2>Удаление аккаунта</h2>
+      <h2>{{ $t('profileForms.deletion') }}</h2>
       <p>{{ t('cab.deleteWarning') }}</p>
     </div>
     <BaseButton @click="open">{{ t('cab.deleteAccount') }}</BaseButton>

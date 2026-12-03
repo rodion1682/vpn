@@ -33,7 +33,10 @@ const actions = ['register', 'fund', 'configure', 'pay']
         <h1>{{ t('v2.guide') }}</h1>
         <p>{{ t('v2.guideIntro') }}</p>
       </header>
-      <nav class="filter-links guide-nav" aria-label="Разделы инструкции">
+      <nav
+        class="filter-links guide-nav"
+        :aria-label="$t('guidePage.sections')"
+      >
         <RouterLink
           v-for="(key, i) in stages"
           :key="key"
@@ -52,7 +55,9 @@ const actions = ['register', 'fund', 'configure', 'pay']
         tabindex="-1"
       >
         <header v-enter-view class="public-heading">
-          <span class="guide-step-label">ШАГ 0{{ i + 1 }}</span>
+          <span class="guide-step-label"
+            >{{ $t('guidePage.step') }}{{ i + 1 }}</span
+          >
           <h2>{{ t('guide.' + key + '.title') }}</h2>
           <p>{{ t('guide.' + key + '.intro') }}</p>
         </header>
@@ -82,11 +87,11 @@ const actions = ['register', 'fund', 'configure', 'pay']
               :alt="t('exampleQr')"
             />
             <p>
-              Ваш QR-код и ссылка находятся в кабинете, в разделе «Подключение».
+              {{ $t('guidePage.qrLocation') }}
             </p>
-            <BaseButton to="/account/connect"
-              >Перейти к подключению →</BaseButton
-            >
+            <BaseButton to="/account/connect">{{
+              $t('guidePage.openConnection')
+            }}</BaseButton>
           </aside>
         </div>
         <BaseAsyncNotice
@@ -101,18 +106,20 @@ const actions = ['register', 'fund', 'configure', 'pay']
           class="glass guide-install"
         >
           <div>
-            <h3>{{ apps.map(app => app.name).join(' или ') }}</h3>
+            <h3>
+              {{
+                apps.map(app => app.name).join(' ' + $t('guidePage.or') + ' ')
+              }}
+            </h3>
             <p>
-              Выберите операционную систему и скачайте приложение для своего
-              устройства.
+              {{ $t('guidePage.download') }}
             </p>
             <p class="download-note">
-              Скачивайте приложения только из официальных магазинов и с сайтов
-              разработчиков.
+              {{ $t('guidePage.officialSources') }}
             </p>
           </div>
           <div>
-            <div class="filter-links" aria-label="Платформа">
+            <div class="filter-links" :aria-label="$t('guidePage.platform')">
               <BaseButton
                 v-for="os in available"
                 :key="os"
@@ -149,7 +156,7 @@ const actions = ['register', 'fund', 'configure', 'pay']
               ><SvgIcon :icon="platforms[os].icon"
             /></span>
             <h3>{{ platforms[os]?.name || os }}</h3>
-            <p>{{ platforms[os]?.devices }}</p>
+            <p>{{ platforms[os] ? t(platforms[os].devicesKey) : '' }}</p>
             <div class="client-tags">
               <span
                 v-for="app in apps.filter(app =>
@@ -166,7 +173,7 @@ const actions = ['register', 'fund', 'configure', 'pay']
         <img src="/art/v2/guide-pay.webp" width="150" height="150" alt="" />
         <div>
           <h2>{{ t('v2.ready') }}</h2>
-          <p>Соберите подписку в кабинете и подключитесь после оплаты.</p>
+          <p>{{ $t('guidePage.buyHelp') }}</p>
         </div>
         <BaseButton to="/account/buy" variant="primary"
           >{{ t('v2.buy') }} →</BaseButton

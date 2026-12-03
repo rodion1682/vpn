@@ -8,7 +8,7 @@ const method = defineModel({ type: String, required: true })
 </script>
 <template>
   <fieldset class="method-list">
-    <legend>Способ оплаты</legend>
+    <legend>{{ $t('paymentMethod.heading') }}</legend>
     <BaseRadio
       v-for="m in methods"
       :key="m.code"
@@ -23,11 +23,11 @@ const method = defineModel({ type: String, required: true })
         ><SvgIcon :icon="m.code === 'sbp' ? BoltIcon : CreditCardIcon"
       /></span>
       <span
-        ><b>{{ m.code === 'card' ? 'Банковская карта' : m.title }}</b
-        ><small v-if="m.code === 'sbp'">Через приложение банка</small
-        ><small v-else-if="m.code === 'card'"
-          >На странице платёжной системы</small
-        ></span
+        ><b>{{ m.code === 'card' ? $t('paymentMethod.card') : m.title }}</b
+        ><small v-if="m.code === 'sbp'">{{ $t('paymentMethod.bankApp') }}</small
+        ><small v-else-if="m.code === 'card'">{{
+          $t('paymentMethod.gateway')
+        }}</small></span
       >
     </BaseRadio>
   </fieldset>

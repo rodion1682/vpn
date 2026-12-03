@@ -36,9 +36,9 @@ async function download() {
 }
 </script>
 <template>
-  <BaseButton variant="text" :disabled="busy" @click="download"
-    >Скачать инвойс PDF</BaseButton
-  ><small v-if="failed" role="status"
-    >Не удалось скачать инвойс. Попробуйте ещё раз.</small
-  >
+  <BaseButton variant="text" :disabled="busy" @click="download">{{
+    $t('invoice.download')
+  }}</BaseButton><small v-if="failed" role="status">{{
+    $t('invoice.downloadFailed')
+  }}</small>
 </template>

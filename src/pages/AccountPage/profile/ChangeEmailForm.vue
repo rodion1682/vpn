@@ -32,16 +32,16 @@ async function submit() {
 </script>
 <template>
   <form v-enter-view class="glass account-panel" @submit.prevent="submit">
-    <h2>Email</h2>
+    <h2>{{ $t('profileForms.emailHeading') }}</h2>
     <div class="email-summary">
       <b>{{ account.user.email }}</b><small
         v-if="account.user.is_email_verified"
         class="verified-email"
-        >Подтверждён</small
+        >{{ $t('profileForms.verified') }}</small
       ><RouterLink
         v-else-if="account.user.is_email_verified === false"
         to="/verify-email"
-        >Подтвердить</RouterLink
+        >{{ $t('profileForms.verify') }}</RouterLink
       >
     </div>
     <BaseInput
@@ -52,8 +52,8 @@ async function submit() {
       type="email"
       required
       maxlength="255"
-      placeholder="name@example.com"
-      label="Новый email"
+      :placeholder="$t('authForm.exampleEmail')"
+      :label="$t('profileForms.newEmail')"
       :aria-invalid="fields.includes('email')"
       autocomplete="email"
     /><BaseInput
@@ -64,15 +64,15 @@ async function submit() {
       :aria-invalid="fields.includes('password')"
       required
       type="password"
-      label="Пароль от аккаунта"
-      placeholder="Для подтверждения"
+      :label="$t('profileForms.accountPassword')"
+      :placeholder="$t('profileForms.confirmPlaceholder')"
       autocomplete="current-password"
     /><small class="email-hint"
-      ><SvgIcon :icon="InfoIcon" /> Пока новый адрес не подтверждён, покупки и
-      пополнение будут недоступны.</small
-    ><BaseButton variant="primary" type="submit" :disabled="busy"
-      >Сменить email</BaseButton
-    >
+      ><SvgIcon :icon="InfoIcon" />
+      {{ $t('profileForms.verificationHelp') }}</small
+    ><BaseButton variant="primary" type="submit" :disabled="busy">{{
+      $t('profileForms.changeEmail')
+    }}</BaseButton>
     <p v-if="feedback" id="profile-email-feedback" role="status">
       {{ t(feedback) }}
     </p>

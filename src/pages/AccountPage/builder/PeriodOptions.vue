@@ -14,7 +14,7 @@ const store = useBuilder()
   <OptionBlock
     id="period"
     :title="t('term')"
-    hint="Выберите срок подписки"
+    :hint="$t('periods.choose')"
     art="period"
     :step="1"
   >
@@ -34,15 +34,17 @@ const store = useBuilder()
         :value="plan.period"
       >
         <span v-if="plan.is_popular" class="popular">{{ t('popular') }}</span>
-        <span v-else-if="plan.is_new" class="popular new-term">Новое</span>
+        <span v-else-if="plan.is_new" class="popular new-term">{{
+          $t('periods.newBadge')
+        }}</span>
         <strong>{{ periodLabel(plan) }}</strong><b>{{ money(plan.price) }}</b
         ><small v-if="plan.price_per_month"
-          >{{ money(plan.price_per_month) }}/мес</small
+          >{{ money(plan.price_per_month) }}{{ $t('prices.perMonth') }}</small
         ><small
           v-else-if="
             plan.duration?.unit === 'week' && plan.duration.value === 1
           "
-          >за 7 дней</small
+          >{{ $t('periods.perWeek') }}</small
         >
       </BaseRadio>
     </fieldset>

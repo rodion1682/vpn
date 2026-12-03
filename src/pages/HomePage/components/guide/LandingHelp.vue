@@ -39,7 +39,7 @@ const steps = ['country', 'traffic', 'payment']
     <div class="shell">
       <section v-enter-view id="faq" tabindex="-1" class="landing-faq">
         <div class="public-heading">
-          <span class="eyebrow"><i></i>FAQ</span>
+          <span class="eyebrow"><i></i>{{ $t('footerCopy.faqLink') }}</span>
           <h2>{{ t('faq') }}</h2>
           <p>{{ t('v2.faqHint') }}</p>
           <RouterLink class="wide-faq-link" to="/faq"

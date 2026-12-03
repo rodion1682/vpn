@@ -5,6 +5,10 @@ import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import TermsConsent from '@/components/help/TermsConsent.vue'
 import RecaptchaField from './RecaptchaField.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
 const sentTo = ref('')
 const ticket = ref('')
 const heading = ref(null)
@@ -50,8 +54,8 @@ async function submit() {
     invalid.value = error.fields || []
     notice.value =
       error.status === 422
-        ? 'Проверьте выделенные поля и пройдите проверку ещё раз.'
-        : 'Не удалось отправить сообщение. Попробуйте позже или напишите на почту.'
+        ? t('contactForm.validation')
+        : t('contactForm.sendFailed')
   } finally {
     busy.value = false
     captcha.value?.reset()
@@ -61,24 +65,29 @@ async function submit() {
 <template>
   <div v-if="sentTo" class="contact-sent">
     <img src="/art/v2/contact.webp" width="92" height="92" alt="" />
-    <span class="eyebrow"><i></i>Сообщение отправлено</span>
+    <span class="eyebrow"><i></i>{{ $t('contactForm.sent') }}</span>
     <h2 tabindex="-1" ref="successHeading">
-      Спасибо, мы получили ваше сообщение
+      {{ $t('contactForm.thanks') }}
     </h2>
     <p>
-      Ответ придёт на <b>{{ sentTo }}</b>.<template v-if="ticket">
-        Номер обращения — {{ ticket }}.</template
+      {{ $t('contactForm.replyTo') }} <b>{{ sentTo }}</b>.<template
+        v-if="ticket"
+      >
+        {{ $t('contactForm.ticketNumber') }} {{ ticket }}.</template
       >
     </p>
     <div>
-      <BaseButton variant="primary" to="/">На главную</BaseButton
-      ><BaseButton @click="anotherMessage">Отправить ещё одно</BaseButton>
+      <BaseButton variant="primary" to="/">{{
+        $t('home')
+      }}</BaseButton><BaseButton @click="anotherMessage">{{
+        $t('contactForm.sendAnother')
+      }}</BaseButton>
     </div>
   </div>
   <form v-else @submit.prevent="submit">
-    <h2 ref="heading" tabindex="-1">Напишите нам</h2>
+    <h2 ref="heading" tabindex="-1">{{ $t('v2.write') }}</h2>
     <div v-if="notice" role="alert" class="contact-error">
-      <strong>Не удалось отправить сообщение</strong>
+      <strong>{{ $t('contactForm.failureHeading') }}</strong>
       <p>{{ notice }}</p>
       <a v-if="supportEmail" :href="'mailto:' + supportEmail">{{
         supportEmail
@@ -87,14 +96,14 @@ async function submit() {
     <div class="names">
       <BaseInput
         v-model.trim="form.first_name"
-        label="Имя"
+        :label="$t('payer.first_name')"
         autocomplete="given-name"
         required
         maxlength="64"
         :aria-invalid="invalid.includes('first_name')"
       /><BaseInput
         v-model.trim="form.last_name"
-        label="Фамилия"
+        :label="$t('payer.last_name')"
         autocomplete="family-name"
         required
         maxlength="64"
@@ -104,12 +113,10 @@ async function submit() {
     <BaseInput
       v-model.trim="form.email"
       type="email"
-      label="Электронная почта"
-      placeholder="name@example.com"
+      :label="$t('email')"
+      :placeholder="$t('authForm.exampleEmail')"
       :error="
-        invalid.includes('email')
-          ? 'Проверьте адрес электронной почты.'
-          : undefined
+        invalid.includes('email') ? $t('contactForm.invalidEmail') : undefined
       "
       autocomplete="email"
       maxlength="255"
@@ -118,15 +125,17 @@ async function submit() {
     />
     <BaseInput
       v-model.trim="form.subject"
-      label="Тема"
+      :label="$t('v2.subject')"
       maxlength="180"
       required
       :aria-invalid="invalid.includes('subject')"
     />
     <div>
       <div class="message-label">
-        <label for="contact-message">Сообщение</label
-        ><small id="contact-length">{{ form.message.length }} / 2000</small>
+        <label for="contact-message">{{ $t('v2.message') }}</label><small
+          id="contact-length"
+          >{{ form.message.length }} / 2000</small
+        >
       </div>
       <textarea
         id="contact-message"
@@ -144,12 +153,14 @@ async function submit() {
       v-model="token"
       :site-key="siteKey"
     />
-    <p v-else class="notice">Отправка через форму временно недоступна.</p>
+    <p v-else class="notice">{{ $t('contactForm.unavailable') }}</p>
     <BaseButton
       variant="primary"
       type="submit"
       :disabled="busy || !token || !form.terms_accepted"
-      >{{ busy ? 'Отправляем…' : 'Отправить сообщение' }}</BaseButton
+      >{{
+        busy ? $t('contactForm.sending') : $t('contactForm.send')
+      }}</BaseButton
     >
 
     <a

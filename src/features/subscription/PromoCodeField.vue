@@ -50,23 +50,26 @@ function remove() {
   <form class="promo-field" @submit.prevent="apply">
     <BaseInput
       v-model.trim="input"
-      label="Промокод"
+      :label="$t('promo.label')"
       name="promo_code"
       :success="!!active && !failed && !invalid"
       :readonly="!!active || busy"
       maxlength="64"
       :aria-invalid="failed || invalid"
-    /><BaseButton v-if="active" @click="remove">Убрать</BaseButton
-    ><BaseButton v-else type="submit" :disabled="busy || !input"
-      >Применить</BaseButton
+    /><BaseButton v-if="active" @click="remove">{{
+      $t('promo.clear')
+    }}</BaseButton
+    ><BaseButton v-else type="submit" :disabled="busy || !input">{{
+      $t('promo.apply')
+    }}</BaseButton
     ><small
       v-if="active && !failed && !invalid"
       role="status"
       class="promo-success"
-      >Промокод применён</small
-    ><small v-if="failed || invalid" role="status"
-      >Не удалось применить промокод. Проверьте код и попробуйте ещё раз.</small
-    >
+      >{{ $t('promo.applied') }}</small
+    ><small v-if="failed || invalid" role="status">{{
+      $t('promo.failed')
+    }}</small>
   </form>
 </template>
 <style scoped>

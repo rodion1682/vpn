@@ -51,8 +51,8 @@ const filtered = computed(() =>
     >
       {{
         faq.questions.length
-          ? 'По вашему запросу вопросов не найдено.'
-          : 'Пока нет опубликованных вопросов.'
+          ? $t('faqMessages.noMatches')
+          : $t('faqMessages.unpublished')
       }}
     </p>
   </div>

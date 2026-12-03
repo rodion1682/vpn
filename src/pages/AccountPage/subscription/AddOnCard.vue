@@ -6,7 +6,7 @@ import {
   trafficPayload,
   trafficLabel,
 } from '@/features/subscription/catalog'
-import { regionNames, locationRegion } from '@/features/subscription/regions'
+import { regionName, locationRegion } from '@/features/subscription/regions'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CheckIcon, LockIcon } from '@/components/icons'
 import RenewalOptions from './RenewalOptions.vue'
@@ -323,11 +323,11 @@ function selectOption(key) {
       <h2>
         {{
           {
-            add_locations: 'Добавить страны',
-            add_devices: 'Увеличить лимит',
-            add_traffic: 'Разовая докупка',
-            change_traffic_package: 'Пакет побольше',
-            renewal: 'Продлить подписку',
+            add_locations: $t('addOns.countries'),
+            add_devices: $t('deviceList.increaseLimit'),
+            add_traffic: $t('addOns.singlePurchase'),
+            change_traffic_package: $t('addOns.largerPackage'),
+            renewal: $t('actions.renewal'),
           }[kind] || t('actions.' + kind)
         }}
       </h2>
@@ -336,7 +336,7 @@ function selectOption(key) {
           kind === 'add_locations' && account.subscription?.days_left != null
         "
       >
-        Доплата за оставшийся срок подписки ·
+        {{ $t('addOns.prorated') }}
         {{ t('cab.days', account.subscription.days_left) }}.
       </p>
       <BaseAsyncNotice
@@ -349,8 +349,8 @@ function selectOption(key) {
           v-if="kind === 'add_locations' && options.length"
           v-model="search"
           type="search"
-          aria-label="Найти страну или город"
-          placeholder="Найти страну или город"
+          :aria-label="$t('addOns.search')"
+          :placeholder="$t('addOns.search')"
         />
         <div
           v-if="kind === 'add_locations' && regions.length"
@@ -360,14 +360,15 @@ function selectOption(key) {
             variant="pill"
             :aria-pressed="!selectedRegion"
             @click="selectedRegion = ''"
-            >Все <small>{{ options.length }}</small></BaseButton
+            >{{ $t('v2.filters.all') }}
+            <small>{{ options.length }}</small></BaseButton
           ><BaseButton
             v-for="code in regions"
             :key="code"
             variant="pill"
             :aria-pressed="selectedRegion === code"
             @click="selectedRegion = code"
-            >{{ regionNames[code] || code }}
+            >{{ regionName(code, t) }}
             <small>{{
               options.filter(o => o.region === code).length
             }}</small></BaseButton
@@ -382,11 +383,11 @@ function selectOption(key) {
         >
           <strong>{{
             trafficLabel(account.subscription.traffic_package_gb)
-          }}</strong><small>в месяц · текущий</small>
+          }}</strong><small>{{ $t('addOns.currentPackage') }}</small>
         </div>
         <template v-for="group in groups" :key="group.code"
           ><h3 v-if="group.code" class="region-heading">
-            {{ regionNames[group.code] || group.code }}
+            {{ regionName(group.code, t) }}
           </h3>
           <div class="addon-grid">
             <BaseButton
@@ -411,16 +412,17 @@ function selectOption(key) {
                   "
                   :icon="CheckIcon"
               /></span>
-              <span v-if="o.popular" class="term-tag">Популярный</span>
+              <span v-if="o.popular" class="term-tag">{{ $t('popular') }}</span>
               <BaseCountryFlag v-if="o.flag" :code="o.flag" /><span
                 >{{ o.label }}
                 <b v-if="o.premium && !o.locked" class="premium-tag">Premium</b
                 ><small v-if="o.note">{{ o.note }}</small
-                ><small v-if="o.perMonth">{{ money(o.perMonth) }}/мес</small
+                ><small v-if="o.perMonth"
+                  >{{ money(o.perMonth) }}{{ $t('prices.perMonth') }}</small
                 ><small v-if="o.locked">{{ t('locationUnavailable') }}</small>
               </span>
               <small class="option-rate" v-if="o.monthly"
-                >{{ money(o.monthly) }}/мес</small
+                >{{ money(o.monthly) }}{{ $t('prices.perMonth') }}</small
               >
             </BaseButton>
           </div></template
@@ -428,7 +430,7 @@ function selectOption(key) {
         <BaseInput
           v-if="customRules"
           type="number"
-          label="Свой объём, МБ"
+          :label="$t('trafficUnits.customMegabytes')"
           :min="customRules.min_mb"
           :max="customRules.max_mb"
           :step="customRules.step_mb"
@@ -442,7 +444,7 @@ function selectOption(key) {
         <p v-if="!visible.length && !customRules">
           {{
             kind === 'add_locations' && !options.length
-              ? 'Дополнительных стран пока нет.'
+              ? $t('addOns.noCountries')
               : t('none')
           }}
         </p>
@@ -455,10 +457,16 @@ function selectOption(key) {
         :class="{ 'glass account-panel addon-review': grouped }"
       >
         <h2 v-if="grouped">
-          {{ kind === 'renewal' ? 'Итого за продление' : 'Выбрано' }}
+          {{
+            kind === 'renewal'
+              ? $t('addOns.renewalTotal')
+              : $t('addOns.selected')
+          }}
         </h2>
         <template v-if="kind === 'add_locations'">
-          <p v-if="!chosenLocations.length">Выберите страны для подключения.</p>
+          <p v-if="!chosenLocations.length">
+            {{ $t('addOns.selectCountries') }}
+          </p>
           <div
             v-for="row in chosenLocations"
             :key="row.key"
@@ -489,7 +497,9 @@ function selectOption(key) {
           @retry="retryPreview"
         />
         <div v-if="preview" class="key-row">
-          <span>К оплате</span><strong>{{ money(preview.total) }}</strong>
+          <span>{{ $t('total') }}</span><strong>{{
+            money(preview.total)
+          }}</strong>
         </div>
         <p
           v-if="
@@ -497,7 +507,7 @@ function selectOption(key) {
           "
           class="addon-hint"
         >
-          Разовый трафик действует до
+          {{ $t('addOns.singleUntil') }}
           {{
             new Date(account.subscription.traffic.resets_at).toLocaleDateString(
               'ru',
@@ -511,8 +521,9 @@ function selectOption(key) {
           "
           class="addon-hint"
         >
-          Доплата за {{ t('cab.days', account.subscription.days_left) }} до
-          окончания подписки. Уменьшить лимит можно при продлении.
+          {{ $t('addOns.surcharge') }}
+          {{ t('cab.days', account.subscription.days_left) }}
+          {{ $t('addOns.remainingTermHelp') }}
         </p>
         <p v-if="message" role="status">{{ t(message) }}</p>
         <BaseButton

@@ -22,7 +22,8 @@ const availableTraffic = computed(() =>
     ? ''
     : new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(
         sub.value.traffic.remaining_bytes / 1024 ** 3,
-      ) + ' ГБ',
+      ) +
+      (' ' + t('gb')),
 )
 </script>
 <template>
@@ -56,7 +57,9 @@ const availableTraffic = computed(() =>
           />
         </div>
         <small class="metric-note"
-          >Базовые · {{ included }}<br />Докупленные ·
+          >{{ $t('overviewCounts.base') }} {{ included }}<br />{{
+            $t('overviewCounts.purchased')
+          }}
           {{ (sub.locations?.length ?? 0) - included }}</small
         ></template
       >
@@ -83,7 +86,7 @@ const availableTraffic = computed(() =>
         /><small
           v-if="sub.devices_count != null && sub.device_limit != null"
           class="metric-note"
-          >Свободно мест ·
+          >{{ $t('overviewCounts.freeSlots') }}
           {{ Math.max(0, sub.device_limit - sub.devices_count) }}</small
         ></template
       >
@@ -91,7 +94,9 @@ const availableTraffic = computed(() =>
         ><b>{{
           used === null
             ? trafficLabel(sub.traffic_package_gb)
-            : used + ' из ' + trafficLabel(sub.traffic_package_gb)
+            : used +
+              (' ' + $t('overviewCounts.of') + ' ') +
+              trafficLabel(sub.traffic_package_gb)
         }}</b
         ><progress
           v-if="sub.traffic?.limit_bytes > 0"
@@ -99,7 +104,7 @@ const availableTraffic = computed(() =>
           :max="sub.traffic.limit_bytes"
           :aria-label="t('traffic')"
         /><small v-if="availableTraffic" class="metric-note"
-          >Осталось {{ availableTraffic }}</small
+          >{{ $t('cab.available') }} {{ availableTraffic }}</small
         ></template
       >
       <template v-else
@@ -109,7 +114,9 @@ const availableTraffic = computed(() =>
         <div v-if="sub.status === 'active'" class="client-tags">
           <span>Happ</span><span>Hiddify</span>
         </div>
-        <small class="metric-note">QR-код и ссылка</small></template
+        <small class="metric-note">{{
+          $t('overviewCounts.qrAndLink')
+        }}</small></template
       ></RouterLink
     >
   </nav>

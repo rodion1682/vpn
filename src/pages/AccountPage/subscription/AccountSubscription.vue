@@ -14,7 +14,7 @@ const { t, locale } = useDisplay(),
   <AddOnCard v-if="account.subscription" kind="renewal">
     <template #before-review>
       <section v-enter-view class="glass account-panel">
-        <h2>Текущая подписка</h2>
+        <h2>{{ $t('subscriptionInfo.current') }}</h2>
         <div class="current-line">
           <b class="current-tier">{{ account.subscription.tier }}</b><span
             class="eyebrow"
@@ -28,8 +28,8 @@ const { t, locale } = useDisplay(),
         </div>
         <small
           >{{ t('ticketDevices', account.subscription.device_limit) }} ·
-          {{ trafficLabel(account.subscription.traffic_package_gb) }} /
-          мес</small
+          {{ trafficLabel(account.subscription.traffic_package_gb) }}
+          {{ $t('subscriptionHero.perMonth') }}</small
         >
         <BaseButton to="/account/connect">{{ t('navApps') }}</BaseButton>
       </section>

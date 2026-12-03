@@ -6,7 +6,7 @@ const { t } = useI18n()
 </script>
 <template>
   <nav>
-    <RouterLink to="/faq">FAQ</RouterLink>
+    <RouterLink to="/faq">{{ $t('footerCopy.faqLink') }}</RouterLink>
     <RouterLink to="/how-it-works">{{ t('v2.guide') }}</RouterLink>
     <RouterLink to="/contacts">{{ t('v2.contact') }}</RouterLink>
     <RouterLink to="/account/buy" class="buy-link"

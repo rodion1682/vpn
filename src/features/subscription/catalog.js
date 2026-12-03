@@ -1,3 +1,6 @@
+import { i18n } from '@/i18n'
+
+const { t } = i18n.global
 export function periodLabel(plan) {
   const count = plan?.duration?.value ?? plan?.duration_value ?? plan?.months
   const unit = plan?.duration?.unit ?? plan?.duration_unit ?? 'month'
@@ -14,10 +17,13 @@ export function periodLabel(plan) {
 }
 export function trafficLabel(gb) {
   if (gb == null) return ''
-  return gb < 1
-    ? new Intl.NumberFormat('ru').format(gb * 1024) + ' МБ'
-    : new Intl.NumberFormat('ru', { maximumFractionDigits: 4 }).format(gb) +
-        ' ГБ'
+  const megabytes = gb < 1
+  const amount = new Intl.NumberFormat('ru', {
+    maximumFractionDigits: megabytes ? 3 : 4,
+  }).format(megabytes ? gb * 1024 : gb)
+  return t(megabytes ? 'trafficUnits.megabytes' : 'trafficUnits.gigabytes', {
+    amount,
+  })
 }
 export function catalogOptions(data) {
   return {

@@ -20,7 +20,7 @@ const { t, te } = useDisplay()
         {{
           te('actions.' + item.type)
             ? t('actions.' + item.type)
-            : 'Позиция заказа'
+            : $t('orderDetails.item')
         }}<span v-if="item.tier"> · {{ item.tier }}</span
         ><span v-if="item.device_limit">
           · {{ t('ticketDevices', item.device_limit) }}</span

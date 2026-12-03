@@ -35,9 +35,9 @@ const sections = [
   'profile',
 ].map(key => cabinetNav.find(item => item.key === key))
 const publicLinks = [
-  { path: '/faq', label: 'FAQ', icon: InfoIcon },
-  { path: '/how-it-works', label: 'Как это работает', icon: LinkIcon },
-  { path: '/contacts', label: 'Свяжись с нами', icon: MailIcon },
+  { path: '/faq', label: t('footerCopy.faqLink'), icon: InfoIcon },
+  { path: '/how-it-works', label: t('v2.guide'), icon: LinkIcon },
+  { path: '/contacts', label: t('v2.contact'), icon: MailIcon },
 ]
 const details = computed(() => {
   const sub = account.subscription
@@ -46,7 +46,8 @@ const details = computed(() => {
       ? [
           sub.tier,
           sub.expires_at &&
-            'до ' +
+            t('topUp.to') +
+              ' ' +
               new Date(sub.expires_at).toLocaleDateString('ru', {
                 day: 'numeric',
                 month: 'long',
@@ -64,7 +65,9 @@ const details = computed(() => {
       ),
     traffic:
       sub?.traffic?.remaining_bytes != null
-        ? 'Осталось ' + trafficLabel(sub.traffic.remaining_bytes / 1024 ** 3)
+        ? t('cab.available') +
+          ' ' +
+          trafficLabel(sub.traffic.remaining_bytes / 1024 ** 3)
         : '',
 
     devices:
@@ -75,7 +78,7 @@ const details = computed(() => {
       account.cartCount == null
         ? ''
         : t('cab.cartPositions', account.cartCount),
-    profile: 'Имя, почта, пароль',
+    profile: t('moreMenu.profileHint'),
   }
 })
 </script>
@@ -101,8 +104,8 @@ const details = computed(() => {
   </RouterLink>
   <nav
     v-enter-view
-    class="glass cabinet-more-list"
-    aria-label="Разделы кабинета"
+    class="glass cabinet-more-list account-sections"
+    :aria-label="$t('moreMenu.sections')"
   >
     <RouterLink v-for="item in sections" :key="item.key" :to="item.path">
       <span class="more-icon"><SvgIcon :icon="item.icon" /></span
@@ -112,8 +115,12 @@ const details = computed(() => {
       ><i aria-hidden="true">›</i>
     </RouterLink>
   </nav>
-  <nav v-enter-view class="glass cabinet-more-list" aria-label="Сайт">
-    <h2>Сайт</h2>
+  <nav
+    v-enter-view
+    class="glass cabinet-more-list website-links"
+    :aria-label="$t('moreMenu.website')"
+  >
+    <h2>{{ $t('moreMenu.website') }}</h2>
     <RouterLink v-for="item in publicLinks" :key="item.path" :to="item.path"
       ><span class="more-icon"><SvgIcon :icon="item.icon" /></span
       >{{ item.label }}<i aria-hidden="true">›</i></RouterLink
@@ -206,10 +213,10 @@ small {
   .more-user {
     background: #091029 url('/art/v2/more-profile.webp') center/100% 100%;
   }
-  .cabinet-more-list[aria-label='Разделы кабинета'] {
+  .account-sections {
     background: #070c1e url('/art/v2/more-sections.webp') center/100% 100%;
   }
-  .cabinet-more-list[aria-label='Сайт'] {
+  .website-links {
     background: #070c1e url('/art/v2/more-links.webp') center/100% 100%;
   }
 }

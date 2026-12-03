@@ -1,27 +1,25 @@
 <script setup>
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
 const props = defineProps({ platform: String })
 const steps = computed(() => [
   [
-    'Установите приложение',
+    t('connectSteps.install.title'),
     props.platform === 'ios'
-      ? 'Happ или Hiddify из App Store — оба бесплатные.'
-      : 'Скачайте Happ или Hiddify для своей платформы по ссылке из списка.',
+      ? t('connectionGuide.iosDownload')
+      : t('connectionGuide.download'),
   ],
+  [t('connectionGuide.addSubscription'), t('connectionGuide.importHelp')],
   [
-    'Добавьте подписку',
-    'Нажмите «Открыть в Happ» или отсканируйте QR-код. Можно и вручную: скопируйте ссылку, в приложении «+» → «Из буфера обмена».',
-  ],
-  [
-    'Разрешите VPN',
+    t('connectionGuide.allowVpn'),
     props.platform === 'ios'
-      ? 'iOS попросит добавить конфигурацию VPN — нажмите «Разрешить».'
-      : 'Подтвердите запрос на настройку VPN, если он появится на вашем устройстве.',
+      ? t('connectionGuide.iosPermission')
+      : t('connectionGuide.systemPermission'),
   ],
-  [
-    'Выберите страну и подключитесь',
-    'Все ваши страны уже в списке. Переключаться между ними можно в любой момент.',
-  ],
+  [t('connectionGuide.selectLocation'), t('connectionGuide.switchHelp')],
 ])
 </script>
 <template>

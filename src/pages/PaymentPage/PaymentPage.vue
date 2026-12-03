@@ -17,7 +17,7 @@ const { state, status, funds, balanceFailed, payment, reload } =
     class="auth-screen payment-screen"
     :title="
       state === 'ready' && status === 'failed'
-        ? 'Оплата не прошла'
+        ? $t('paymentResult.failed')
         : t('payment')
     "
   >
@@ -41,9 +41,9 @@ const { state, status, funds, balanceFailed, payment, reload } =
       :balance-failed="balanceFailed"
       @reload="reload"
     />
-    <BaseButton v-if="status === 'credited'" variant="primary" to="/checkout"
-      >Продолжить покупку</BaseButton
-    >
+    <BaseButton v-if="status === 'credited'" variant="primary" to="/checkout">{{
+      $t('paymentResult.resume')
+    }}</BaseButton>
     <PaymentSupport />
     <BaseButton variant="text" to="/account">{{
       t('returnAccount')

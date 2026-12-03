@@ -33,14 +33,16 @@ function trafficSize(item) {
 }
 function itemTitle(item) {
   if (item.type === 'add_devices' && item.device_limit)
-    return 'Устройства: до ' + item.device_limit
+    return t('cartLines.deviceLimit', { value: item.device_limit })
   if (item.type === 'change_traffic_package' && trafficSize(item))
-    return 'Трафик: ' + trafficLabel(trafficSize(item)) + ' в месяц'
+    return t('cartLines.traffic', { value: trafficLabel(trafficSize(item)) })
   return t('actions.' + item.type)
 }
 function itemDetail(item) {
   if (item.type === 'add_devices' && subscription.value?.device_limit)
-    return 'было до ' + subscription.value.device_limit
+    return t('cartLines.previousLimit', {
+      value: subscription.value.device_limit,
+    })
   const oldTraffic =
     subscription.value &&
     trafficSize({
@@ -48,7 +50,7 @@ function itemDetail(item) {
       traffic_gb: subscription.value.traffic_package_gb,
     })
   if (item.type === 'change_traffic_package' && oldTraffic)
-    return 'было ' + trafficLabel(oldTraffic)
+    return t('cartLines.previous', { value: trafficLabel(oldTraffic) })
   return [
     item.locations
       ?.map(location => location.city)
@@ -71,15 +73,13 @@ function validUntil(item) {
   const date =
     item.type === 'add_traffic' ? sub.traffic?.resets_at : sub.expires_at
   if (!date) return ''
-  const period =
-    item.type !== 'add_traffic' && sub.days_left != null
-      ? 'за ' + t('cab.days', sub.days_left) + ' '
-      : ''
-  return (
-    period +
-    'до ' +
-    new Date(date).toLocaleDateString('ru', { day: 'numeric', month: 'long' })
-  )
+  const end = new Date(date).toLocaleDateString('ru', {
+    day: 'numeric',
+    month: 'long',
+  })
+  return item.type !== 'add_traffic' && sub.days_left != null
+    ? t('cartLines.forPeriod', { days: t('cab.days', sub.days_left), end })
+    : t('cartLines.until', { end })
 }
 </script>
 <template>
@@ -112,8 +112,12 @@ function validUntil(item) {
         /></span>
         <div>
           <b v-if="item.type === 'add_locations' && item.locations?.length">{{
-            (item.locations.length === 1 ? 'Страна: ' : 'Страны: ') +
-            item.locations.map(country).join(', ')
+            t(
+              item.locations.length === 1
+                ? 'cartLines.country'
+                : 'cartLines.countries',
+              { names: item.locations.map(country).join(', ') },
+            )
           }}</b>
           <b v-else>{{ itemTitle(item) }}</b><small>{{
             itemDetail(item)
@@ -138,8 +142,7 @@ function validUntil(item) {
       </p>
     </template>
     <p v-if="addOns" class="cart-terms">
-      <SvgIcon :icon="InfoIcon" />Стоимость докупок рассчитана для текущей
-      подписки. Разовый трафик действует до обновления счётчика.
+      <SvgIcon :icon="InfoIcon" />{{ $t('cartLines.terms') }}
     </p>
     <BaseButton v-else to="/account/buy">{{ t('navBuilder') }}</BaseButton>
   </section>

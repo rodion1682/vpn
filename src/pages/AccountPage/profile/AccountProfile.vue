@@ -74,13 +74,13 @@ async function save(form, body) {
         v-if="account.balance && account.balanceState !== 'ready'"
         >{{ t('lastKnownBalance') }}</small
       >
-      <p>Покупки и продление оплачиваются с баланса.</p>
+      <p>{{ $t('profileForms.billingHelp') }}</p>
       <BaseButton variant="primary" to="/account/top-ups?fund=1">{{
         t('cab.addFunds')
       }}</BaseButton><RouterLink
         class="history-link"
         to="/account/top-ups?view=statement"
-        >История операций →</RouterLink
+        >{{ $t('profileForms.historyLink') }}</RouterLink
       >
     </section>
     <ChangeEmailForm

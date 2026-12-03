@@ -29,11 +29,13 @@ const after = computed(() =>
 <template>
   <template v-if="addOns && baseTotal && difference != null">
     <div class="summary-row">
-      <span>Докупки</span><strong>{{ money(baseTotal) }}</strong>
+      <span>{{ $t('orderReview.addOns') }}</span><strong>{{
+        money(baseTotal)
+      }}</strong>
     </div>
     <div v-if="difference" class="summary-row">
       <span>{{
-        difference < 0 ? 'Скидка' : 'Изменение стоимости'
+        difference < 0 ? $t('line_discount') : $t('orderReview.priceChange')
       }}</span><strong>{{
         money({ amount: difference, currency: total.currency })
       }}</strong>
@@ -59,10 +61,14 @@ const after = computed(() =>
     >{{ t(busy ? 'busyOrder' : 'confirm')
     }}<template v-if="!busy"> · {{ money(total) }}</template></BaseButton
   >
-  <small v-if="balance" class="balance-after"
-    >На балансе {{ money(balance)
-    }}<template v-if="after"> · останется {{ money(after) }}</template></small
-  >
+  <small v-if="balance" class="balance-after">{{
+    after
+      ? t('funds.balanceAfter', {
+          balance: money(balance),
+          remainder: money(after),
+        })
+      : t('funds.balanceNow', { balance: money(balance) })
+  }}</small>
 </template>
 <style scoped>
 .summary-row,

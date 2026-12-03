@@ -54,7 +54,7 @@ watch(
       />
       <template v-else>
         <header v-enter-view class="public-heading">
-          <span class="eyebrow"><i></i>Документы</span>
+          <span class="eyebrow"><i></i>{{ $t('v2.documents') }}</span>
           <h1>{{ page.title }}</h1>
         </header>
         <div
@@ -65,9 +65,9 @@ watch(
             <nav
               v-if="headings.length"
               class="glass policy-nav"
-              aria-label="Содержание"
+              :aria-label="$t('documents.contents')"
             >
-              <h2>Содержание</h2>
+              <h2>{{ $t('documents.contents') }}</h2>
               <a
                 v-for="(item, index) in headings"
                 :key="item.id"
@@ -79,9 +79,9 @@ watch(
             <nav
               v-if="pages.links.length"
               class="related"
-              aria-label="Другие документы"
+              :aria-label="$t('documents.related')"
             >
-              <h2>Другие документы</h2>
+              <h2>{{ $t('documents.related') }}</h2>
               <a
                 v-for="link in pages.links"
                 :key="link.href"
@@ -103,7 +103,7 @@ watch(
               <p v-else><PolicyText :parts="block.parts" /></p>
             </template>
             <p v-if="!page.blocks.length">
-              Текст документа пока не опубликован.
+              {{ $t('documents.unpublished') }}
             </p>
           </article>
         </div>

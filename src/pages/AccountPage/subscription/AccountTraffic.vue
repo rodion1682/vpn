@@ -76,7 +76,8 @@ function dayAmount(bytes) {
     ? gb(bytes)
     : new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(
         bytes / 1024 ** 2,
-      ) + ' МБ'
+      ) +
+        (' ' + t('trafficUnits.mb'))
 }
 function date(value) {
   return new Date(value).toLocaleDateString(locale.value, {
@@ -146,12 +147,12 @@ function date(value) {
           <progress
             :max="100"
             :value="percent"
-            aria-label="Использовано трафика"
+            :aria-label="$t('usageStats.usedTraffic')"
           />
           <div class="period-caption">
             <small v-if="summary.period_started_at && summary.resets_at"
-              >С {{ date(summary.period_started_at) }} до
-              {{ date(summary.resets_at) }}</small
+              >{{ $t('usageStats.from') }} {{ date(summary.period_started_at) }}
+              {{ $t('topUp.to') }} {{ date(summary.resets_at) }}</small
             ><small>{{ percent }}%</small>
           </div>
         </div>
@@ -163,7 +164,8 @@ function date(value) {
     <div class="chart-heading">
       <h2>{{ t('cab.daily') }}</h2>
       <small v-if="dailyAverage" class="chart-average"
-        >В среднем {{ dailyAverage }} в день</small
+        >{{ $t('usageStats.average') }} {{ dailyAverage }}
+        {{ $t('usageStats.perDay') }}</small
       >
       <div class="filter-links">
         <BaseButton
@@ -184,7 +186,7 @@ function date(value) {
             dayAmount(tick * axisStep)
           }}</span>
         </div>
-        <fieldset class="usage-chart" aria-label="Расход трафика по дням">
+        <fieldset class="usage-chart" :aria-label="$t('usageStats.dailyChart')">
           <template v-for="day in slots" :key="day.date">
             <i
               v-if="day.bytes == null"

@@ -37,20 +37,20 @@ async function resendVerification() {
 const steps = [
   {
     image: '/art/v2/wallet.webp',
-    title: 'Пополните баланс',
-    text: 'Покупки оплачиваются с внутреннего баланса.',
+    title: t('guide.fund.title'),
+    text: t('onboarding.balanceHelp'),
     to: '/account/top-ups',
   },
   {
     image: '/art/tier.webp',
-    title: 'Соберите подписку',
-    text: 'Выберите срок, тариф, страны, устройства и трафик в конструкторе.',
+    title: t('guide.configure.title'),
+    text: t('onboarding.buildHelp'),
     to: '/account/buy',
   },
   {
     image: '/art/v2/connect-icon.webp',
-    title: 'Подключитесь',
-    text: 'Откройте ссылку или QR-код в Happ или Hiddify.',
+    title: t('onboarding.connect'),
+    text: t('onboarding.connectHelp'),
     to: '/account/connect',
   },
 ]
@@ -61,9 +61,9 @@ const steps = [
     <p>
       {{
         empty
-          ? 'Здравствуйте' +
-            (account.user?.first_name ? ', ' + account.user.first_name : '') +
-            '! Начнём с подписки.'
+          ? account.user?.first_name
+            ? t('onboarding.greetingByName', { name: account.user.first_name })
+            : t('onboarding.greeting')
           : t('cab.overviewHint')
       }}
     </p>
@@ -74,15 +74,16 @@ const steps = [
   >
     <SvgIcon :icon="InfoIcon" />
     <div>
-      <b>Подтвердите email</b>
+      <b>{{ $t('authForm.verifyEmail') }}</b>
       <p>
-        Письмо отправлено на {{ account.user.email }}. Без подтверждения
-        пополнение и покупки недоступны.
+        {{ t('onboarding.verification', { email: account.user.email }) }}
       </p>
       <small
         v-if="resendState === 'sent' || resendState === 'error'"
         role="status"
-        >{{ resendState === 'sent' ? 'Письмо отправлено.' : t('error') }}</small
+        >{{
+          resendState === 'sent' ? $t('onboarding.emailResent') : t('error')
+        }}</small
       >
     </div>
     <BaseButton

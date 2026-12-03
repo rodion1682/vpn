@@ -31,7 +31,8 @@ const rows = computed(() => [
   ],
   [
     t('traffic'),
-    store.choice.traffic_gb && trafficLabel(store.choice.traffic_gb) + '/мес',
+    store.choice.traffic_gb &&
+      trafficLabel(store.choice.traffic_gb) + t('prices.perMonth'),
   ],
 ])
 </script>
@@ -56,7 +57,7 @@ const rows = computed(() => [
           aria-controls="sample-options"
           @click="expanded = !expanded"
           >{{
-            expanded ? 'Свернуть настройки' : 'Изменить параметры'
+            expanded ? $t('planPreview.collapse') : $t('planPreview.edit')
           }}</BaseButton
         >
       </div>
@@ -103,7 +104,7 @@ const rows = computed(() => [
           >{{ t('v2.buy') }} <span aria-hidden="true">→</span></BaseButton
         >
         <p v-if="auth.loggedIn" class="fine">
-          Проверьте выбранные параметры в кабинете перед оплатой.
+          {{ $t('planPreview.review') }}
         </p>
         <p v-else class="fine desktop-copy">{{ t('v2.buyHint') }}</p>
         <p v-if="!auth.loggedIn" class="fine mobile-copy">

@@ -26,9 +26,10 @@ const subtitle = computed(() => {
   const sub = account.subscription
   if (props.section === 'connect' && sub?.device_limit)
     return (
-      'Одна ссылка для всех устройств — до ' +
+      t('cabinetPage.deviceLink') +
+      ' ' +
       sub.device_limit +
-      ' одновременно.'
+      (' ' + t('cabinetPage.simultaneous'))
     )
   if (props.section === 'subscription' && sub?.expires_at) {
     const end = new Date(sub.expires_at).toLocaleDateString('ru', {
@@ -38,8 +39,9 @@ const subtitle = computed(() => {
     })
     return [
       sub.tier && sub.tier[0].toUpperCase() + sub.tier.slice(1),
-      t(sub.status) + ' до ' + end,
-      sub.days_left != null && 'осталось ' + t('cab.days', sub.days_left),
+      t(sub.status) + (' ' + t('topUp.to') + ' ') + end,
+      sub.days_left != null &&
+        t('cabinetPage.remaining') + ' ' + t('cab.days', sub.days_left),
     ]
       .filter(Boolean)
       .join(' · ')
@@ -50,7 +52,8 @@ const subtitle = computed(() => {
       [user.first_name, user.last_name].filter(Boolean).join(' ') || user.name
     const joined =
       user.created_at &&
-      'аккаунт с ' +
+      t('cabinetPage.memberSince') +
+        ' ' +
         new Date(user.created_at).toLocaleDateString('ru', {
           day: 'numeric',
           month: 'long',
@@ -68,13 +71,15 @@ const purchaseCompleted = window.history.state?.purchaseCompleted === true
     role="status"
     class="notice"
   >
-    Покупка прошла успешно. Ниже доступны ссылка и QR-код для подключения.
+    {{ $t('cabinetPage.purchaseSuccess') }}
   </p>
   <header v-enter-view class="cabinet-title">
     <h1>{{ t('cab.' + key) }}</h1>
     <p>{{ subtitle }}</p>
     <CabinetLogout v-if="section === 'profile'" class="profile-logout"
-      ><SvgIcon :icon="LogoutIcon" />Выйти из аккаунта</CabinetLogout
+      ><SvgIcon :icon="LogoutIcon" />{{
+        $t('cabinetPage.logout')
+      }}</CabinetLogout
     >
   </header>
   <AccountTopUps v-if="section === 'top-ups'" /><AccountProfile
@@ -113,7 +118,8 @@ const purchaseCompleted = window.history.state?.purchaseCompleted === true
     <section v-enter-view class="glass account-panel">
       <h2>
         <img src="/art/v2/countries-icon.webp" alt="" width="42" height="42" />
-        Мои страны · {{ account.subscription.locations?.length ?? 0 }}
+        {{ $t('cabinetPage.myCountries') }}
+        {{ account.subscription.locations?.length ?? 0 }}
       </h2>
       <div class="account-locations">
         <div
@@ -126,7 +132,9 @@ const purchaseCompleted = window.history.state?.purchaseCompleted === true
             <b>{{ country(row) }}</b><small>{{ row.city }}</small>
           </div>
           <small class="country-origin">{{
-            row.is_included ? 'входит' : 'докуплена'
+            row.is_included
+              ? $t('prices.included')
+              : $t('cabinetPage.purchased')
           }}</small>
         </div>
       </div>

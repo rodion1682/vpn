@@ -111,7 +111,7 @@ function checkout() {
     <p class="fine">
       {{
         balanceAfter
-          ? 'С баланса · останется ' + balanceAfter
+          ? $t('prices.balanceRemainder') + ' ' + balanceAfter
           : t('balanceNote')
       }}
     </p>

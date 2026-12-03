@@ -7,9 +7,9 @@ pages.load()
 </script>
 <template>
   <div class="terms-consent">
-    <BaseCheckbox v-model="accepted" name="terms_accepted" required
-      >Принимаю условия оферты и политики конфиденциальности</BaseCheckbox
-    >
+    <BaseCheckbox v-model="accepted" name="terms_accepted" required>{{
+      $t('consent.acceptTerms')
+    }}</BaseCheckbox>
     <div v-if="pages.links.length">
       <a
         v-for="page in pages.links"

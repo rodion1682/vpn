@@ -73,7 +73,7 @@ defineExpose({ reset })
 <template>
   <div ref="container"></div>
   <p v-if="failed" class="notice" role="status">
-    Не удалось загрузить проверку.
-    <BaseButton @click="retry">Повторить</BaseButton>
+    {{ $t('captcha.loadFailed') }}
+    <BaseButton @click="retry">{{ $t('retry') }}</BaseButton>
   </p>
 </template>

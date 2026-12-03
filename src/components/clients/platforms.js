@@ -7,21 +7,25 @@ import {
 } from '@/components/icons'
 
 export const platforms = {
-  ios: { name: 'iOS', icon: PhoneIcon, devices: 'iPhone и iPad' },
+  ios: { name: 'iOS', icon: PhoneIcon, devicesKey: 'platformNames.iosDevices' },
   android: {
     name: 'Android',
     icon: AndroidIcon,
-    devices: 'Смартфоны, планшеты, ТВ',
+    devicesKey: 'platformNames.androidDevices',
   },
   windows: {
     name: 'Windows',
     icon: WindowsIcon,
-    devices: 'Компьютеры и ноутбуки',
+    devicesKey: 'platformNames.computers',
   },
-  macos: { name: 'macOS', icon: LaptopIcon, devices: 'MacBook и iMac' },
+  macos: {
+    name: 'macOS',
+    icon: LaptopIcon,
+    devicesKey: 'platformNames.macDevices',
+  },
   linux: {
     name: 'Linux',
     icon: TerminalIcon,
-    devices: 'Ubuntu, Debian, Fedora',
+    devicesKey: 'platformNames.linuxDevices',
   },
 }

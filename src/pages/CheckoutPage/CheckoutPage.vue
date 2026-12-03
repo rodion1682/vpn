@@ -42,7 +42,7 @@ const addOns = computed(
     ),
 )
 const cartName = computed(() =>
-  addOns.value ? 'Корзина докупок' : t('cab.cart'),
+  addOns.value ? t('checkoutScreen.addOnCart') : t('cab.cart'),
 )
 const payControl = ref(null)
 function restorePayFocus() {
@@ -72,11 +72,7 @@ watch(
   <header v-enter-view class="cabinet-title">
     <h1>{{ cartName }}</h1>
     <p>
-      {{
-        addOns
-          ? 'Страны, устройства, Premium и трафик к текущей подписке.'
-          : t('checkoutHelp')
-      }}
+      {{ addOns ? $t('checkoutScreen.subtitle') : t('checkoutHelp') }}
     </p>
   </header>
   <div class="checkout-grid">
@@ -91,7 +87,7 @@ watch(
       @remove="removeItem"
     />
     <section v-enter-view class="glass checkout-panel">
-      <h2>{{ addOns ? 'Итого' : t('summaryTotal') }}</h2>
+      <h2>{{ addOns ? $t('checkoutScreen.total') : t('summaryTotal') }}</h2>
       <BaseAsyncNotice
         v-if="state !== 'ready'"
         :state="state"

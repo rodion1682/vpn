@@ -20,7 +20,7 @@ const devices = computed(() =>
 const traffic = computed(() =>
   store.options.traffic_packages.map(row => ({
     value: row.gb,
-    label: trafficLabel(row.gb) + '/мес',
+    label: trafficLabel(row.gb) + t('prices.perMonth'),
   })),
 )
 </script>
@@ -29,7 +29,7 @@ const traffic = computed(() =>
   <article
     v-enter-view
     class="glass preview-options"
-    aria-label="Настроить подписку"
+    :aria-label="$t('previewOptions.configure')"
   >
     <fieldset>
       <legend>{{ t('term') }}</legend>
@@ -47,12 +47,15 @@ const traffic = computed(() =>
           v-model="store.choice.period"
           show-check
         >
-          <span v-if="plan.is_popular" class="preview-badge">Популярный</span>
+          <span v-if="plan.is_popular" class="preview-badge">{{
+            $t('popular')
+          }}</span>
           <span>{{ periodLabel(plan) }}</span><strong>{{
             money(plan.price)
           }}</strong>
           <small v-if="plan.price_per_month"
-            >{{ money(plan.price_per_month) }} / мес</small
+            >{{ money(plan.price_per_month) }}
+            {{ $t('subscriptionHero.perMonth') }}</small
           >
         </BaseRadio>
       </div>
@@ -78,8 +81,8 @@ const traffic = computed(() =>
           <small
             ><b v-if="tier.price_per_month">{{
               tier.price_per_month.amount
-                ? '+' + money(tier.price_per_month) + '/мес'
-                : 'входит'
+                ? '+' + money(tier.price_per_month) + $t('prices.perMonth')
+                : $t('prices.included')
             }}</b>
             {{ tier.description || tier.features?.[0] }}</small
           >
@@ -109,8 +112,7 @@ const traffic = computed(() =>
           @click="store.toggleLocation(row)"
         >
           <BaseCountryFlag :code="row.country_code" />{{ country(row) }}
-          <small v-if="row.is_included">входит</small
-          ><span
+          <small v-if="row.is_included">{{ $t('prices.included') }}</small><span
             v-else-if="!row.available_tiers.includes(store.choice.tier)"
             class="tier-note"
             >Premium</span
@@ -118,7 +120,7 @@ const traffic = computed(() =>
         </button>
       </div>
       <p v-if="store.removed.length" role="status" class="tier-feedback">
-        Для выбранного тарифа недоступны:
+        {{ $t('previewOptions.unavailable') }}
         {{ store.removed.map(row => country(row)).join(', ') }}.
       </p>
     </fieldset>
@@ -143,8 +145,8 @@ const traffic = computed(() =>
           :label="t('traffic')"
           ><b>{{
             store.choice.traffic_gb
-              ? trafficLabel(store.choice.traffic_gb) + '/мес'
-              : 'Выберите объём'
+              ? trafficLabel(store.choice.traffic_gb) + $t('prices.perMonth')
+              : $t('previewOptions.selectVolume')
           }}</b></BaseSelect
         >
       </div>

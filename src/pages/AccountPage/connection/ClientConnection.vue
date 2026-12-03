@@ -155,8 +155,8 @@ onMounted(() => {
           class="glass account-panel open-on-phone"
         >
           <span class="eyebrow"><i></i>{{ t('cab.linkActive') }}</span>
-          <h2>Подключите этот телефон</h2>
-          <p>Если приложение уже установлено, откройте в нём подписку.</p>
+          <h2>{{ $t('connectionHelp.phone') }}</h2>
+          <p>{{ $t('connectionHelp.openInstalled') }}</p>
           <template v-for="(app, index) in connection.apps" :key="app.client"
             ><BaseButton
               v-if="canOpen(app)"
@@ -179,19 +179,18 @@ onMounted(() => {
               v-if="downloadableQr"
               :href="downloadableQr"
               download="TunnelVPN-QR"
-              >Скачать QR-код</BaseButton
+              >{{ $t('connectionHelp.downloadQr') }}</BaseButton
             >
           </div>
           <div class="link-details">
             <span class="eyebrow desktop-link"
               ><i></i>{{ t('cab.linkActive') }}</span
             >
-            <h2 class="desktop-link">Отсканируйте QR-код камерой телефона</h2>
+            <h2 class="desktop-link">{{ $t('connectionHelp.scanQr') }}</h2>
             <p class="desktop-link">
-              В Happ или Hiddify нажмите «+» и выберите «Сканировать QR-код».
-              Подписка добавится со всеми вашими странами.
+              {{ $t('connectionHelp.scanInstructions') }}
             </p>
-            <h2 class="phone-link-title">Ссылка для приложения</h2>
+            <h2 class="phone-link-title">{{ $t('connectionHelp.appLink') }}</h2>
             <div class="link-copy">
               <BaseInput
                 ref="manual"
@@ -203,14 +202,16 @@ onMounted(() => {
               />
               <BaseButton
                 variant="primary"
-                aria-label="Копировать ссылку"
+                :aria-label="$t('cab.copyReferral')"
                 @click="copy"
-                ><SvgIcon :icon="CopyIcon" /><span>Копировать</span></BaseButton
+                ><SvgIcon :icon="CopyIcon" /><span>{{
+                  $t('connectionHelp.copy')
+                }}</span></BaseButton
               >
             </div>
             <small v-if="copied" role="status">{{ t('copied') }}</small>
             <p class="phone-link-title manual-hint">
-              Вставьте в приложении через «+» и «Из буфера обмена».
+              {{ $t('connectionHelp.pasteHint') }}
             </p>
             <div class="desktop-link client-actions">
               <template
@@ -232,7 +233,7 @@ onMounted(() => {
           v-enter-view
           class="glass account-panel phone-qr"
         >
-          <h2>QR-код для другого устройства</h2>
+          <h2>{{ $t('connectionHelp.otherDevice') }}</h2>
           <img
             :src="connection.qr_code"
             :alt="t('scan')"
@@ -243,13 +244,13 @@ onMounted(() => {
             :href="downloadableQr"
             download="TunnelVPN-QR"
             wide
-            >Скачать QR-код</BaseButton
+            >{{ $t('connectionHelp.downloadQr') }}</BaseButton
           >
         </section>
         <section v-enter-view class="glass account-panel reset-link">
           <header class="reset-title">
             <img src="/art/v2/reset-key.webp" width="54" height="54" alt="" />
-            <h2>Перевыпуск ссылки</h2>
+            <h2>{{ $t('connectionHelp.reissue') }}</h2>
           </header>
           <p>{{ t('cab.resetHint') }}</p>
           <template v-if="resetState === 'confirm' || resetState === 'loading'"
@@ -290,7 +291,8 @@ onMounted(() => {
           <div class="instructions-body">
             <div class="connection-clients">
               <p class="client-caption">
-                Скачать для {{ platformInfo[platform]?.name || platform }}
+                {{ $t('connectionHelp.downloadFor') }}
+                {{ platformInfo[platform]?.name || platform }}
               </p>
               <article
                 v-for="app in connection.apps"

@@ -63,7 +63,7 @@ const packages = computed(() =>
       label:
         trafficLabel(row.gb) +
         (row.price_per_month?.amount
-          ? ' · +' + money(row.price_per_month) + '/мес'
+          ? ' · +' + money(row.price_per_month) + t('prices.perMonth')
           : ''),
     })),
 )
@@ -145,13 +145,19 @@ function toggle(id) {
             name="renew-tier"
             ><b>{{ row.label }}</b
             ><small v-if="row.price">{{
-              row.price.amount ? '+' + money(row.price) + '/мес' : 'входит'
+              row.price.amount
+                ? '+' + money(row.price) + $t('prices.perMonth')
+                : $t('prices.included')
             }}</small></BaseRadio
           >
         </fieldset>
       </div>
       <div v-if="extras.length" class="renew-row">
-        <div><b>Страны</b><small>Базовые входят всегда</small></div>
+        <div>
+          <b>{{ $t('cab.countries') }}</b><small>{{
+            $t('renewalOptions.baseIncluded')
+          }}</small>
+        </div>
         <div class="renew-countries">
           <BaseButton
             v-for="row in extras"
@@ -168,7 +174,9 @@ function toggle(id) {
       </div>
       <div v-if="limits.length" class="renew-row">
         <div>
-          <b>{{ t('devices') }}</b><small>Одновременно подключённых</small>
+          <b>{{ t('devices') }}</b><small>{{
+            $t('renewalOptions.connections')
+          }}</small>
         </div>
         <fieldset class="renew-segments" :aria-label="t('devices')">
           <BaseRadio
@@ -179,14 +187,16 @@ function toggle(id) {
             name="renew-devices"
             ><b>{{ row.label }}</b
             ><small v-if="row.price">{{
-              row.price.amount ? '+' + money(row.price) : 'входит'
+              row.price.amount ? '+' + money(row.price) : $t('prices.included')
             }}</small></BaseRadio
           >
         </fieldset>
       </div>
       <div v-if="packages.length" class="renew-row">
         <div>
-          <b>{{ t('traffic') }}</b><small>Объём в месяц</small>
+          <b>{{ t('traffic') }}</b><small>{{
+            $t('renewalOptions.monthlyVolume')
+          }}</small>
         </div>
         <BaseSelect
           v-model="traffic"

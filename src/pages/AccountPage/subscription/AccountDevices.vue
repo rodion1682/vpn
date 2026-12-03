@@ -77,13 +77,16 @@ function date(value) {
         class="eyebrow"
         ><i></i
         >{{
-          remaining != null ? 'Свободно мест: ' + remaining : t('devices')
+          remaining != null
+            ? $t('deviceList.freeSlots') + ' ' + remaining
+            : t('devices')
         }}</span
       >
       <h2>
         {{
           used != null && limit != null
-            ? t('countOf', { current: used, total: limit }) + ' устройств'
+            ? t('countOf', { current: used, total: limit }) +
+              (' ' + $t('subscriptionHero.devices'))
             : t('devices')
         }}
       </h2>
@@ -91,7 +94,7 @@ function date(value) {
         v-if="used != null && limit > 0 && limit <= 10"
         class="device-meter"
         role="meter"
-        aria-label="Занято мест на устройствах"
+        :aria-label="$t('deviceList.usedSlots')"
         :aria-valuenow="used"
         :aria-valuemax="limit"
         aria-valuemin="0"
@@ -102,13 +105,15 @@ function date(value) {
         v-else-if="used != null && limit > 0"
         :value="used"
         :max="limit"
-        aria-label="Занято мест на устройствах"
+        :aria-label="$t('deviceList.usedSlots')"
       />
       <p>{{ t('cab.devicesHelp') }}</p>
       <div class="device-actions">
-        <BaseButton v-if="canUpgrade" variant="primary" @click="focusUpgrade"
-          >Увеличить лимит</BaseButton
-        ><BaseButton to="/account/connect">＋ Подключить устройство</BaseButton>
+        <BaseButton v-if="canUpgrade" variant="primary" @click="focusUpgrade">{{
+          $t('deviceList.increaseLimit')
+        }}</BaseButton><BaseButton to="/account/connect">{{
+          $t('deviceList.connect')
+        }}</BaseButton>
       </div>
     </section>
     <AddOnCard
@@ -126,8 +131,11 @@ function date(value) {
     />
     <p v-else-if="!data?.length">{{ t('cab.noDevices') }}</p>
     <div v-if="data?.length" class="device-head" aria-hidden="true">
-      <span>Устройство</span><span>Приложение</span><span>Добавлено</span
-      ><span>Последний раз в сети</span>
+      <span>{{ $t('deviceList.device') }}</span><span>{{
+        $t('deviceList.app')
+      }}</span
+      ><span>{{ $t('selected') }}</span
+      ><span>{{ $t('deviceList.lastSeen') }}</span>
     </div>
     <article v-for="device in data" :key="device.id" class="account-list-row">
       <div class="device-name">
@@ -148,21 +156,21 @@ function date(value) {
         </div>
       </div>
       <span class="device-meta"
-        ><small>Приложение</small
+        ><small>{{ $t('deviceList.app') }}</small
         ><i v-if="device.app" class="app-mark" aria-hidden="true">{{
           device.app[0]
         }}</i
         >{{ device.app || '—' }}</span
       >
       <span class="device-meta"
-        ><small>Добавлено</small
+        ><small>{{ $t('selected') }}</small
         ><time v-if="device.added_at" :datetime="device.added_at">{{
           date(device.added_at)
         }}</time
         ><template v-else>—</template></span
       >
       <span class="device-meta"
-        ><small>Последний раз в сети</small
+        ><small>{{ $t('deviceList.lastSeen') }}</small
         ><time v-if="device.last_seen_at" :datetime="device.last_seen_at">{{
           date(device.last_seen_at)
         }}</time
@@ -186,11 +194,10 @@ function date(value) {
       @cancel="busy && $event.preventDefault()"
     >
       <template v-if="selected"
-        ><h2 id="remove-device-title">Удалить устройство?</h2>
+        ><h2 id="remove-device-title">{{ $t('deviceList.removeTitle') }}</h2>
         <p class="selected-device">{{ selected.model || selected.platform }}</p>
         <p>
-          Устройство отключится от VPN и освободит место в подписке. Его можно
-          подключить снова по той же ссылке.
+          {{ $t('deviceList.removalHelp') }}
         </p>
         <p v-if="failed" role="alert">{{ t('error') }}</p>
         <div class="dialog-actions">
@@ -214,10 +221,10 @@ function date(value) {
         ><span aria-hidden="true">+</span
         >{{
           remaining > 10 && n === 10
-            ? 'Ещё мест: ' + (remaining - 9)
-            : 'Свободное место'
+            ? $t('deviceList.extraSlots') + ' ' + (remaining - 9)
+            : $t('deviceList.emptySlot')
         }}
-        — подключите по ссылке или QR-коду.</RouterLink
+        {{ $t('deviceList.connectHint') }}</RouterLink
       ></template
     >
   </section>

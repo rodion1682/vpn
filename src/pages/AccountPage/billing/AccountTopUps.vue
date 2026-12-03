@@ -22,9 +22,9 @@ const { t, money } = useDisplay(),
   account = useAccountStore()
 const dialog = ref(null)
 const histories = [
-  { id: 'statement', title: 'Выписка', component: BalanceHistory },
-  { id: 'deposits', title: 'Пополнения', component: DepositHistory },
-  { id: 'orders', title: 'Заказы', component: OrderHistory },
+  { id: 'statement', title: t('funds.statement'), component: BalanceHistory },
+  { id: 'deposits', title: t('funds.deposits'), component: DepositHistory },
+  { id: 'orders', title: t('funds.orders'), component: OrderHistory },
 ]
 const activeHistory = shallowRef(
   histories.find(tab => tab.id === route.query.view) || histories[1],
@@ -76,13 +76,13 @@ watch(
   <div class="account-grid">
     <section v-enter-view class="glass account-panel wallet-panel">
       <img src="/art/v2/wallet.webp" alt="" width="230" height="230" />
-      <p class="funds-label">На балансе</p>
+      <p class="funds-label">{{ $t('funds.available') }}</p>
       <p class="amount" v-if="account.balance">{{ money(account.balance) }}</p>
       <BaseAsyncValue v-else :state="account.balanceState" /><small
         v-if="account.balance && account.balanceState !== 'ready'"
         >{{ t('lastKnownBalance') }}</small
       >
-      <p>Подписка и докупки оплачиваются с баланса.</p>
+      <p>{{ $t('funds.description') }}</p>
       <div class="topup-actions">
         <BaseButton
           v-if="methods.length && site.settings?.custom_top_up"
@@ -103,7 +103,7 @@ watch(
         {{ t('cab.noMethods') }}
       </p>
       <p v-for="row in unavailable" :key="row.code" class="muted">
-        {{ row.title }} · недоступен в этой валюте
+        {{ row.title }} {{ $t('funds.currencyUnavailable') }}
       </p>
     </section>
     <section
@@ -112,8 +112,9 @@ watch(
       class="glass account-panel next-charge"
     >
       <h2 class="charge-heading">
-        <img src="/art/period.webp" alt="" width="50" height="50" />Ближайшее
-        списание
+        <img src="/art/period.webp" alt="" width="50" height="50" />{{
+          $t('funds.nextCharge')
+        }}
       </h2>
       <template v-if="account.nextCharge"
         ><p>
@@ -127,46 +128,42 @@ watch(
         </p>
         <strong class="amount">{{ money(account.nextCharge.amount) }}</strong>
         <p v-if="account.nextCharge.covered" class="covered">
-          ✓ Баланса хватает<template
-            v-if="
-              account.balance?.currency ===
-                account.nextCharge.amount.currency &&
-              account.balance.amount >= account.nextCharge.amount.amount
-            "
-          >
-            · останется
-            {{
-              money({
-                ...account.balance,
-                amount:
-                  account.balance.amount - account.nextCharge.amount.amount,
-              })
-            }}</template
-          >
+          {{
+            account.balance?.currency === account.nextCharge.amount.currency &&
+            account.balance.amount >= account.nextCharge.amount.amount
+              ? t('funds.sufficientWithRemainder', {
+                  remainder: money({
+                    ...account.balance,
+                    amount:
+                      account.balance.amount - account.nextCharge.amount.amount,
+                  }),
+                })
+              : t('funds.sufficient')
+          }}
         </p>
         <p v-else-if="account.nextCharge.shortfall">
-          Не хватает {{ money(account.nextCharge.shortfall) }}
+          {{ $t('funds.shortfall') }} {{ money(account.nextCharge.shortfall) }}
         </p>
       </template>
       <p v-else>
         {{
           account.subscription.auto_renew
-            ? 'Автопродление включено.'
-            : 'Автопродление выключено.'
+            ? $t('funds.renewalEnabled')
+            : $t('funds.renewalDisabled')
         }}
       </p>
-      <RouterLink to="/account/subscription"
-        >Настроить автопродление →</RouterLink
-      >
+      <RouterLink to="/account/subscription">{{
+        $t('funds.configureRenewal')
+      }}</RouterLink>
     </section>
   </div>
   <section v-enter-view class="glass account-panel funds-history">
     <div class="history-heading">
-      <h2>История</h2>
+      <h2>{{ $t('funds.history') }}</h2>
       <div
         ref="historyTabs"
         role="tablist"
-        aria-label="История операций"
+        :aria-label="$t('funds.activity')"
         class="history-tabs"
       >
         <button

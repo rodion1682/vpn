@@ -12,7 +12,7 @@ function changeTraffic(event) {
 <template>
   <BaseInput
     v-if="store.options.custom_traffic?.enabled"
-    label="Свой объём, МБ"
+    :label="$t('trafficUnits.customMegabytes')"
     type="number"
     inputmode="numeric"
     :min="store.options.custom_traffic.min_mb"

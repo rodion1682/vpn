@@ -76,7 +76,9 @@ const rows = computed(() => {
       id: 'traffic',
       kind: 'traffic',
       label: t('traffic'),
-      value: choice.traffic_gb && trafficLabel(choice.traffic_gb) + '/мес',
+      value:
+        choice.traffic_gb &&
+        trafficLabel(choice.traffic_gb) + t('prices.perMonth'),
       included: traffic?.price_per_month?.amount === 0,
     },
   ]
@@ -119,7 +121,7 @@ const rows = computed(() => {
         line.kind === 'minimum_charge'
           ? t('line_minimum_charge')
           : line.kind === 'discount' || line.kind === 'promo_code'
-            ? 'Скидка'
+            ? t('line_discount')
             : t('line_other'),
       price: money(line.amount),
     })),

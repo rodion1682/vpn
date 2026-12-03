@@ -38,7 +38,7 @@ async function submit() {
 </script>
 <template>
   <form v-enter-view class="glass account-panel" @submit.prevent="submit">
-    <h2>Пароль</h2>
+    <h2>{{ $t('password') }}</h2>
     <BaseInput
       v-model="current"
       :aria-describedby="
@@ -67,7 +67,7 @@ async function submit() {
       @invalid="checkPassword = true"
       :error="
         checkPassword && password && password.length < 8
-          ? 'Минимум 8 символов'
+          ? $t('profileForms.passwordLength')
           : undefined
       "
     /><BaseInput
@@ -80,12 +80,12 @@ async function submit() {
       required
       type="password"
       :label="t('repeat')"
-      placeholder="Ещё раз новый пароль"
+      :placeholder="$t('profileForms.repeatPlaceholder')"
       autocomplete="new-password"
       :aria-invalid="fields.includes('password_confirmation')"
-    /><BaseButton variant="primary" type="submit" :disabled="busy"
-      >Сменить пароль</BaseButton
-    >
+    /><BaseButton variant="primary" type="submit" :disabled="busy">{{
+      $t('profileForms.changePassword')
+    }}</BaseButton>
     <p v-if="feedback" id="profile-password-feedback" role="status">
       {{ t(feedback) }}
     </p>

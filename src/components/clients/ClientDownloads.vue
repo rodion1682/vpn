@@ -21,7 +21,7 @@ const { t } = useI18n()
           link.label ||
           (link.platform === 'ios' &&
           /^https:\/\/apps\.apple\.com\//i.test(link.url)
-            ? 'App Store'
+            ? $t('downloadSources.appStore')
             : t('download'))
         }}<span class="sr-only">
           · {{ platforms[link.platform]?.name || link.platform }}</span
