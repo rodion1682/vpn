@@ -5,11 +5,13 @@ const props = defineProps({
   code: { type: String, required: true },
   label: { type: String, default: '' },
 })
+
 const flags = import.meta.glob('/node_modules/flag-icons/flags/4x3/*.svg', {
   eager: true,
   query: '?url&no-inline',
   import: 'default',
 })
+
 const src = computed(
   () =>
     flags[

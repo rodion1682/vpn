@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useSiteSettings } from '@/stores/content/siteSettings'
+
 const { t } = useI18n()
 const site = useSiteSettings()
 </script>
@@ -22,7 +23,8 @@ const site = useSiteSettings()
     <div class="contact-action">
       <BaseButton to="/contacts" variant="primary"
         >{{ t('v2.contact') }} →</BaseButton
-      ><a v-if="site.supportEmail" :href="'mailto:' + site.supportEmail">{{
+      >
+      <a v-if="site.supportEmail" :href="'mailto:' + site.supportEmail">{{
         site.supportEmail
       }}</a>
     </div>

@@ -3,8 +3,10 @@ import BaseInput from '@/components/base/BaseInput.vue'
 import { useBuilder } from './builder'
 
 const store = useBuilder()
+
 function changeTraffic(event) {
   const input = event.target
+
   store.choice.traffic_gb =
     input.value && input.validity.valid ? input.valueAsNumber / 1024 : null
 }

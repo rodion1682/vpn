@@ -8,8 +8,10 @@ import { useDisplay } from '@/composables/useDisplay'
 import { useBuilder } from '@/features/subscription/builder'
 
 const props = defineProps({ row: { type: Object, required: true } })
+
 const store = useBuilder()
 const { t, money, country } = useDisplay()
+
 const locked = computed(
   () =>
     !props.row.is_included &&

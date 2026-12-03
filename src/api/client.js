@@ -37,12 +37,16 @@ export async function api(
   } = {},
 ) {
   const url = new URL(base + path, location.origin)
+
   if (currency) url.searchParams.set('currency', currency)
+
   const headers = { Accept: pdf ? 'application/pdf' : 'application/json' }
   const token = privateRequest ? sessionToken() : null
+
   if (token) headers.Authorization = 'Bearer ' + token
   if (key) headers['Idempotency-Key'] = key
   if (body !== undefined) headers['Content-Type'] = 'application/json'
+
   const timeout =
     method === 'GET' || path === '/catalog/quote'
       ? AbortSignal.timeout(6000)
@@ -55,6 +59,7 @@ export async function api(
     body: JSON.stringify(body),
     signal: requestSignal,
   })
+
   if (
     response.status === 401 &&
     token &&
@@ -71,7 +76,9 @@ export async function api(
     return blob
   }
   if (response.status === 204) return null
+
   const payload = await response.json().catch(() => null)
+
   requestSignal?.throwIfAborted()
   if (!response.ok) {
     throw new ApiError(response.status, payload || {})

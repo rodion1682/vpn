@@ -24,6 +24,7 @@ export function scrollToSection(
   if (!section) return
 
   section.focus({ preventScroll: true })
+
   const start = window.scrollY
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -33,6 +34,7 @@ export function scrollToSection(
       ? Math.max(16, (window.innerHeight - rect.height) / 2)
       : 16
     const limit = document.documentElement.scrollHeight - window.innerHeight
+
     return Math.max(0, Math.min(window.scrollY + rect.top - offset, limit))
   }
 
@@ -42,7 +44,9 @@ export function scrollToSection(
   }
 
   const controller = new AbortController()
+
   currentScroll = controller
+
   const { signal } = controller
   const started = performance.now()
   let frame
@@ -50,6 +54,7 @@ export function scrollToSection(
   function advance(now) {
     const progress = Math.min(1, (now - started) / durationMs)
     const eased = (1 - Math.cos(Math.PI * progress)) / 2
+
     window.scrollTo(0, start + (destination() - start) * eased)
     if (progress === 1) controller.abort()
     else frame = requestAnimationFrame(advance)
@@ -85,13 +90,16 @@ export function scrollToSection(
     return
   }
 
-  // On direct entry, fonts and catalog rows can move the section after first paint.
   function alignFragment() {
     if (signal.aborted) return
+
     const target = destination()
+
     if (Math.abs(target - window.scrollY) >= 1) window.scrollTo(0, target)
   }
+
   const layout = new ResizeObserver(alignFragment)
+
   layout.observe(document.body)
   signal.addEventListener('abort', () => layout.disconnect())
   document.fonts.ready.then(alignFragment)

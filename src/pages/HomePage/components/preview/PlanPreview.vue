@@ -10,10 +10,12 @@ import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 import SubscriptionBreakdown from '@/features/subscription/SubscriptionBreakdown.vue'
+
 const { t, money, country } = useDisplay()
 const store = useBuilder()
 const auth = useAuth()
 const expanded = ref(false)
+
 const state = computed(() =>
   Object.values(store.sections).includes('error')
     ? 'error'
@@ -57,19 +59,21 @@ const rows = computed(() => [
           aria-controls="sample-options"
           @click="expanded = !expanded"
           >{{
-            expanded ? $t('planPreview.collapse') : $t('planPreview.edit')
+            expanded ? t('planPreview.collapse') : t('planPreview.edit')
           }}</BaseButton
         >
       </div>
       <div class="preview-editor" :class="{ expanded }" id="sample-options">
-        <div><PreviewOptions /></div>
+        <div>
+          <PreviewOptions />
+        </div>
       </div>
       <article v-enter-view id="summary" class="glass preview-summary">
         <div class="preview-label">
           <h3 class="desktop-copy">{{ t('sub') }}</h3>
           <h3 class="mobile-copy">{{ t('v2.sample') }}</h3>
-          <small class="desktop-copy">{{ t('v2.preview') }}</small><span
-            class="mobile-flags"
+          <small class="desktop-copy">{{ t('v2.preview') }}</small>
+          <span class="mobile-flags"
             ><BaseCountryFlag
               v-for="row in store.selectedCountries.slice(0, 7)"
               :key="row.id"
@@ -77,11 +81,15 @@ const rows = computed(() => [
               :label="country(row)"
           /></span>
         </div>
-        <div class="desktop-lines"><SubscriptionBreakdown readonly /></div>
+        <div class="desktop-lines">
+          <SubscriptionBreakdown readonly />
+        </div>
         <dl class="mobile-lines">
           <div v-for="[label, value] in rows" :key="label">
             <dt>{{ label }}</dt>
-            <dd><BaseAsyncValue :state="state" :value="value" /></dd>
+            <dd>
+              <BaseAsyncValue :state="state" :value="value" />
+            </dd>
           </div>
         </dl>
         <div class="preview-total">
@@ -89,7 +97,8 @@ const rows = computed(() => [
             store.plan
               ? t('ticketTotal', { term: periodLabel(store.plan) })
               : t('summaryTotal')
-          }}</span><strong
+          }}</span>
+          <strong
             ><BaseAsyncValue
               :state="store.quoteState"
               :value="store.quote && money(store.quote.total)"
@@ -104,7 +113,7 @@ const rows = computed(() => [
           >{{ t('v2.buy') }} <span aria-hidden="true">→</span></BaseButton
         >
         <p v-if="auth.loggedIn" class="fine">
-          {{ $t('planPreview.review') }}
+          {{ t('planPreview.review') }}
         </p>
         <p v-else class="fine desktop-copy">{{ t('v2.buyHint') }}</p>
         <p v-if="!auth.loggedIn" class="fine mobile-copy">

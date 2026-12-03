@@ -3,10 +3,11 @@ import { api } from '@/api/client'
 import { useCurrencyStore } from '@/stores/preferences/currency'
 
 export function useAccountResource(endpoint) {
-  const data = ref(null),
-    state = ref('loading'),
-    revision = ref(0)
+  const data = ref(null)
+  const state = ref('loading')
+  const revision = ref(0)
   const currency = useCurrencyStore()
+
   watch(
     () => [endpoint(), currency.selectedCode, currency.status, revision.value],
     async ([path, code, status], _, cleanup) => {
@@ -32,9 +33,11 @@ export function useAccountResource(endpoint) {
     },
     { immediate: true },
   )
+
   function retry() {
     if (currency.status === 'error') currency.loadCurrencies()
     else revision.value++
   }
+
   return { data, state, retry }
 }

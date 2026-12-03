@@ -11,15 +11,19 @@ const currency = useCurrencyStore()
 const auth = useAuth()
 const route = useRoute()
 const router = useRouter()
+
 function updateLayoutScale() {
   const scale = Math.min(1, document.documentElement.clientWidth / 320)
+
   document.documentElement.style.setProperty('--layout-scale', String(scale))
 }
+
 function endSession() {
   auth.clear()
   if (route.meta.auth)
     router.replace({ name: 'login', query: { next: route.fullPath } })
 }
+
 onMounted(() => {
   updateLayoutScale()
   currency.loadCurrencies()

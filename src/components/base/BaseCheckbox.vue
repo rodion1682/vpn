@@ -3,6 +3,7 @@ import SvgIcon from '../icons/SvgIcon.vue'
 import { CheckIcon } from '../icons/index.js'
 
 defineProps({ disabled: Boolean, name: String, required: Boolean })
+
 const checked = defineModel({ type: Boolean })
 </script>
 <template>

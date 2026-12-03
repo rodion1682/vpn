@@ -1,7 +1,6 @@
 <script setup>
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18n } from 'vue-i18n'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { setDisclosure } from '@/directives/disclosure'
 import { CloseIcon, MenuIcon } from '@/components/icons/index.js'
@@ -16,22 +15,24 @@ import { useSocialLinksStore } from '@/stores/content/socials'
 import { useAccountStore } from '@/stores/account/overview'
 import { useDisplay } from '@/composables/useDisplay'
 
-const { t } = useI18n()
 const route = useRoute()
-const auth = useAuth(),
-  account = useAccountStore()
-const { money } = useDisplay()
+const auth = useAuth()
+const account = useAccountStore()
+const { t, money } = useDisplay()
 const menu = ref(null)
 const site = useSiteSettings()
 const socialLinks = useSocialLinksStore()
+
 socialLinks.load()
 
 function closeMenu() {
   setDisclosure(menu.value, false)
 }
+
 function closeFromOutside(event) {
   if (!menu.value?.contains(event.target)) closeMenu()
 }
+
 function closeFromKeyboard() {
   if (!menu.value?.open) return
   closeMenu()
@@ -39,6 +40,7 @@ function closeFromKeyboard() {
 }
 
 watch(() => route.fullPath, closeMenu)
+
 onMounted(() => document.addEventListener('pointerdown', closeFromOutside))
 onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
 </script>
@@ -144,8 +146,6 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
   border-color: rgb(255 255 255 / 15%);
   box-shadow: var(--glass-shadow);
   border-radius: 22px;
-}
-.site-header {
   background-image: url('/art/v2/header.webp');
 }
 .main-nav,

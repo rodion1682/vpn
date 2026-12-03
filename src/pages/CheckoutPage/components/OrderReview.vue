@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
+
 const props = defineProps({
   lines: Array,
   total: { type: Object, required: true },
@@ -10,10 +11,14 @@ const props = defineProps({
   addOns: Boolean,
   busy: Boolean,
 })
+
 defineEmits(['purchase'])
+
 const { t, money } = useDisplay()
 const pay = ref(null)
+
 defineExpose({ focus: () => pay.value?.$el?.focus() })
+
 const difference = computed(() =>
   props.baseTotal?.currency === props.total.currency
     ? props.total.amount - props.baseTotal.amount
@@ -29,14 +34,14 @@ const after = computed(() =>
 <template>
   <template v-if="addOns && baseTotal && difference != null">
     <div class="summary-row">
-      <span>{{ $t('orderReview.addOns') }}</span><strong>{{
-        money(baseTotal)
-      }}</strong>
+      <span>{{ t('orderReview.addOns') }}</span>
+      <strong>{{ money(baseTotal) }}</strong>
     </div>
     <div v-if="difference" class="summary-row">
       <span>{{
-        difference < 0 ? $t('line_discount') : $t('orderReview.priceChange')
-      }}</span><strong>{{
+        difference < 0 ? t('line_discount') : t('orderReview.priceChange')
+      }}</span>
+      <strong>{{
         money({ amount: difference, currency: total.currency })
       }}</strong>
     </div>
@@ -46,11 +51,13 @@ const after = computed(() =>
       <span>{{
         line.label ||
         ($te('line_' + line.kind) ? t('line_' + line.kind) : t('line_other'))
-      }}</span><strong>{{ money(line.amount) }}</strong>
+      }}</span>
+      <strong>{{ money(line.amount) }}</strong>
     </div>
   </template>
   <div class="order-total">
-    <span>{{ t('total') }}</span><strong>{{ money(total) }}</strong>
+    <span>{{ t('total') }}</span>
+    <strong>{{ money(total) }}</strong>
   </div>
   <BaseButton
     ref="pay"

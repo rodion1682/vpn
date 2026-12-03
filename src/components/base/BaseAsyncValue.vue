@@ -6,6 +6,7 @@ defineProps({
   value: [String, Number],
   width: { type: String, default: '6ch' },
 })
+
 const { t } = useI18n()
 </script>
 

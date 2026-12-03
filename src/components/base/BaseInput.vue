@@ -15,6 +15,7 @@ import {
 } from '../icons'
 
 defineOptions({ inheritAttrs: false })
+
 const props = defineProps({
   icon: String,
   success: Boolean,
@@ -25,6 +26,7 @@ const props = defineProps({
   type: { type: String, default: 'text' },
 })
 const value = defineModel({ type: [String, Number] })
+
 const input = ref(null)
 const generatedId = useId()
 const attrs = useAttrs()
@@ -43,6 +45,7 @@ const names = {
   referral_code: GiftIcon,
   promo_code: TagIcon,
 }
+
 const icon = computed(
   () =>
     props.icon ||
@@ -52,6 +55,7 @@ const icon = computed(
       ? UserIcon
       : null),
 )
+
 defineExpose({
   focus: options => input.value?.focus(options),
   select: () => input.value?.select(),
@@ -61,9 +65,8 @@ defineExpose({
 <template>
   <div class="base-field">
     <div v-if="label" class="field-heading">
-      <label :for="id || generatedId">{{ label }}</label><slot
-        name="label-action"
-      />
+      <label :for="id || generatedId">{{ label }}</label>
+      <slot name="label-action" />
     </div>
     <div
       class="field-control"

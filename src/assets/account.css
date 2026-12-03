@@ -19,8 +19,6 @@
   display: grid;
   gap: 8px;
   font-size: 0.9rem;
-}
-.form-panel form {
   gap: 16px;
 }
 .form-links {

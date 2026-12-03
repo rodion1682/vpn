@@ -7,29 +7,31 @@ import { useAccountStore } from '@/stores/account/overview'
 import BaseButton from '@/components/base/BaseButton.vue'
 import RenewalPanel from './RenewalPanel.vue'
 import AddOnCard from './AddOnCard.vue'
-const { t, locale } = useDisplay(),
-  account = useAccountStore()
+
+const { t, locale } = useDisplay()
+const account = useAccountStore()
 </script>
 <template>
   <AddOnCard v-if="account.subscription" kind="renewal">
     <template #before-review>
       <section v-enter-view class="glass account-panel">
-        <h2>{{ $t('subscriptionInfo.current') }}</h2>
+        <h2>{{ t('subscriptionInfo.current') }}</h2>
         <div class="current-line">
-          <b class="current-tier">{{ account.subscription.tier }}</b><span
-            class="eyebrow"
+          <b class="current-tier">{{ account.subscription.tier }}</b>
+          <span class="eyebrow"
             ><i></i>{{ t(account.subscription.status) }}</span
           >
         </div>
         <div class="key-row">
-          <span>{{ t('until') }}</span><b>{{
+          <span>{{ t('until') }}</span>
+          <b>{{
             new Date(account.subscription.expires_at).toLocaleDateString(locale)
           }}</b>
         </div>
         <small
           >{{ t('ticketDevices', account.subscription.device_limit) }} ·
           {{ trafficLabel(account.subscription.traffic_package_gb) }}
-          {{ $t('subscriptionHero.perMonth') }}</small
+          {{ t('subscriptionHero.perMonth') }}</small
         >
         <BaseButton to="/account/connect">{{ t('navApps') }}</BaseButton>
       </section>

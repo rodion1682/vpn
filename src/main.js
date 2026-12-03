@@ -11,6 +11,7 @@ import './assets/cabinet.css'
 import { router } from './router'
 
 const pinia = createPinia()
+
 document.documentElement.lang = 'ru'
 
 createApp(App)

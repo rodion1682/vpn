@@ -15,7 +15,9 @@ const failed = ref(false)
 
 async function removeAccount() {
   if (busy.value) return
+
   const token = sessionToken()
+
   busy.value = true
   failed.value = false
   try {
@@ -30,6 +32,7 @@ async function removeAccount() {
     busy.value = false
   }
 }
+
 function open() {
   failed.value = false
   dialog.value.showModal()
@@ -38,7 +41,7 @@ function open() {
 <template>
   <section v-enter-view class="delete-account glass account-panel">
     <div>
-      <h2>{{ $t('profileForms.deletion') }}</h2>
+      <h2>{{ t('profileForms.deletion') }}</h2>
       <p>{{ t('cab.deleteWarning') }}</p>
     </div>
     <BaseButton @click="open">{{ t('cab.deleteAccount') }}</BaseButton>

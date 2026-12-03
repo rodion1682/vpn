@@ -1,7 +1,6 @@
 <script>
 import { shallowReactive } from 'vue'
 
-// Concurrent panels share one notice. Only mounted panels participate in retry.
 const failures = shallowReactive(new Set())
 </script>
 <script setup>
@@ -10,10 +9,14 @@ import { useI18n } from 'vue-i18n'
 import BaseButton from './BaseButton.vue'
 
 defineProps({ message: String })
+
 const emit = defineEmits(['retry'])
+
 const { t } = useI18n()
 const retry = () => emit('retry')
+
 failures.add(retry)
+
 onScopeDispose(() => failures.delete(retry))
 
 function retryFailedLoads() {

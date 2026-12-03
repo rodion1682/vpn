@@ -1,4 +1,3 @@
-// Path data for the shared 24 × 24 viewBox.
 export const ArrowUpRightIcon = 'M6 18 18 6 M6 6h12v12'
 export const ArrowUpIcon = 'M12 20V4 M5 11l7-7 7 7'
 export const ArrowLeftIcon = 'M20 12H4 M11 5l-7 7 7 7'

@@ -6,7 +6,6 @@ import { usePublicList } from './usePublicList'
 export const usePagesStore = defineStore('static-pages', () => {
   const { rows, status, load } = usePublicList('/static-pages')
 
-  // The brief permits these configured destinations until the API publishes a list.
   const configuredLinks = [
     { titleKey: 'legal.offer', href: webUrl(import.meta.env.VITE_OFFER_URL) },
     {

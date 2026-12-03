@@ -10,11 +10,13 @@ const props = defineProps({
   feedback: String,
   fields: { type: Array, default: () => [] },
 })
+
 const { t } = useDisplay()
 const current = ref('')
 const password = ref('')
 const repeat = ref('')
 const checkPassword = ref(false)
+
 const emit = defineEmits(['mismatch'])
 
 async function submit() {
@@ -38,7 +40,7 @@ async function submit() {
 </script>
 <template>
   <form v-enter-view class="glass account-panel" @submit.prevent="submit">
-    <h2>{{ $t('password') }}</h2>
+    <h2>{{ t('password') }}</h2>
     <BaseInput
       v-model="current"
       :aria-describedby="
@@ -51,7 +53,8 @@ async function submit() {
       type="password"
       :label="t('cab.currentPassword')"
       autocomplete="current-password"
-    /><BaseInput
+    />
+    <BaseInput
       v-model="password"
       :aria-describedby="
         fields.includes('password') ? 'profile-password-feedback' : undefined
@@ -67,10 +70,11 @@ async function submit() {
       @invalid="checkPassword = true"
       :error="
         checkPassword && password && password.length < 8
-          ? $t('profileForms.passwordLength')
+          ? t('profileForms.passwordLength')
           : undefined
       "
-    /><BaseInput
+    />
+    <BaseInput
       v-model="repeat"
       :aria-describedby="
         fields.includes('password_confirmation')
@@ -80,11 +84,12 @@ async function submit() {
       required
       type="password"
       :label="t('repeat')"
-      :placeholder="$t('profileForms.repeatPlaceholder')"
+      :placeholder="t('profileForms.repeatPlaceholder')"
       autocomplete="new-password"
       :aria-invalid="fields.includes('password_confirmation')"
-    /><BaseButton variant="primary" type="submit" :disabled="busy">{{
-      $t('profileForms.changePassword')
+    />
+    <BaseButton variant="primary" type="submit" :disabled="busy">{{
+      t('profileForms.changePassword')
     }}</BaseButton>
     <p v-if="feedback" id="profile-password-feedback" role="status">
       {{ t(feedback) }}

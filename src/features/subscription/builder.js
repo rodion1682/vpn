@@ -18,6 +18,7 @@ function choose(rows, key, previous) {
     rows.find(row => row[key] === previous) ||
     rows.find(row => row.is_default) ||
     rows[0]
+
   return row?.[key] ?? null
 }
 
@@ -80,6 +81,7 @@ export const useBuilder = defineStore('builder', () => {
     const allowed = locations.value.filter(
       row => !row.is_included && row.available_tiers.includes(choice.tier),
     )
+
     choice.location_ids = choice.location_ids.filter(id =>
       allowed.some(row => row.id === id),
     )
@@ -87,6 +89,7 @@ export const useBuilder = defineStore('builder', () => {
 
   function selectTier(tier) {
     const previous = choice.location_ids
+
     choice.tier = tier
     reconcileLocations()
     removed.value = locations.value.filter(

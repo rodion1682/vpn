@@ -11,6 +11,7 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import { useCheckout } from './composables/useCheckout'
+
 const currency = useCurrencyStore()
 const { t, money } = useDisplay()
 
@@ -34,6 +35,7 @@ const {
   resend,
   reload,
 } = useCheckout()
+
 const addOns = computed(
   () =>
     !!cart.value?.items.length &&
@@ -44,15 +46,20 @@ const addOns = computed(
 const cartName = computed(() =>
   addOns.value ? t('checkoutScreen.addOnCart') : t('cab.cart'),
 )
+
 const payControl = ref(null)
+
 function restorePayFocus() {
   payControl.value?.focus()
 }
-const site = useSiteSettings(),
-  topUp = ref(null)
+
+const site = useSiteSettings()
+const topUp = ref(null)
+
 const methods = computed(() =>
   (site.settings?.payment_methods || []).filter(row => row.available !== false),
 )
+
 watch(
   [shortfall, topUp],
   ([missing, dialog]) => {
@@ -72,7 +79,7 @@ watch(
   <header v-enter-view class="cabinet-title">
     <h1>{{ cartName }}</h1>
     <p>
-      {{ addOns ? $t('checkoutScreen.subtitle') : t('checkoutHelp') }}
+      {{ addOns ? t('checkoutScreen.subtitle') : t('checkoutHelp') }}
     </p>
   </header>
   <div class="checkout-grid">
@@ -87,7 +94,7 @@ watch(
       @remove="removeItem"
     />
     <section v-enter-view class="glass checkout-panel">
-      <h2>{{ addOns ? $t('checkoutScreen.total') : t('summaryTotal') }}</h2>
+      <h2>{{ addOns ? t('checkoutScreen.total') : t('summaryTotal') }}</h2>
       <BaseAsyncNotice
         v-if="state !== 'ready'"
         :state="state"
@@ -95,14 +102,14 @@ watch(
       />
       <template v-else>
         <div v-if="draft || !price" class="key-row">
-          <span>{{ t('balance') }}</span><b>{{ money(balance) }}</b>
+          <span>{{ t('balance') }}</span>
+          <b>{{ money(balance) }}</b>
         </div>
         <template v-if="draft && !pending">
           <p>{{ t('confirmReplace') }}</p>
           <div class="key-row">
-            <span>{{ t('total') }}</span><strong>{{
-              money(draft.total)
-            }}</strong>
+            <span>{{ t('total') }}</span>
+            <strong>{{ money(draft.total) }}</strong>
           </div>
           <BaseButton
             variant="primary"

@@ -25,7 +25,9 @@ function showMismatch() {
 
 async function save(form, body) {
   if (busy.value) return false
+
   const owner = sessionToken()
+
   activeForm.value = form
   busy.value = true
   fields.value = []
@@ -70,18 +72,18 @@ async function save(form, body) {
       <h2>{{ t('balance') }}</h2>
       <strong v-if="account.balance" class="amount">{{
         money(account.balance)
-      }}</strong><BaseAsyncValue v-else :state="account.balanceState" /><small
-        v-if="account.balance && account.balanceState !== 'ready'"
-        >{{ t('lastKnownBalance') }}</small
-      >
-      <p>{{ $t('profileForms.billingHelp') }}</p>
+      }}</strong>
+      <BaseAsyncValue v-else :state="account.balanceState" />
+      <small v-if="account.balance && account.balanceState !== 'ready'">{{
+        t('lastKnownBalance')
+      }}</small>
+      <p>{{ t('profileForms.billingHelp') }}</p>
       <BaseButton variant="primary" to="/account/top-ups?fund=1">{{
         t('cab.addFunds')
-      }}</BaseButton><RouterLink
-        class="history-link"
-        to="/account/top-ups?view=statement"
-        >{{ $t('profileForms.historyLink') }}</RouterLink
-      >
+      }}</BaseButton>
+      <RouterLink class="history-link" to="/account/top-ups?view=statement">{{
+        t('profileForms.historyLink')
+      }}</RouterLink>
     </section>
     <ChangeEmailForm
       :busy="busy"

@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import FaqList from '@/components/help/FaqList.vue'
 import ContactBanner from '@/components/help/ContactBanner.vue'
+
 const { t } = useI18n()
 const steps = ['country', 'traffic', 'payment']
 </script>
@@ -15,8 +16,8 @@ const steps = ['country', 'traffic', 'payment']
         </div>
         <ol class="step-cards">
           <li v-for="(key, index) in steps" :key="key" class="glass">
-            <span aria-hidden="true">0{{ index + 1 }}</span
-            ><img
+            <span aria-hidden="true">0{{ index + 1 }}</span>
+            <img
               :src="'/art/v2/step-' + key + '.webp'"
               width="96"
               height="96"
@@ -39,14 +40,15 @@ const steps = ['country', 'traffic', 'payment']
     <div class="shell">
       <section v-enter-view id="faq" tabindex="-1" class="landing-faq">
         <div class="public-heading">
-          <span class="eyebrow"><i></i>{{ $t('footerCopy.faqLink') }}</span>
+          <span class="eyebrow"><i></i>{{ t('footerCopy.faqLink') }}</span>
           <h2>{{ t('faq') }}</h2>
           <p>{{ t('v2.faqHint') }}</p>
           <RouterLink class="wide-faq-link" to="/faq"
             >{{ t('v2.allFaq') }} →</RouterLink
           >
         </div>
-        <FaqList compact /><RouterLink class="mobile-faq-link" to="/faq"
+        <FaqList compact />
+        <RouterLink class="mobile-faq-link" to="/faq"
           >{{ t('v2.allFaq') }} →</RouterLink
         >
       </section>
@@ -57,8 +59,6 @@ const steps = ['country', 'traffic', 'payment']
 <style scoped>
 .landing-steps {
   padding-block: 40px clamp(70px, 6.25vw, 120px);
-}
-.landing-steps {
   position: relative;
 }
 .guide-link {

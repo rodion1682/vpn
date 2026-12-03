@@ -1,12 +1,13 @@
 import { webUrl } from '@/api/publicContent'
 
-// Read published text into plain Vue data. Only the text and HTTP(S) links reach the page.
 export function policyBlocks(source) {
   const template = document.createElement('template')
+
   template.innerHTML = source
   template.content
     .querySelectorAll('script,style,svg,iframe,object,template,noscript')
     .forEach(node => node.remove())
+
   const blocks = []
   let headingCount = 0
 
@@ -19,13 +20,16 @@ export function policyBlocks(source) {
     }
     return [...node.childNodes].flatMap(inline)
   }
+
   function visit(parent) {
     let line = []
+
     function flush() {
       if (line.some(part => part.text.trim()))
         blocks.push({ tag: 'p', parts: line })
       line = []
     }
+
     for (const node of parent.childNodes) {
       if (/^H[1-6]$/.test(node.nodeName)) {
         flush()
@@ -55,6 +59,7 @@ export function policyBlocks(source) {
     }
     flush()
   }
+
   visit(template.content)
   return blocks
 }

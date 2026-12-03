@@ -23,6 +23,7 @@ export const useAuth = defineStore('auth', () => {
 
   async function logout() {
     const token = sessionToken()
+
     await api('/auth/logout', { method: 'POST', privateRequest: true })
     if (token === sessionToken()) clear()
   }

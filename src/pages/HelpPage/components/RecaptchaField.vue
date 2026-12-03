@@ -26,11 +26,14 @@ function loadCaptcha() {
 <script setup>
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+
 const props = defineProps({ siteKey: { type: String, required: true } })
 const token = defineModel({ type: String, default: '' })
-const container = ref(null),
-  failed = ref(false)
+
+const container = ref(null)
+const failed = ref(false)
 let widget
+
 async function render() {
   failed.value = false
   try {
@@ -55,10 +58,12 @@ async function render() {
     failed.value = true
   }
 }
+
 function reset() {
   token.value = ''
   if (widget !== undefined) window.grecaptcha?.reset(widget)
 }
+
 function retry() {
   if (widget === undefined) render()
   else {
@@ -66,8 +71,10 @@ function retry() {
     reset()
   }
 }
+
 onMounted(render)
 onBeforeUnmount(reset)
+
 defineExpose({ reset })
 </script>
 <template>

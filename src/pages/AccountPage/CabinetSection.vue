@@ -16,9 +16,12 @@ import AccountProfile from './profile/AccountProfile.vue'
 import AccountTopUps from './billing/AccountTopUps.vue'
 import AccountSubscription from './subscription/AccountSubscription.vue'
 import AddOnCard from './subscription/AddOnCard.vue'
+
 const props = defineProps({ section: { type: String, required: true } })
-const { t, country } = useDisplay(),
-  account = useAccountStore()
+
+const { t, country } = useDisplay()
+const account = useAccountStore()
+
 const key = computed(() =>
   props.section === 'top-ups' ? 'topups' : props.section,
 )
@@ -63,6 +66,7 @@ const subtitle = computed(() => {
   }
   return t('cab.' + key.value + 'Hint')
 })
+
 const purchaseCompleted = window.history.state?.purchaseCompleted === true
 </script>
 <template>
@@ -71,20 +75,20 @@ const purchaseCompleted = window.history.state?.purchaseCompleted === true
     role="status"
     class="notice"
   >
-    {{ $t('cabinetPage.purchaseSuccess') }}
+    {{ t('cabinetPage.purchaseSuccess') }}
   </p>
   <header v-enter-view class="cabinet-title">
     <h1>{{ t('cab.' + key) }}</h1>
     <p>{{ subtitle }}</p>
     <CabinetLogout v-if="section === 'profile'" class="profile-logout"
       ><SvgIcon :icon="LogoutIcon" />{{
-        $t('cabinetPage.logout')
+        t('cabinetPage.logout')
       }}</CabinetLogout
     >
   </header>
-  <AccountTopUps v-if="section === 'top-ups'" /><AccountProfile
-    v-else-if="section === 'profile'"
-  /><AccountReferrals v-else-if="section === 'referrals'" />
+  <AccountTopUps v-if="section === 'top-ups'" />
+  <AccountProfile v-else-if="section === 'profile'" />
+  <AccountReferrals v-else-if="section === 'referrals'" />
   <section
     v-enter-view
     v-else-if="account.state !== 'ready'"
@@ -103,9 +107,9 @@ const purchaseCompleted = window.history.state?.purchaseCompleted === true
       t('v2.buy')
     }}</BaseButton>
   </section>
-  <AccountDevices v-else-if="section === 'devices'" /><AccountTraffic
-    v-else-if="section === 'traffic'"
-  /><AccountSubscription v-else-if="section === 'subscription'" />
+  <AccountDevices v-else-if="section === 'devices'" />
+  <AccountTraffic v-else-if="section === 'traffic'" />
+  <AccountSubscription v-else-if="section === 'subscription'" />
   <div v-else-if="section === 'connect'">
     <ClientConnection v-if="account.subscription.status === 'active'" open />
     <p v-else>{{ t(account.subscription.status) }}</p>
@@ -118,7 +122,7 @@ const purchaseCompleted = window.history.state?.purchaseCompleted === true
     <section v-enter-view class="glass account-panel">
       <h2>
         <img src="/art/v2/countries-icon.webp" alt="" width="42" height="42" />
-        {{ $t('cabinetPage.myCountries') }}
+        {{ t('cabinetPage.myCountries') }}
         {{ account.subscription.locations?.length ?? 0 }}
       </h2>
       <div class="account-locations">
@@ -129,12 +133,11 @@ const purchaseCompleted = window.history.state?.purchaseCompleted === true
         >
           <BaseCountryFlag :code="row.country_code" />
           <div>
-            <b>{{ country(row) }}</b><small>{{ row.city }}</small>
+            <b>{{ country(row) }}</b>
+            <small>{{ row.city }}</small>
           </div>
           <small class="country-origin">{{
-            row.is_included
-              ? $t('prices.included')
-              : $t('cabinetPage.purchased')
+            row.is_included ? t('prices.included') : t('cabinetPage.purchased')
           }}</small>
         </div>
       </div>

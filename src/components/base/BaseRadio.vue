@@ -8,6 +8,7 @@ defineProps({
   disabled: Boolean,
   showCheck: Boolean,
 })
+
 const selected = defineModel({ type: [String, Number] })
 </script>
 <template>

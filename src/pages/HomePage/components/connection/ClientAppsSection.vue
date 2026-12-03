@@ -5,13 +5,17 @@ import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import { computed } from 'vue'
 
 const props = defineProps({ apps: Array, appState: String })
+
 defineEmits(['retry'])
+
 const { t, locale } = useI18n()
+
 const clientNames = computed(() =>
   new Intl.ListFormat(locale.value, { type: 'disjunction' }).format(
     props.apps.map(app => app.name),
   ),
 )
+
 const captions = { happ: 'happHint', hiddify: 'hiddifyHint' }
 </script>
 
@@ -89,11 +93,8 @@ const captions = { happ: 'happHint', hiddify: 'hiddifyHint' }
           />
           <div>
             <strong>{{ t('connectionQrTitle') }}</strong>
-            <small class="wide-qr-hint">{{
-              t('connectionQrHint')
-            }}</small><small class="mobile-qr-hint">{{
-              t('v2.qrHintShort')
-            }}</small>
+            <small class="wide-qr-hint">{{ t('connectionQrHint') }}</small>
+            <small class="mobile-qr-hint">{{ t('v2.qrHintShort') }}</small>
           </div>
         </div>
       </div>

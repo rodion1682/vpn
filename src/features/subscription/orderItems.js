@@ -1,7 +1,7 @@
-// The cart returns location objects, while the quote endpoint accepts IDs and one item per type.
 export function quoteItems(rows) {
   const result = []
   let locations
+
   for (const row of rows) {
     const item = { type: row.type }
     for (const field of [

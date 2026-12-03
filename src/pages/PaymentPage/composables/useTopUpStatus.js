@@ -19,6 +19,7 @@ export function useTopUpStatus() {
     expired: 'paymentExpired',
     pending: 'pending',
   }
+
   watch(
     () => [
       route.query.top_up_id,
@@ -54,6 +55,7 @@ export function useTopUpStatus() {
         return
       }
       const until = Date.now() + 120000
+
       async function poll() {
         try {
           const row = await api('/balance/top-ups/' + id, options)
@@ -80,10 +82,12 @@ export function useTopUpStatus() {
           if (!controller.signal.aborted) state.value = 'error'
         }
       }
+
       await poll()
     },
     { immediate: true },
   )
+
   return {
     state,
     status,

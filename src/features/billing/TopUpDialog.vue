@@ -3,7 +3,8 @@ import { ref, watch, computed, nextTick, onScopeDispose } from 'vue'
 import { useCurrencyStore } from '@/stores/preferences/currency'
 import { useSiteSettings } from '@/stores/content/siteSettings'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
-import { api, sessionToken } from '@/api/client'
+import { createTopUpPayment } from './topUpPayment'
+import { sessionToken } from '@/api/client'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseAmountInput from '@/components/base/BaseAmountInput.vue'
@@ -12,26 +13,31 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import PaymentMethodOptions from './PaymentMethodOptions.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CloseIcon, InfoIcon, LockIcon } from '@/components/icons'
+
 const emit = defineEmits(['closed'])
 const props = defineProps({
   methods: { type: Array, required: true },
   limits: Object,
 })
+
 const { t, money } = useDisplay()
-const modal = ref(null),
-  amount = ref(''),
-  method = ref(''),
-  busy = ref(false),
-  message = ref(''),
-  invalid = ref([])
+const modal = ref(null)
+const amount = ref('')
+const method = ref('')
+const busy = ref(false)
+const message = ref('')
+const invalid = ref([])
 const currencies = useCurrencyStore()
 const site = useSiteSettings()
 const suggested = ref(null)
 const shortfall = ref(null)
 const amountField = ref(null)
+
 const currency = computed(() => props.limits?.min_amount?.currency)
+
 function suggestedAmount() {
   const needed = suggested.value
+
   return needed?.currency &&
     needed.currency === currency.value &&
     needed.amount >= props.limits.min_amount.amount &&
@@ -45,10 +51,13 @@ const minor = computed(() =>
     ? Math.round(Number(String(amount.value).replace(',', '.')) * 100)
     : NaN,
 )
+
 let live = true
+
 onScopeDispose(() => {
   live = false
 })
+
 watch(
   () => [
     currency.value,
@@ -64,6 +73,7 @@ watch(
   },
   { immediate: true },
 )
+
 function showModal(initial = null, isShortfall = false) {
   suggested.value = initial
   shortfall.value = isShortfall ? initial : null
@@ -73,7 +83,9 @@ function showModal(initial = null, isShortfall = false) {
   if (!modal.value.open) modal.value.showModal()
   nextTick(() => amountField.value?.querySelector('input')?.focus())
 }
+
 defineExpose({ showModal })
+
 const currencyTitle = computed(() =>
   currency.value
     ? new Intl.DisplayNames('ru', { type: 'currency' }).of(currency.value) +
@@ -86,6 +98,7 @@ const payable = computed(() =>
     ? money({ amount: minor.value, currency: currency.value })
     : '',
 )
+
 async function submit() {
   if (
     busy.value ||
@@ -104,43 +117,22 @@ async function submit() {
   busy.value = true
   message.value = ''
   invalid.value = []
-  const token = sessionToken(),
-    body = {
-      amount: minor.value,
-      currency: currency.value,
-      payment_method: method.value,
-    }
+
+  const token = sessionToken()
+  const body = {
+    amount: minor.value,
+    currency: currency.value,
+    payment_method: method.value,
+  }
+
   try {
-    // Keep an ambiguous retry tied to the same currency, amount and payment method.
-    const hash = await crypto.subtle.digest(
-      'SHA-256',
-      new TextEncoder().encode(JSON.stringify(body)),
-    )
-    const signature = Array.from(new Uint8Array(hash), v =>
-      v.toString(16).padStart(2, '0'),
-    ).join('')
-    const saved = JSON.parse(sessionStorage.getItem('tunnel.topup') || 'null')
-    if (token !== sessionToken() || !live) return
-    const intent =
-      saved?.signature === signature
-        ? saved
-        : { signature, key: crypto.randomUUID() }
-    sessionStorage.setItem('tunnel.topup', JSON.stringify(intent))
-    const result = await api('/balance/top-ups', {
-      method: 'POST',
-      privateRequest: true,
+    const url = await createTopUpPayment(
       body,
-      key: intent.key,
-    })
-    if (token !== sessionToken() || !live) return
-    const url = new URL(result.payment_url)
-    if (url.protocol !== 'https:') throw Error('Invalid payment URL')
-    sessionStorage.removeItem('tunnel.topup')
-    window.location.assign(url.href)
+      () => live && token === sessionToken(),
+    )
+    if (url && live && token === sessionToken()) window.location.assign(url)
   } catch (error) {
     if (!live || token !== sessionToken()) return
-    if ([403, 422].includes(error.status))
-      sessionStorage.removeItem('tunnel.topup')
     invalid.value = error.fields || []
     message.value =
       error.status === 422 &&
@@ -180,8 +172,9 @@ async function submit() {
         :disabled="busy"
         :aria-label="t('cab.close')"
         @click="modal.close()"
-        ><SvgIcon :icon="CloseIcon"
-      /></BaseButton>
+      >
+        <SvgIcon :icon="CloseIcon" />
+      </BaseButton>
     </div>
     <p
       v-if="
@@ -190,12 +183,12 @@ async function submit() {
       class="shortfall-note"
     >
       <SvgIcon :icon="InfoIcon" /><span
-        >{{ $t('topUp.shortfall') }} <b>{{ money(shortfall) }}</b>.<template
+        >{{ t('topUp.shortfall') }} <b>{{ money(shortfall) }}</b>.<template
           v-if="suggestedAmount()"
         >
-          {{ $t('topUp.amountPrefilled') }}</template
+          {{ t('topUp.amountPrefilled') }}</template
         >
-        {{ $t('topUp.confirmAfterFunding') }}</span
+        {{ t('topUp.confirmAfterFunding') }}</span
       >
     </p>
     <BaseAsyncNotice
@@ -237,10 +230,10 @@ async function submit() {
           </div>
         </template>
         <div class="currency-field">
-          <span id="topup-currency">{{ $t('currency') }}</span>
+          <span id="topup-currency">{{ t('currency') }}</span>
           <BaseSelect
             v-if="currencies.currencies.length > 1"
-            :label="$t('currency')"
+            :label="t('currency')"
             :model-value="currencies.selectedCode"
             :options="
               currencies.currencies.map(c => ({ value: c.code, label: c.code }))
@@ -266,10 +259,10 @@ async function submit() {
             ></BaseButton
           >
           <small class="payment-note"
-            ><SvgIcon :icon="LockIcon" /> {{ $t('topUp.secureEntry') }}</small
+            ><SvgIcon :icon="LockIcon" /> {{ t('topUp.secureEntry') }}</small
           >
         </template>
-        <p v-else>{{ $t('topUp.unsupportedCurrency') }}</p>
+        <p v-else>{{ t('topUp.unsupportedCurrency') }}</p>
       </fieldset>
     </form>
   </dialog>

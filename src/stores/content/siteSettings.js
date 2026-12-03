@@ -35,5 +35,6 @@ export const useSiteSettings = defineStore('site-settings', () => {
   function retry() {
     revision.value++
   }
+
   return { settings, status, supportEmail, retry }
 })

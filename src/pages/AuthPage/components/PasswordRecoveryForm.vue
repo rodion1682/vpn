@@ -9,6 +9,7 @@ import NewPasswordFields from './NewPasswordFields.vue'
 import { useAuthSubmission } from '../composables/useAuthSubmission'
 
 const props = defineProps({ reset: Boolean })
+
 const route = useRoute()
 const email = ref(String(route.query.email || ''))
 const password = ref('')

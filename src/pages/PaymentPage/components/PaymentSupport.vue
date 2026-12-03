@@ -11,16 +11,12 @@ const site = useSiteSettings()
     tag="p"
     class="payment-help"
   >
-    <template #contact
-      ><RouterLink to="/contacts">{{
-        $t('paymentHelp.contact')
-      }}</RouterLink></template
-    >
-    <template #email
-      ><a :href="'mailto:' + site.supportEmail">{{
-        site.supportEmail
-      }}</a></template
-    >
+    <template #contact>
+      <RouterLink to="/contacts">{{ $t('paymentHelp.contact') }}</RouterLink>
+    </template>
+    <template #email>
+      <a :href="'mailto:' + site.supportEmail">{{ site.supportEmail }}</a>
+    </template>
   </i18n-t>
 </template>
 <style scoped>

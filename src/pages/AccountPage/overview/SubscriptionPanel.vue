@@ -4,8 +4,10 @@ import { computed } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/account/overview'
 import BaseButton from '@/components/base/BaseButton.vue'
-const { t, locale } = useDisplay(),
-  account = useAccountStore()
+
+const { t, locale } = useDisplay()
+const account = useAccountStore()
+
 const sub = computed(() => account.subscription)
 const term = computed(
   () =>
@@ -49,7 +51,7 @@ const totalDays = computed(() =>
       <h2>
         {{
           sub.status === 'active'
-            ? $t('subscriptionHero.activeUntil')
+            ? t('subscriptionHero.activeUntil')
             : t('until')
         }}
         {{
@@ -65,8 +67,9 @@ const totalDays = computed(() =>
       <div v-if="sub.days_left != null" class="subscription-progress">
         <div>
           <span>{{ t('cab.available') }} </span>
-          <b>{{ t('cab.days', sub.days_left) }}</b><small v-if="totalDays > 0"
-            >{{ $t('overviewCounts.of') }} {{ totalDays }}</small
+          <b>{{ t('cab.days', sub.days_left) }}</b>
+          <small v-if="totalDays > 0"
+            >{{ t('overviewCounts.of') }} {{ totalDays }}</small
           >
         </div>
         <progress
@@ -77,20 +80,23 @@ const totalDays = computed(() =>
         />
       </div>
       <div class="subscription-tags">
-        <span>{{ t('v2.countryCount', sub.locations?.length ?? 0) }}</span><span
-          >{{ $t('topUp.to') }} {{ sub.device_limit }}
-          {{ $t('subscriptionHero.devices') }}</span
-        ><span
+        <span>{{ t('v2.countryCount', sub.locations?.length ?? 0) }}</span>
+        <span
+          >{{ t('topUp.to') }} {{ sub.device_limit }}
+          {{ t('subscriptionHero.devices') }}</span
+        >
+        <span
           >{{ trafficLabel(sub.traffic_package_gb) }}
-          {{ $t('subscriptionHero.perMonth') }}</span
-        ><span class="tier-tag">{{ sub.tier }}</span>
+          {{ t('subscriptionHero.perMonth') }}</span
+        >
+        <span class="tier-tag">{{ sub.tier }}</span>
       </div>
       <div class="subscription-actions">
         <BaseButton to="/account/subscription" variant="primary">{{
-          $t('subscriptionHero.renew')
+          t('subscriptionHero.renew')
         }}</BaseButton>
         <BaseButton v-if="sub.status === 'active'" to="/account/countries">{{
-          $t('subscriptionHero.buyOptions')
+          t('subscriptionHero.buyOptions')
         }}</BaseButton>
       </div>
     </div>
@@ -98,15 +104,15 @@ const totalDays = computed(() =>
   <section v-enter-view v-else class="glass account-panel no-subscription">
     <span class="eyebrow"><i></i>{{ t('noSub') }}</span>
     <h2>
-      {{ $t('subscriptionHero.create') }}<br /><em>{{
-        $t('subscriptionHero.yourSubscription')
+      {{ t('subscriptionHero.create') }}<br /><em>{{
+        t('subscriptionHero.yourSubscription')
       }}</em>
     </h2>
     <p>
-      {{ $t('subscriptionHero.chooseHelp') }}
+      {{ t('subscriptionHero.chooseHelp') }}
     </p>
     <BaseButton to="/account/buy" variant="primary">{{
-      $t('subscriptionHero.openBuilder')
+      t('subscriptionHero.openBuilder')
     }}</BaseButton>
   </section>
 </template>
@@ -238,8 +244,6 @@ progress::-moz-progress-bar {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-}
-.cabinet-main .no-subscription {
   background:
     url('/art/v2/onboarding-ring.webp') right -250px center / auto 155%
       no-repeat,

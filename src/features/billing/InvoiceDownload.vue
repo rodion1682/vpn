@@ -2,14 +2,18 @@
 import { onScopeDispose, ref } from 'vue'
 import { api } from '@/api/client'
 import BaseButton from '../../components/base/BaseButton.vue'
+
 const props = defineProps({
   path: { type: String, required: true },
   filename: { type: String, required: true },
 })
-const busy = ref(false),
-  failed = ref(false)
+
+const busy = ref(false)
+const failed = ref(false)
 let controller
+
 onScopeDispose(() => controller?.abort())
+
 async function download() {
   if (busy.value) return
   busy.value = true
@@ -22,8 +26,8 @@ async function download() {
       signal: controller.signal,
     })
     if (controller.signal.aborted) return
-    const url = URL.createObjectURL(blob),
-      link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
     link.href = url
     link.download = props.filename + '.pdf'
     link.click()
@@ -38,7 +42,6 @@ async function download() {
 <template>
   <BaseButton variant="text" :disabled="busy" @click="download">{{
     $t('invoice.download')
-  }}</BaseButton><small v-if="failed" role="status">{{
-    $t('invoice.downloadFailed')
-  }}</small>
+  }}</BaseButton>
+  <small v-if="failed" role="status">{{ $t('invoice.downloadFailed') }}</small>
 </template>

@@ -2,6 +2,7 @@
 import BaseInput from '@/components/base/BaseInput.vue'
 
 defineProps({ invalid: { type: Array, required: true } })
+
 const password = defineModel('password', { type: String, required: true })
 const confirmation = defineModel('confirmation', {
   type: String,

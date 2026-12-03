@@ -4,6 +4,7 @@ import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { BoltIcon, CreditCardIcon } from '@/components/icons'
 
 defineProps({ methods: { type: Array, required: true }, busy: Boolean })
+
 const method = defineModel({ type: String, required: true })
 </script>
 <template>
@@ -18,8 +19,8 @@ const method = defineModel({ type: String, required: true })
       class="method-option"
       :disabled="busy"
     >
-      <span class="radio-marker" aria-hidden="true"></span
-      ><span class="method-icon"
+      <span class="radio-marker" aria-hidden="true"></span>
+      <span class="method-icon"
         ><SvgIcon :icon="m.code === 'sbp' ? BoltIcon : CreditCardIcon"
       /></span>
       <span

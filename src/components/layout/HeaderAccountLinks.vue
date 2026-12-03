@@ -2,16 +2,15 @@
 import { computed } from 'vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CartIcon, UserIcon } from '@/components/icons'
-import { useI18n } from 'vue-i18n'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useAuth } from '@/stores/auth/session'
 import { useAccountStore } from '@/stores/account/overview'
 import { useDisplay } from '@/composables/useDisplay'
 
-const { t } = useI18n()
 const auth = useAuth()
 const account = useAccountStore()
-const { money } = useDisplay()
+const { t, money } = useDisplay()
+
 const displayName = computed(() => {
   const user = account.user || auth.user
   return user?.first_name || user?.name?.split(' ')[0] || ''
@@ -21,12 +20,13 @@ const displayName = computed(() => {
 <template>
   <div class="account-links">
     <div v-if="$route.meta.cabinet && account.balance" class="header-balance">
-      <RouterLink to="/account/top-ups" class="balance-amount"
-        ><small>{{
+      <RouterLink to="/account/top-ups" class="balance-amount">
+        <small>{{
           t(account.balanceState === 'ready' ? 'balance' : 'lastKnownBalance')
-        }}</small
-        ><b>{{ money(account.balance) }}</b></RouterLink
-      ><RouterLink
+        }}</small>
+        <b>{{ money(account.balance) }}</b>
+      </RouterLink>
+      <RouterLink
         to="/account/top-ups?fund=1"
         class="balance-plus"
         :aria-label="t('cab.addFunds')"
@@ -40,12 +40,12 @@ const displayName = computed(() => {
         :aria-label="
           [t('cab.cart'), account.cartCount].filter(Boolean).join(' · ')
         "
-        ><SvgIcon :icon="CartIcon" /><small
-          v-if="account.cartCount"
-          class="nav-count"
-          >{{ account.cartCount }}</small
-        ></RouterLink
       >
+        <SvgIcon :icon="CartIcon" />
+        <small v-if="account.cartCount" class="nav-count">{{
+          account.cartCount
+        }}</small>
+      </RouterLink>
       <RouterLink
         class="header-profile"
         to="/account/profile"

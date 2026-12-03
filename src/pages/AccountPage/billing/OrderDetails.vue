@@ -3,7 +3,9 @@ import { useAccountResource } from '../composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import { trafficLabel } from '@/features/subscription/catalog'
+
 const props = defineProps({ id: { type: [String, Number], required: true } })
+
 const { data, state, retry } = useAccountResource(
   () => '/orders/' + encodeURIComponent(props.id),
 )
@@ -20,7 +22,7 @@ const { t, te } = useDisplay()
         {{
           te('actions.' + item.type)
             ? t('actions.' + item.type)
-            : $t('orderDetails.item')
+            : t('orderDetails.item')
         }}<span v-if="item.tier"> · {{ item.tier }}</span
         ><span v-if="item.device_limit">
           · {{ t('ticketDevices', item.device_limit) }}</span

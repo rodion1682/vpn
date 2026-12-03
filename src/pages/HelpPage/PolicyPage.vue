@@ -7,15 +7,20 @@ import MissingPage from '@/pages/MissingPage/MissingPage.vue'
 import { policyBlocks } from './policyBlocks'
 import PolicyText from './components/PolicyText.vue'
 import { usePagesStore } from '@/stores/content/pages'
+
 const route = useRoute()
 const pages = usePagesStore()
+
 pages.load()
+
 const headings = computed(
   () => page.value?.blocks.filter(block => block.id) ?? [],
 )
-const page = ref(null),
-  state = ref('loading'),
-  revision = ref(0)
+
+const page = ref(null)
+const state = ref('loading')
+const revision = ref(0)
+
 watch(
   () => [route.params.slug, revision.value],
   async ([slug], _, cleanup) => {

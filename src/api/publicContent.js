@@ -1,17 +1,17 @@
 import { api } from './client'
+
 const requests = new Map()
 
-// Public content is shared by the landing page, forms and footer within a tab.
 export async function publicList(path) {
   const key = 'tunnel.content.v1:' + path
+
   try {
     const saved = JSON.parse(sessionStorage.getItem(key))
     if (saved === null && sessionStorage.getItem(key) === 'null') return null
     if (Array.isArray(saved)) return saved
-  } catch {
-    /* An unreadable cache can be replaced by a fresh response. */
-  }
+  } catch {}
   if (requests.has(path)) return requests.get(path)
+
   const request = api(path)
     .then(result => {
       const list = Array.isArray(result) ? result : result?.data
@@ -25,12 +25,11 @@ export async function publicList(path) {
     .then(list => {
       try {
         sessionStorage.setItem(key, JSON.stringify(list))
-      } catch {
-        /* Storage is optional. */
-      }
+      } catch {}
       return list
     })
     .finally(() => requests.delete(path))
+
   requests.set(path, request)
   return request
 }

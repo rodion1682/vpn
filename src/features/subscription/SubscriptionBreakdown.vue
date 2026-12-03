@@ -8,12 +8,13 @@ import { useBuilder } from '@/features/subscription/builder'
 
 defineEmits(['edit'])
 defineProps({ readonly: Boolean })
+
 const store = useBuilder()
 const { t, money, months, country } = useDisplay()
 
-// Sum the amounts already quoted by the server, keeping each currency separate.
 function lineTotal(lines) {
   const amounts = new Map()
+
   for (const line of lines) {
     const { currency, amount } = line.amount
     amounts.set(currency, (amounts.get(currency) ?? 0) + amount)

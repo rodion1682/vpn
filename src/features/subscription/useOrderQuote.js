@@ -1,9 +1,11 @@
 import { ref, watch } from 'vue'
 import { api } from '@/api/client'
+
 export function useOrderQuote(item, currency) {
-  const quote = ref(null),
-    state = ref('idle'),
-    revision = ref(0)
+  const quote = ref(null)
+  const state = ref('idle')
+  const revision = ref(0)
+
   watch(
     [item, currency, revision],
     ([selection, code], _, cleanup) => {
@@ -39,5 +41,6 @@ export function useOrderQuote(item, currency) {
     },
     { immediate: true, deep: true, flush: 'sync' },
   )
+
   return { quote, state, retry: () => revision.value++ }
 }

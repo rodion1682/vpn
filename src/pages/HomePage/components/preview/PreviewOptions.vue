@@ -11,6 +11,7 @@ import { periodLabel, trafficLabel } from '@/features/subscription/catalog'
 
 const store = useBuilder()
 const { t, money, country } = useDisplay()
+
 const devices = computed(() =>
   store.options.device_limits.map(row => ({
     value: row.limit,
@@ -29,7 +30,7 @@ const traffic = computed(() =>
   <article
     v-enter-view
     class="glass preview-options"
-    :aria-label="$t('previewOptions.configure')"
+    :aria-label="t('previewOptions.configure')"
   >
     <fieldset>
       <legend>{{ t('term') }}</legend>
@@ -48,14 +49,13 @@ const traffic = computed(() =>
           show-check
         >
           <span v-if="plan.is_popular" class="preview-badge">{{
-            $t('popular')
+            t('popular')
           }}</span>
-          <span>{{ periodLabel(plan) }}</span><strong>{{
-            money(plan.price)
-          }}</strong>
+          <span>{{ periodLabel(plan) }}</span>
+          <strong>{{ money(plan.price) }}</strong>
           <small v-if="plan.price_per_month"
             >{{ money(plan.price_per_month) }}
-            {{ $t('subscriptionHero.perMonth') }}</small
+            {{ t('subscriptionHero.perMonth') }}</small
           >
         </BaseRadio>
       </div>
@@ -81,8 +81,8 @@ const traffic = computed(() =>
           <small
             ><b v-if="tier.price_per_month">{{
               tier.price_per_month.amount
-                ? '+' + money(tier.price_per_month) + $t('prices.perMonth')
-                : $t('prices.included')
+                ? '+' + money(tier.price_per_month) + t('prices.perMonth')
+                : t('prices.included')
             }}</b>
             {{ tier.description || tier.features?.[0] }}</small
           >
@@ -112,7 +112,7 @@ const traffic = computed(() =>
           @click="store.toggleLocation(row)"
         >
           <BaseCountryFlag :code="row.country_code" />{{ country(row) }}
-          <small v-if="row.is_included">{{ $t('prices.included') }}</small><span
+          <small v-if="row.is_included">{{ t('prices.included') }}</small><span
             v-else-if="!row.available_tiers.includes(store.choice.tier)"
             class="tier-note"
             >Premium</span
@@ -120,35 +120,37 @@ const traffic = computed(() =>
         </button>
       </div>
       <p v-if="store.removed.length" role="status" class="tier-feedback">
-        {{ $t('previewOptions.unavailable') }}
+        {{ t('previewOptions.unavailable') }}
         {{ store.removed.map(row => country(row)).join(', ') }}.
       </p>
     </fieldset>
     <div v-if="store.sections.options === 'ready'" class="preview-limits">
       <div>
-        <span>{{ t('devices') }}</span><BaseSelect
+        <span>{{ t('devices') }}</span>
+        <BaseSelect
           v-if="devices.length"
           v-model="store.choice.device_limit"
           :options="devices"
           :label="t('devices')"
-          ><b>{{
-            t('ticketDevices', store.choice.device_limit)
-          }}</b></BaseSelect
         >
+          <b>{{ t('ticketDevices', store.choice.device_limit) }}</b>
+        </BaseSelect>
       </div>
       <div>
-        <span>{{ t('traffic') }}</span><BaseSelect
+        <span>{{ t('traffic') }}</span>
+        <BaseSelect
           v-if="traffic.length"
           :model-value="store.choice.traffic_gb ?? ''"
           @update:model-value="store.choice.traffic_gb = $event"
           :options="traffic"
           :label="t('traffic')"
-          ><b>{{
-            store.choice.traffic_gb
-              ? trafficLabel(store.choice.traffic_gb) + $t('prices.perMonth')
-              : $t('previewOptions.selectVolume')
-          }}</b></BaseSelect
         >
+          <b>{{
+            store.choice.traffic_gb
+              ? trafficLabel(store.choice.traffic_gb) + t('prices.perMonth')
+              : t('previewOptions.selectVolume')
+          }}</b>
+        </BaseSelect>
       </div>
     </div>
     <CustomTrafficInput v-if="store.sections.options === 'ready'" />

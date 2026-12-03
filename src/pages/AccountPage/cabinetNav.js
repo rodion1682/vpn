@@ -12,6 +12,7 @@ import {
   UserIcon,
   MenuIcon,
 } from '@/components/icons'
+
 export const cabinetNav = [
   { path: '/account', key: 'overview', icon: OverviewIcon },
   { path: '/account/buy', key: 'buy', icon: ShoppingBagIcon },

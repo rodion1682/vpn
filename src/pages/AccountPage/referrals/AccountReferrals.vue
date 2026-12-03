@@ -7,16 +7,18 @@ import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CopyIcon, LinkIcon, TagIcon } from '@/components/icons'
 import { ref } from 'vue'
 import { useAccountResource } from '../composables/useAccountResource'
+
 function displayDate(value) {
   return new Date(value).toLocaleDateString('ru', {
     day: 'numeric',
     month: 'long',
   })
 }
-const { t, money } = useDisplay(),
-  copied = ref(''),
-  codeInput = ref(null),
-  linkInput = ref(null)
+
+const { t, money } = useDisplay()
+const copied = ref('')
+const codeInput = ref(null)
+const linkInput = ref(null)
 const { data, state, retry } = useAccountResource(() => '/referral')
 const rewardLabels = {
   pending: t('referralsPage.pending'),
@@ -36,22 +38,19 @@ async function copy(key) {
 }
 </script>
 <template>
-  <BaseAsyncNotice
-    v-if="state !== 'ready'"
-    :state="state"
-    @retry="retry"
-  /><template v-else>
+  <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
+  <template v-else>
     <div class="account-grid">
       <section v-enter-view class="glass account-panel invite-panel">
         <img src="/art/v2/gift.webp" alt="" width="230" height="230" />
         <h2 v-if="data.reward_per_friend">
           {{ money(data.reward_per_friend) }}
-          {{ $t('referralsPage.perFriend') }}
-          <em>{{ $t('referralsPage.invitedFriend') }}</em>
+          {{ t('referralsPage.perFriend') }}
+          <em>{{ t('referralsPage.invitedFriend') }}</em>
         </h2>
         <h2 v-else>{{ t('cab.invite') }}</h2>
         <p>
-          {{ $t('referralsPage.howItWorks') }}
+          {{ t('referralsPage.howItWorks') }}
         </p>
         <div v-if="data.link" class="copy-field">
           <BaseInput
@@ -63,35 +62,39 @@ async function copy(key) {
           />
           <BaseButton
             variant="primary"
-            :aria-label="$t('cab.copyReferral')"
+            :aria-label="t('cab.copyReferral')"
             @click="copy('link')"
-            ><SvgIcon :icon="CopyIcon" /><span>{{
-              copied === 'link' ? t('copied') : $t('connectionHelp.copy')
-            }}</span></BaseButton
           >
+            <SvgIcon :icon="CopyIcon" />
+            <span>{{
+              copied === 'link' ? t('copied') : t('connectionHelp.copy')
+            }}</span>
+          </BaseButton>
         </div>
         <div v-if="data.code" class="copy-field">
           <BaseInput
             ref="codeInput"
             :icon="TagIcon"
-            :label="$t('referralsPage.orCode')"
+            :label="t('referralsPage.orCode')"
             :model-value="data.code"
             readonly
           />
           <BaseButton
-            :aria-label="$t('referralsPage.copyCode')"
+            :aria-label="t('referralsPage.copyCode')"
             @click="copy('code')"
-            ><SvgIcon :icon="CopyIcon" /><span>{{
-              copied === 'code' ? t('copied') : $t('connectionHelp.copy')
-            }}</span></BaseButton
           >
+            <SvgIcon :icon="CopyIcon" />
+            <span>{{
+              copied === 'code' ? t('copied') : t('connectionHelp.copy')
+            }}</span>
+          </BaseButton>
         </div>
         <span v-if="copied" role="status" class="sr-only">{{
           t('copied')
         }}</span>
       </section>
       <section v-enter-view class="glass account-panel referral-statistics">
-        <h2>{{ $t('referralsPage.statistics') }}</h2>
+        <h2>{{ t('referralsPage.statistics') }}</h2>
         <article
           v-for="[label, value, art] in [
             ['invited', data.invited_count, 'person-icon'],
@@ -106,26 +109,26 @@ async function copy(key) {
             width="40"
             height="40"
             alt=""
-          /><small>{{
-            label === 'bonus' ? $t('referralsPage.total') : t('cab.' + label)
+          />
+          <small>{{
+            label === 'bonus' ? t('referralsPage.total') : t('cab.' + label)
           }}</small>
           <strong>{{ value }}</strong>
         </article>
         <p class="reward-explainer">
-          {{ $t('referralsPage.refundHelp') }}
+          {{ t('referralsPage.refundHelp') }}
         </p>
       </section>
     </div>
     <section v-enter-view class="glass account-panel friends-panel">
-      <h2>{{ $t('referralsPage.friends') }}</h2>
+      <h2>{{ t('referralsPage.friends') }}</h2>
       <p v-if="!data.rewards.length">{{ t('cab.noRewards') }}</p>
       <div v-if="data.rewards.length" class="reward-table">
         <div class="reward-row reward-head">
-          <span>{{ $t('referralsPage.friend') }}</span><span>{{
-            $t('referralsPage.registered')
-          }}</span
-          ><span>{{ $t('referralsPage.bonusStatus') }}</span
-          ><span>{{ $t('referralsPage.bonus') }}</span>
+          <span>{{ t('referralsPage.friend') }}</span>
+          <span>{{ t('referralsPage.registered') }}</span>
+          <span>{{ t('referralsPage.bonusStatus') }}</span>
+          <span>{{ t('referralsPage.bonus') }}</span>
         </div>
         <article class="reward-row" v-for="row in data.rewards" :key="row.id">
           <span class="reward-friend"
@@ -138,14 +141,16 @@ async function copy(key) {
               ><b v-if="row.friend_name">{{ row.friend_name }}</b
               >{{ row.friend_email }}</span
             ></span
-          ><time v-if="row.created_at" :datetime="row.created_at">{{
+          >
+          <time v-if="row.created_at" :datetime="row.created_at">{{
             displayDate(row.created_at)
-          }}</time
-          ><span v-else>—</span>
+          }}</time>
+          <span v-else>—</span>
           <div>
             <span class="reward-status" :class="row.status">{{
               rewardLabels[row.status] || row.status
-            }}</span><small v-if="row.credited_at">{{
+            }}</span>
+            <small v-if="row.credited_at">{{
               displayDate(row.credited_at)
             }}</small>
           </div>
@@ -156,8 +161,8 @@ async function copy(key) {
           }}</b>
         </article>
       </div>
-    </section></template
-  >
+    </section>
+  </template>
 </template>
 
 <style scoped>

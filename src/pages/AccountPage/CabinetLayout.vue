@@ -11,17 +11,21 @@ import CabinetLogout from './components/CabinetLogout.vue'
 import { useSiteSettings } from '@/stores/content/siteSettings'
 import { InfoIcon, LogoutIcon } from '@/components/icons'
 import BaseLoadError from '@/components/base/BaseLoadError.vue'
+
 const site = useSiteSettings()
-const account = useAccountStore(),
-  currency = useCurrencyStore()
-const { t } = useDisplay(),
-  route = useRoute()
+const account = useAccountStore()
+const currency = useCurrencyStore()
+const { t } = useDisplay()
+const route = useRoute()
+
 const moreSection = computed(
   () =>
     cabinetNav.some(item => item.path === route.path) &&
     !mobileNav.some(item => item.path === route.path),
 )
+
 let controller
+
 watch(
   () => [currency.status, currency.selectedCode, route.name === 'checkout'],
   ([status, code, checkout], _, cleanup) => {
@@ -45,6 +49,7 @@ watch(
   },
   { immediate: true },
 )
+
 function retry() {
   if (currency.status === 'error') return currency.loadCurrencies()
   if (currency.status !== 'ready') return
@@ -53,6 +58,7 @@ function retry() {
   if (account.balanceState === 'error')
     account.loadBalance(currency.selectedCode, controller.signal)
 }
+
 onScopeDispose(() => account.$reset())
 </script>
 <template>
@@ -74,14 +80,15 @@ onScopeDispose(() => account.$reset())
           >
         </nav>
         <div class="side-foot">
-          <RouterLink to="/contacts" class="side-support"
-            ><SvgIcon :icon="InfoIcon" /><span
-              >{{ $t('support')
+          <RouterLink to="/contacts" class="side-support">
+            <SvgIcon :icon="InfoIcon" />
+            <span
+              >{{ t('support')
               }}<small v-if="site.supportEmail">{{
                 site.supportEmail
               }}</small></span
-            ></RouterLink
-          >
+            >
+          </RouterLink>
           <CabinetLogout variant="text"
             ><SvgIcon :icon="LogoutIcon" />{{ t('signOut') }}</CabinetLogout
           >
@@ -91,7 +98,8 @@ onScopeDispose(() => account.$reset())
         <BaseLoadError
           v-if="account.state === 'error' || account.balanceState === 'error'"
           @retry="retry"
-        /><RouterView :key="route.path" />
+        />
+        <RouterView :key="route.path" />
       </main>
     </div>
     <nav class="glass cabinet-tabs" :aria-label="t('account')">
@@ -100,10 +108,12 @@ onScopeDispose(() => account.$reset())
         :key="item.key"
         :to="item.path"
         :class="{ 'section-current': item.key === 'more' && moreSection }"
-        ><SvgIcon :icon="item.icon" /><span>{{
-          item.key === 'topups' ? t('balance') : t('cab.' + item.key)
-        }}</span></RouterLink
       >
+        <SvgIcon :icon="item.icon" />
+        <span>{{
+          item.key === 'topups' ? t('balance') : t('cab.' + item.key)
+        }}</span>
+      </RouterLink>
     </nav>
   </div>
 </template>

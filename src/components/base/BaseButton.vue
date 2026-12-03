@@ -9,6 +9,7 @@ defineProps({
   small: Boolean,
   wide: Boolean,
 })
+
 const styles = {
   primary: 'button primary',
   secondary: 'button',

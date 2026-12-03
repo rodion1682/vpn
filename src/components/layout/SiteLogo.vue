@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 
 defineProps({ cabinet: Boolean })
+
 const { t } = useI18n()
 </script>
 

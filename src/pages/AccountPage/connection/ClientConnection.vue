@@ -10,17 +10,21 @@ import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { LinkIcon, CopyIcon } from '@/components/icons'
 import { api } from '@/api/client'
 import { useDisplay } from '@/composables/useDisplay'
+
 const props = defineProps({ open: Boolean, compact: Boolean })
+
 const { t } = useDisplay()
-const connection = ref(null),
-  state = ref('idle'),
-  copied = ref(false),
-  manual = ref(null),
-  manualFallback = ref(false),
-  platform = ref(''),
-  resetState = ref('idle')
+const connection = ref(null)
+const state = ref('idle')
+const copied = ref(false)
+const manual = ref(null)
+const manualFallback = ref(false)
+const platform = ref('')
+const resetState = ref('idle')
 const controller = new AbortController()
+
 onScopeDispose(() => controller.abort())
+
 const platforms = computed(() => [
   ...new Set(
     connection.value?.apps.flatMap(app =>
@@ -41,6 +45,7 @@ const downloadableQr = computed(() => {
     return ''
   }
 })
+
 async function load() {
   state.value = 'loading'
   try {
@@ -56,6 +61,7 @@ async function load() {
     if (!controller.signal.aborted) state.value = 'error'
   }
 }
+
 function canOpen(app) {
   try {
     const u = new URL(app.deep_link)
@@ -68,6 +74,7 @@ function canOpen(app) {
     return false
   }
 }
+
 async function reset() {
   if (resetState.value === 'loading') return
   resetState.value = 'loading'
@@ -84,6 +91,7 @@ async function reset() {
     resetState.value = 'error'
   }
 }
+
 async function copy() {
   try {
     await navigator.clipboard.writeText(connection.value.subscription_url)
@@ -97,6 +105,7 @@ async function copy() {
     manual.value?.select()
   }
 }
+
 onMounted(() => {
   if (props.open) load()
 })
@@ -155,17 +164,17 @@ onMounted(() => {
           class="glass account-panel open-on-phone"
         >
           <span class="eyebrow"><i></i>{{ t('cab.linkActive') }}</span>
-          <h2>{{ $t('connectionHelp.phone') }}</h2>
-          <p>{{ $t('connectionHelp.openInstalled') }}</p>
-          <template v-for="(app, index) in connection.apps" :key="app.client"
-            ><BaseButton
+          <h2>{{ t('connectionHelp.phone') }}</h2>
+          <p>{{ t('connectionHelp.openInstalled') }}</p>
+          <template v-for="(app, index) in connection.apps" :key="app.client">
+            <BaseButton
               v-if="canOpen(app)"
               :variant="index ? 'secondary' : 'primary'"
               :href="app.deep_link"
               wide
               >{{ t('openClient', { name: app.name }) }}</BaseButton
-            ></template
-          >
+            >
+          </template>
         </section>
         <section v-enter-view class="glass account-panel connection-link">
           <div v-if="connection.qr_code" class="qr-column desktop-link">
@@ -179,18 +188,18 @@ onMounted(() => {
               v-if="downloadableQr"
               :href="downloadableQr"
               download="TunnelVPN-QR"
-              >{{ $t('connectionHelp.downloadQr') }}</BaseButton
+              >{{ t('connectionHelp.downloadQr') }}</BaseButton
             >
           </div>
           <div class="link-details">
             <span class="eyebrow desktop-link"
               ><i></i>{{ t('cab.linkActive') }}</span
             >
-            <h2 class="desktop-link">{{ $t('connectionHelp.scanQr') }}</h2>
+            <h2 class="desktop-link">{{ t('connectionHelp.scanQr') }}</h2>
             <p class="desktop-link">
-              {{ $t('connectionHelp.scanInstructions') }}
+              {{ t('connectionHelp.scanInstructions') }}
             </p>
-            <h2 class="phone-link-title">{{ $t('connectionHelp.appLink') }}</h2>
+            <h2 class="phone-link-title">{{ t('connectionHelp.appLink') }}</h2>
             <div class="link-copy">
               <BaseInput
                 ref="manual"
@@ -202,16 +211,16 @@ onMounted(() => {
               />
               <BaseButton
                 variant="primary"
-                :aria-label="$t('cab.copyReferral')"
+                :aria-label="t('cab.copyReferral')"
                 @click="copy"
-                ><SvgIcon :icon="CopyIcon" /><span>{{
-                  $t('connectionHelp.copy')
-                }}</span></BaseButton
               >
+                <SvgIcon :icon="CopyIcon" />
+                <span>{{ t('connectionHelp.copy') }}</span>
+              </BaseButton>
             </div>
             <small v-if="copied" role="status">{{ t('copied') }}</small>
             <p class="phone-link-title manual-hint">
-              {{ $t('connectionHelp.pasteHint') }}
+              {{ t('connectionHelp.pasteHint') }}
             </p>
             <div class="desktop-link client-actions">
               <template
@@ -233,36 +242,37 @@ onMounted(() => {
           v-enter-view
           class="glass account-panel phone-qr"
         >
-          <h2>{{ $t('connectionHelp.otherDevice') }}</h2>
+          <h2>{{ t('connectionHelp.otherDevice') }}</h2>
           <img
             :src="connection.qr_code"
             :alt="t('scan')"
             width="200"
             height="200"
-          /><BaseButton
+          />
+          <BaseButton
             v-if="downloadableQr"
             :href="downloadableQr"
             download="TunnelVPN-QR"
             wide
-            >{{ $t('connectionHelp.downloadQr') }}</BaseButton
+            >{{ t('connectionHelp.downloadQr') }}</BaseButton
           >
         </section>
         <section v-enter-view class="glass account-panel reset-link">
           <header class="reset-title">
             <img src="/art/v2/reset-key.webp" width="54" height="54" alt="" />
-            <h2>{{ $t('connectionHelp.reissue') }}</h2>
+            <h2>{{ t('connectionHelp.reissue') }}</h2>
           </header>
           <p>{{ t('cab.resetHint') }}</p>
-          <template v-if="resetState === 'confirm' || resetState === 'loading'"
-            ><BaseButton :disabled="resetState === 'loading'" @click="reset">{{
+          <template v-if="resetState === 'confirm' || resetState === 'loading'">
+            <BaseButton :disabled="resetState === 'loading'" @click="reset">{{
               t('cab.confirmReset')
-            }}</BaseButton
-            ><BaseButton
+            }}</BaseButton>
+            <BaseButton
               :disabled="resetState === 'loading'"
               @click="resetState = 'idle'"
               >{{ t('cab.cancel') }}</BaseButton
-            ></template
-          >
+            >
+          </template>
           <BaseButton v-else @click="resetState = 'confirm'">{{
             t('cab.resetLink')
           }}</BaseButton>
@@ -291,7 +301,7 @@ onMounted(() => {
           <div class="instructions-body">
             <div class="connection-clients">
               <p class="client-caption">
-                {{ $t('connectionHelp.downloadFor') }}
+                {{ t('connectionHelp.downloadFor') }}
                 {{ platformInfo[platform]?.name || platform }}
               </p>
               <article

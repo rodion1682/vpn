@@ -2,6 +2,7 @@
 import BaseInput from '@/components/base/BaseInput.vue'
 
 defineProps({ invalid: Boolean })
+
 const email = defineModel({ type: String, required: true })
 </script>
 <template>

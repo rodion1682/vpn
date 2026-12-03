@@ -2,18 +2,17 @@
 import { useI18n } from 'vue-i18n'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { ShoppingBagIcon } from '@/components/icons'
+
 const { t } = useI18n()
 </script>
 <template>
   <nav>
-    <RouterLink to="/faq">{{ $t('footerCopy.faqLink') }}</RouterLink>
+    <RouterLink to="/faq">{{ t('footerCopy.faqLink') }}</RouterLink>
     <RouterLink to="/how-it-works">{{ t('v2.guide') }}</RouterLink>
     <RouterLink to="/contacts">{{ t('v2.contact') }}</RouterLink>
-    <RouterLink to="/account/buy" class="buy-link"
-      ><span
-        ><SvgIcon :icon="ShoppingBagIcon" />{{ t('v2.buy') }}</span
-      ></RouterLink
-    >
+    <RouterLink to="/account/buy" class="buy-link">
+      <span><SvgIcon :icon="ShoppingBagIcon" />{{ t('v2.buy') }}</span>
+    </RouterLink>
     <slot />
   </nav>
 </template>

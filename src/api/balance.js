@@ -1,6 +1,7 @@
 import { api, sessionToken } from './client'
 
 const storageKey = 'tunnel.lastBalances'
+
 function snapshots() {
   try {
     return JSON.parse(sessionStorage.getItem(storageKey)) || {}
@@ -20,15 +21,14 @@ export async function fetchBalance(currency, signal) {
     currency,
     signal,
   })
+
   if (token && token === sessionToken() && !signal?.aborted && result.balance) {
     try {
       sessionStorage.setItem(
         storageKey,
         JSON.stringify({ ...snapshots(), [currency]: result.balance }),
       )
-    } catch {
-      // The current balance is usable even if browser storage is unavailable.
-    }
+    } catch {}
   }
   return result
 }

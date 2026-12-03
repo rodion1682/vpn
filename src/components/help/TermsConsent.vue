@@ -1,8 +1,11 @@
 <script setup>
 import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
 import { usePagesStore } from '@/stores/content/pages'
+
 const accepted = defineModel({ type: Boolean, default: false })
+
 const pages = usePagesStore()
+
 pages.load()
 </script>
 <template>

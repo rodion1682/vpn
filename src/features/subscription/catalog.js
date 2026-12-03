@@ -1,9 +1,11 @@
 import { i18n } from '@/i18n'
 
 const { t } = i18n.global
+
 export function periodLabel(plan) {
   const count = plan?.duration?.value ?? plan?.duration_value ?? plan?.months
   const unit = plan?.duration?.unit ?? plan?.duration_unit ?? 'month'
+
   if (
     !Number.isFinite(count) ||
     !['day', 'week', 'month', 'year'].includes(unit)
@@ -15,16 +17,20 @@ export function periodLabel(plan) {
     unitDisplay: 'long',
   }).format(count)
 }
+
 export function trafficLabel(gb) {
   if (gb == null) return ''
+
   const megabytes = gb < 1
   const amount = new Intl.NumberFormat('ru', {
     maximumFractionDigits: megabytes ? 3 : 4,
   }).format(megabytes ? gb * 1024 : gb)
+
   return t(megabytes ? 'trafficUnits.megabytes' : 'trafficUnits.gigabytes', {
     amount,
   })
 }
+
 export function catalogOptions(data) {
   return {
     ...data,
@@ -34,6 +40,7 @@ export function catalogOptions(data) {
     })),
   }
 }
+
 export function trafficPayload(gb, options) {
   return options.traffic_packages.some(row => row.mb != null) ||
     options.custom_traffic?.enabled

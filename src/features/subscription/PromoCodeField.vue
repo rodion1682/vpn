@@ -3,12 +3,15 @@ import { ref, watch, onScopeDispose } from 'vue'
 import { api } from '@/api/client'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+
 const props = defineProps({ currency: String, invalid: Boolean })
 const active = defineModel({ type: String, default: '' })
-const input = ref(active.value),
-  busy = ref(false),
-  failed = ref(false)
+
+const input = ref(active.value)
+const busy = ref(false)
+const failed = ref(false)
 let controller
+
 watch(
   () => props.currency,
   () => {
@@ -19,13 +22,19 @@ watch(
     failed.value = false
   },
 )
+
 onScopeDispose(() => controller?.abort())
+
 async function apply() {
   if (busy.value || !input.value) return
+
   const code = input.value.trim()
+
   busy.value = true
   failed.value = false
+
   const request = new AbortController()
+
   controller = request
   try {
     const result = await api(
@@ -40,6 +49,7 @@ async function apply() {
     if (!request.signal.aborted) busy.value = false
   }
 }
+
 function remove() {
   active.value = ''
   input.value = ''
@@ -56,18 +66,20 @@ function remove() {
       :readonly="!!active || busy"
       maxlength="64"
       :aria-invalid="failed || invalid"
-    /><BaseButton v-if="active" @click="remove">{{
+    />
+    <BaseButton v-if="active" @click="remove">{{
       $t('promo.clear')
-    }}</BaseButton
-    ><BaseButton v-else type="submit" :disabled="busy || !input">{{
+    }}</BaseButton>
+    <BaseButton v-else type="submit" :disabled="busy || !input">{{
       $t('promo.apply')
-    }}</BaseButton
-    ><small
+    }}</BaseButton>
+    <small
       v-if="active && !failed && !invalid"
       role="status"
       class="promo-success"
       >{{ $t('promo.applied') }}</small
-    ><small v-if="failed || invalid" role="status">{{
+    >
+    <small v-if="failed || invalid" role="status">{{
       $t('promo.failed')
     }}</small>
   </form>

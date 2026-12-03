@@ -1,4 +1,3 @@
-// The storefront API returns Money.amount in hundredths of Money.currency.
 export function formatPrice(money, locale) {
   if (money == null) return ''
   return new Intl.NumberFormat(locale, {

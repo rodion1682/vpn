@@ -6,6 +6,7 @@ import { useCurrencyStore } from '@/stores/preferences/currency'
 
 const { t } = useI18n()
 const currency = useCurrencyStore()
+
 const currencyOptions = computed(() =>
   currency.currencies.map(item => ({
     value: item.code,

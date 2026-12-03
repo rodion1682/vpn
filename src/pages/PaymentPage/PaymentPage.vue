@@ -6,6 +6,7 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import { useTopUpStatus } from './composables/useTopUpStatus'
+
 const { t } = useDisplay()
 
 const { state, status, funds, balanceFailed, payment, reload } =
@@ -17,7 +18,7 @@ const { state, status, funds, balanceFailed, payment, reload } =
     class="auth-screen payment-screen"
     :title="
       state === 'ready' && status === 'failed'
-        ? $t('paymentResult.failed')
+        ? t('paymentResult.failed')
         : t('payment')
     "
   >
@@ -42,7 +43,7 @@ const { state, status, funds, balanceFailed, payment, reload } =
       @reload="reload"
     />
     <BaseButton v-if="status === 'credited'" variant="primary" to="/checkout">{{
-      $t('paymentResult.resume')
+      t('paymentResult.resume')
     }}</BaseButton>
     <PaymentSupport />
     <BaseButton variant="text" to="/account">{{

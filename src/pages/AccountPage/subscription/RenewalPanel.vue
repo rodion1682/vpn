@@ -9,17 +9,24 @@ import { useCurrencyStore } from '@/stores/preferences/currency'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
+
 defineProps({ overview: Boolean })
-const account = useAccountStore(),
-  currency = useCurrencyStore(),
-  { t, money, locale } = useDisplay()
+
+const account = useAccountStore()
+const currency = useCurrencyStore()
+const { t, money, locale } = useDisplay()
 const controller = new AbortController()
+
 onScopeDispose(() => controller.abort())
-const busy = ref(false),
-  failed = ref(false)
+
+const busy = ref(false)
+const failed = ref(false)
+
 const sub = computed(() => account.subscription)
-const plans = ref([]),
-  period = ref('')
+
+const plans = ref([])
+const period = ref('')
+
 watch(
   () => [currency.selectedCode, sub.value?.id],
   async ([code, id], _, cleanup) => {
@@ -47,14 +54,17 @@ watch(
   },
   { immediate: true },
 )
+
 async function toggle(
   enabled = !sub.value?.auto_renew,
   selectedPeriod = period.value,
 ) {
   if (!sub.value || busy.value) return
-  const token = sessionToken(),
-    code = currency.selectedCode,
-    id = sub.value.id
+
+  const token = sessionToken()
+  const code = currency.selectedCode
+  const id = sub.value.id
+
   busy.value = true
   failed.value = false
   try {
@@ -96,8 +106,9 @@ async function toggle(
         :aria-label="t(sub.auto_renew ? 'cab.disableRenew' : 'cab.enableRenew')"
         :disabled="busy"
         @click="toggle()"
-        ><i></i
-      ></BaseButton>
+      >
+        <i></i>
+      </BaseButton>
     </div>
     <p v-if="!account.nextCharge && sub?.auto_renew && sub.renewal_price">
       {{
@@ -115,7 +126,7 @@ async function toggle(
       v-if="!overview && sub && plans.length"
       class="renew-period-selector"
     >
-      <legend>{{ $t('renewal.renewalPeriod') }}</legend>
+      <legend>{{ t('renewal.renewalPeriod') }}</legend>
       <div>
         <BaseRadio
           v-for="plan in plans"
@@ -132,7 +143,7 @@ async function toggle(
       </div>
     </fieldset>
     <p v-if="account.nextCharge">
-      {{ $t('renewal.nextCharge') }}
+      {{ t('renewal.nextCharge') }}
       {{
         new Date(account.nextCharge.at).toLocaleDateString('ru', {
           day: 'numeric',
@@ -142,26 +153,24 @@ async function toggle(
       }}
       · {{ money(account.nextCharge.amount) }}.
       <span v-if="!overview && account.nextCharge.covered">{{
-        $t('renewal.sufficient')
+        t('renewal.sufficient')
       }}</span><span v-else-if="!overview && account.nextCharge.shortfall"
-        >{{ $t('funds.shortfall') }}
+        >{{ t('funds.shortfall') }}
         {{ money(account.nextCharge.shortfall) }}.</span
       >
     </p>
     <div class="funds-row">
-      <span>{{ t('balance') }}</span><b v-if="account.balance" class="amount">{{
-        money(account.balance)
-      }}</b
-      ><BaseAsyncValue v-else :state="account.balanceState" /><small
+      <span>{{ t('balance') }}</span>
+      <b v-if="account.balance" class="amount">{{ money(account.balance) }}</b>
+      <BaseAsyncValue v-else :state="account.balanceState" />
+      <small
         v-if="overview && account.nextCharge"
         :class="{ covered: account.nextCharge.covered }"
         >{{
           account.nextCharge.covered
-            ? $t('funds.sufficient')
+            ? t('funds.sufficient')
             : account.nextCharge.shortfall
-              ? $t('funds.shortfall') +
-                ' ' +
-                money(account.nextCharge.shortfall)
+              ? t('funds.shortfall') + ' ' + money(account.nextCharge.shortfall)
               : ''
         }}</small
       >
@@ -175,7 +184,7 @@ async function toggle(
       variant="text"
       class="renew-link"
       to="/account/subscription"
-      >{{ $t('renewal.changePeriod') }}</BaseButton
+      >{{ t('renewal.changePeriod') }}</BaseButton
     >
     <BaseButton v-else variant="text" to="/account/top-ups"
       >{{ t('cab.addFunds') }} →</BaseButton

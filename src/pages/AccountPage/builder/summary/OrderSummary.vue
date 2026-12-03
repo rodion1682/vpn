@@ -25,6 +25,7 @@ const store = useBuilder()
 const currencyStore = useCurrencyStore()
 const router = useRouter()
 const account = useAccountStore()
+
 const balanceAfter = computed(() => {
   const total = store.quote?.total
   const funds = account.balance
@@ -38,9 +39,11 @@ const balanceAfter = computed(() => {
 const term = computed(() =>
   store.sections.plans === 'ready' && store.plan ? periodLabel(store.plan) : '',
 )
+
 function edit(id) {
   scrollToSection(document.getElementById(id), { center: true })
 }
+
 function checkout() {
   if (!store.quote || !store.valid) return
   sessionStorage.setItem(
@@ -69,7 +72,8 @@ function checkout() {
         >{{ term }} · {{ currencyStore.selectedCode }}</span
       >
     </div>
-    <SubscriptionBreakdown @edit="edit" /><PromoCodeField
+    <SubscriptionBreakdown @edit="edit" />
+    <PromoCodeField
       v-if="apiFeatures.promoCodes"
       v-model="store.promoCode"
       :invalid="store.invalidPromo"
@@ -111,15 +115,15 @@ function checkout() {
     <p class="fine">
       {{
         balanceAfter
-          ? $t('prices.balanceRemainder') + ' ' + balanceAfter
+          ? t('prices.balanceRemainder') + ' ' + balanceAfter
           : t('balanceNote')
       }}
     </p>
   </section>
   <div class="mobile-total glass">
     <BaseButton variant="plain" class="summary-link" @click="edit('summary')">
-      <small>{{ t('openSummary') }} <SvgIcon :icon="ArrowUpIcon" /></small
-      ><strong
+      <small>{{ t('openSummary') }} <SvgIcon :icon="ArrowUpIcon" /></small>
+      <strong
         ><BaseAsyncValue
           :state="store.quoteState"
           :value="store.quote && money(store.quote.total)"

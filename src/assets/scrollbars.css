@@ -1,4 +1,3 @@
-/* Use native scrollbars so wheel, touch and keyboard input keep their platform behavior. */
 :root {
   --scrollbar-track: #0e1929;
   --scrollbar-thumb: #6386a1;

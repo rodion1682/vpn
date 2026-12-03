@@ -4,12 +4,15 @@ import PlanPreview from './components/preview/PlanPreview.vue'
 import LandingHelp from './components/guide/LandingHelp.vue'
 import ClientAppsSection from './components/connection/ClientAppsSection.vue'
 import { useClientCatalog } from './composables/useClientCatalog'
+
 const { apps, appState, platforms, loadApps } = useClientCatalog()
 </script>
 <template>
   <main class="landing public-home">
     <HeroSection :app-state="appState" :platforms="platforms" />
-    <div class="preview-band"><PlanPreview /></div>
+    <div class="preview-band">
+      <PlanPreview />
+    </div>
     <LandingHelp />
     <ClientAppsSection :apps="apps" :app-state="appState" @retry="loadApps" />
   </main>

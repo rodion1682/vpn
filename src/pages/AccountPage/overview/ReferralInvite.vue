@@ -6,10 +6,12 @@ import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CopyIcon } from '@/components/icons'
+
 const { money } = useDisplay()
 const { data, state, retry } = useAccountResource(() => '/referral')
 const code = ref(null)
 const copied = ref(false)
+
 async function copyCode() {
   try {
     await navigator.clipboard.writeText(data.value.code)
@@ -39,7 +41,8 @@ async function copyCode() {
           :aria-label="$t('referralInvite.code')"
           readonly
           :value="data.code"
-        /><BaseButton @click="copyCode"
+        />
+        <BaseButton @click="copyCode"
           ><SvgIcon :icon="CopyIcon" />{{
             copied ? $t('referralInvite.copied') : $t('connectionHelp.copy')
           }}</BaseButton
@@ -49,7 +52,8 @@ async function copyCode() {
         <span
           >{{ $t('cab.invited') }} {{ data.invited_count }}
           {{ $t('referralInvite.paid') }} {{ data.paid_count }}</span
-        ><RouterLink to="/account/referrals">{{
+        >
+        <RouterLink to="/account/referrals">{{
           $t('referralInvite.details')
         }}</RouterLink>
       </div>

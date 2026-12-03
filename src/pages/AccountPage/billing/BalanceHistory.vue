@@ -4,13 +4,11 @@ import { useAccountResource } from '../composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BasePagination from '@/components/base/BasePagination.vue'
-import { useI18n } from 'vue-i18n'
-
-const { t } = useI18n()
 
 const props = defineProps({ recent: Boolean })
+
 const page = ref(1)
-const { money } = useDisplay()
+const { t, money } = useDisplay()
 const labels = {
   top_up: t('statement.deposit'),
   purchase: t('guide.buy.tab'),
@@ -21,6 +19,7 @@ const labels = {
 const { data, state, retry } = useAccountResource(
   () => '/balance/transactions?page=' + page.value,
 )
+
 const rows = computed(() => {
   const all = data.value?.data || []
   return props.recent ? all.slice(0, 4) : all
@@ -29,18 +28,15 @@ const rows = computed(() => {
 <template>
   <section v-enter-view class="glass account-panel">
     <header class="balance-heading">
-      <h2>{{ recent ? $t('statement.recent') : $t('statement.title') }}</h2>
+      <h2>{{ recent ? t('statement.recent') : t('statement.title') }}</h2>
       <RouterLink v-if="recent" to="/account/top-ups?view=statement">{{
-        $t('statement.all')
+        t('statement.all')
       }}</RouterLink>
     </header>
-    <BaseAsyncNotice
-      v-if="state !== 'ready'"
-      :state="state"
-      @retry="retry"
-    /><template v-else>
+    <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
+    <template v-else>
       <p v-if="!data.data?.length" class="empty-statement">
-        {{ $t('statement.empty') }}
+        {{ t('statement.empty') }}
       </p>
       <div v-for="row in rows" :key="row.id" class="key-row">
         <span
@@ -51,8 +47,9 @@ const rows = computed(() => {
         >
         <div class="operation-text">
           <b>{{
-            row.description || labels[row.type] || $t('statement.operation')
-          }}</b><small v-if="row.description">{{ labels[row.type] }}</small>
+            row.description || labels[row.type] || t('statement.operation')
+          }}</b>
+          <small v-if="row.description">{{ labels[row.type] }}</small>
         </div>
         <time :datetime="row.created_at">{{
           new Date(row.created_at).toLocaleDateString('ru', {
@@ -64,8 +61,9 @@ const rows = computed(() => {
           <strong :class="{ credit: row.amount.amount > 0 }"
             >{{ row.amount.amount > 0 ? '+' : ''
             }}{{ money(row.amount) }}</strong
-          ><small v-if="row.balance_after"
-            >{{ $t('balance') }} {{ money(row.balance_after) }}</small
+          >
+          <small v-if="row.balance_after"
+            >{{ t('balance') }} {{ money(row.balance_after) }}</small
           >
         </div>
       </div>
@@ -73,8 +71,9 @@ const rows = computed(() => {
         v-if="!recent"
         v-model="page"
         :total-pages="data.meta?.last_page || 1"
-        :label="$t('funds.statement')"
-    /></template>
+        :label="t('funds.statement')"
+      />
+    </template>
   </section>
 </template>
 <style scoped>

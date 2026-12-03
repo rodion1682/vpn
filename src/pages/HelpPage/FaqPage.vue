@@ -6,22 +6,24 @@ import { useI18n } from 'vue-i18n'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import FaqList from '@/components/help/FaqList.vue'
+
 const site = useSiteSettings()
 const { t, te } = useI18n()
 const faq = useFaqStore()
+
 const tabs = computed(() => [
   'all',
   ...new Set(faq.questions.map(row => row.category).filter(Boolean)),
 ])
 
-const search = ref(''),
-  category = ref('all')
+const search = ref('')
+const category = ref('all')
 </script>
 <template>
   <main class="public-page faq-page">
     <div class="shell">
       <header v-enter-view class="public-heading">
-        <span class="eyebrow"><i></i>{{ $t('footerCopy.faqLink') }}</span>
+        <span class="eyebrow"><i></i>{{ t('footerCopy.faqLink') }}</span>
         <h1>{{ t('faq') }}</h1>
         <p>{{ t('v2.faqIntro') }}</p>
       </header>

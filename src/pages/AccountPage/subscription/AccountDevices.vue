@@ -14,9 +14,11 @@ import {
   TrashIcon,
   AndroidIcon,
 } from '@/components/icons'
-const { t, locale } = useDisplay(),
-  account = useAccountStore()
+
+const { t, locale } = useDisplay()
+const account = useAccountStore()
 const { data, state, retry } = useAccountResource(() => '/subscription/devices')
+
 const used = computed(() =>
   state.value === 'ready'
     ? data.value.length
@@ -28,18 +30,23 @@ const remaining = computed(() =>
     ? Math.max(0, limit.value - used.value)
     : null,
 )
+
 const dialog = ref(null)
 const canUpgrade = ref(false)
 const upgrade = ref(null)
+
 function focusUpgrade() {
   const target = upgrade.value?.$el?.querySelector?.(
     '.addon-grid button:not(:disabled)',
   )
+
   target?.focus()
 }
-const selected = ref(null),
-  busy = ref(false),
-  failed = ref(false)
+
+const selected = ref(null)
+const busy = ref(false)
+const failed = ref(false)
+
 async function remove(device) {
   if (busy.value || selected.value?.id !== device.id) return
   busy.value = true
@@ -57,12 +64,14 @@ async function remove(device) {
     busy.value = false
   }
 }
+
 async function confirmRemoval(device) {
   selected.value = device
   failed.value = false
   await nextTick()
   dialog.value.showModal()
 }
+
 function date(value) {
   return new Date(value).toLocaleDateString(locale.value, {
     day: 'numeric',
@@ -73,12 +82,12 @@ function date(value) {
 <template>
   <div class="account-grid">
     <section v-enter-view class="glass device-summary account-panel">
-      <img src="/art/v2/device-art.webp" width="220" height="220" alt="" /><span
-        class="eyebrow"
+      <img src="/art/v2/device-art.webp" width="220" height="220" alt="" />
+      <span class="eyebrow"
         ><i></i
         >{{
           remaining != null
-            ? $t('deviceList.freeSlots') + ' ' + remaining
+            ? t('deviceList.freeSlots') + ' ' + remaining
             : t('devices')
         }}</span
       >
@@ -86,7 +95,7 @@ function date(value) {
         {{
           used != null && limit != null
             ? t('countOf', { current: used, total: limit }) +
-              (' ' + $t('subscriptionHero.devices'))
+              (' ' + t('subscriptionHero.devices'))
             : t('devices')
         }}
       </h2>
@@ -94,7 +103,7 @@ function date(value) {
         v-if="used != null && limit > 0 && limit <= 10"
         class="device-meter"
         role="meter"
-        :aria-label="$t('deviceList.usedSlots')"
+        :aria-label="t('deviceList.usedSlots')"
         :aria-valuenow="used"
         :aria-valuemax="limit"
         aria-valuemin="0"
@@ -105,14 +114,15 @@ function date(value) {
         v-else-if="used != null && limit > 0"
         :value="used"
         :max="limit"
-        :aria-label="$t('deviceList.usedSlots')"
+        :aria-label="t('deviceList.usedSlots')"
       />
       <p>{{ t('cab.devicesHelp') }}</p>
       <div class="device-actions">
         <BaseButton v-if="canUpgrade" variant="primary" @click="focusUpgrade">{{
-          $t('deviceList.increaseLimit')
-        }}</BaseButton><BaseButton to="/account/connect">{{
-          $t('deviceList.connect')
+          t('deviceList.increaseLimit')
+        }}</BaseButton>
+        <BaseButton to="/account/connect">{{
+          t('deviceList.connect')
         }}</BaseButton>
       </div>
     </section>
@@ -131,11 +141,10 @@ function date(value) {
     />
     <p v-else-if="!data?.length">{{ t('cab.noDevices') }}</p>
     <div v-if="data?.length" class="device-head" aria-hidden="true">
-      <span>{{ $t('deviceList.device') }}</span><span>{{
-        $t('deviceList.app')
-      }}</span
-      ><span>{{ $t('selected') }}</span
-      ><span>{{ $t('deviceList.lastSeen') }}</span>
+      <span>{{ t('deviceList.device') }}</span>
+      <span>{{ t('deviceList.app') }}</span>
+      <span>{{ t('selected') }}</span>
+      <span>{{ t('deviceList.lastSeen') }}</span>
     </div>
     <article v-for="device in data" :key="device.id" class="account-list-row">
       <div class="device-name">
@@ -150,27 +159,28 @@ function date(value) {
             "
         /></span>
         <div>
-          <b>{{ device.model || device.platform }}</b><small>{{
+          <b>{{ device.model || device.platform }}</b>
+          <small>{{
             [device.platform, device.os_version].filter(Boolean).join(' · ')
           }}</small>
         </div>
       </div>
       <span class="device-meta"
-        ><small>{{ $t('deviceList.app') }}</small
+        ><small>{{ t('deviceList.app') }}</small
         ><i v-if="device.app" class="app-mark" aria-hidden="true">{{
           device.app[0]
         }}</i
         >{{ device.app || '—' }}</span
       >
       <span class="device-meta"
-        ><small>{{ $t('selected') }}</small
+        ><small>{{ t('selected') }}</small
         ><time v-if="device.added_at" :datetime="device.added_at">{{
           date(device.added_at)
         }}</time
         ><template v-else>—</template></span
       >
       <span class="device-meta"
-        ><small>{{ $t('deviceList.lastSeen') }}</small
+        ><small>{{ t('deviceList.lastSeen') }}</small
         ><time v-if="device.last_seen_at" :datetime="device.last_seen_at">{{
           date(device.last_seen_at)
         }}</time
@@ -183,8 +193,9 @@ function date(value) {
         :title="t('cab.remove') + ' · ' + (device.model || device.platform)"
         :disabled="busy"
         @click="confirmRemoval(device)"
-        ><SvgIcon :icon="TrashIcon"
-      /></BaseButton>
+      >
+        <SvgIcon :icon="TrashIcon" />
+      </BaseButton>
     </article>
     <dialog
       ref="dialog"
@@ -193,27 +204,28 @@ function date(value) {
       @close="selected = null"
       @cancel="busy && $event.preventDefault()"
     >
-      <template v-if="selected"
-        ><h2 id="remove-device-title">{{ $t('deviceList.removeTitle') }}</h2>
+      <template v-if="selected">
+        <h2 id="remove-device-title">{{ t('deviceList.removeTitle') }}</h2>
         <p class="selected-device">{{ selected.model || selected.platform }}</p>
         <p>
-          {{ $t('deviceList.removalHelp') }}
+          {{ t('deviceList.removalHelp') }}
         </p>
         <p v-if="failed" role="alert">{{ t('error') }}</p>
         <div class="dialog-actions">
           <BaseButton autofocus :disabled="busy" @click="dialog.close()">{{
             t('cab.cancel')
-          }}</BaseButton><BaseButton
+          }}</BaseButton>
+          <BaseButton
             :disabled="busy"
             class="confirm-remove"
             @click="remove(selected)"
             >{{ t('cab.remove') }}</BaseButton
           >
-        </div></template
-      >
+        </div>
+      </template>
     </dialog>
-    <template v-if="state === 'ready' && remaining > 0"
-      ><RouterLink
+    <template v-if="state === 'ready' && remaining > 0">
+      <RouterLink
         v-for="n in Math.min(remaining, 10)"
         :key="n"
         to="/account/connect"
@@ -221,12 +233,12 @@ function date(value) {
         ><span aria-hidden="true">+</span
         >{{
           remaining > 10 && n === 10
-            ? $t('deviceList.extraSlots') + ' ' + (remaining - 9)
-            : $t('deviceList.emptySlot')
+            ? t('deviceList.extraSlots') + ' ' + (remaining - 9)
+            : t('deviceList.emptySlot')
         }}
-        {{ $t('deviceList.connectHint') }}</RouterLink
-      ></template
-    >
+        {{ t('deviceList.connectHint') }}</RouterLink
+      >
+    </template>
   </section>
 </template>
 <style scoped>

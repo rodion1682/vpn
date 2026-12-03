@@ -13,7 +13,6 @@ export function regionName(code, t) {
   return regionLabels[code] ? t(regionLabels[code]) : code
 }
 
-// Older catalog responses contain an ISO country code without a region.
 const territories = {
   europe:
     'AD AL AT AX BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM UA VA',
@@ -29,6 +28,7 @@ const lookup = new Map(
     codes.split(' ').map(code => [code, region]),
   ),
 )
+
 export function locationRegion(row) {
   return row.region || lookup.get(row.country_code?.toUpperCase()) || 'other'
 }

@@ -17,6 +17,7 @@ const { t, country, locale } = useDisplay()
 const query = ref('')
 const region = ref('')
 const expanded = ref(false)
+
 watch([region, query], () => {
   expanded.value = false
 })
@@ -55,10 +56,12 @@ const filtered = computed(() => {
       ].some(text => text?.toLocaleLowerCase().includes(term)),
     )
 })
+
 function chipName(row) {
   const multipleCities = store.locations.some(
     other => other.country_code === row.country_code && other.id !== row.id,
   )
+
   return multipleCities && row.city
     ? country(row) + ' · ' + row.city
     : country(row)
@@ -78,12 +81,12 @@ function chipName(row) {
         · {{ store.selectedCountries.length }}</span
       ></template
     >
-    <template #hint
-      ><span class="desktop-country-hint">{{ includedHint }}</span
-      ><span class="phone-country-count"
-        >{{ $t('countryPicker.baseCountries') }} {{ included.length }}</span
-      ></template
-    >
+    <template #hint>
+      <span class="desktop-country-hint">{{ includedHint }}</span>
+      <span class="phone-country-count"
+        >{{ t('countryPicker.baseCountries') }} {{ included.length }}</span
+      >
+    </template>
     <BaseAsyncNotice
       v-if="store.sections.locations !== 'ready' || !store.locations.length"
       :state="store.sections.locations"
@@ -104,7 +107,9 @@ function chipName(row) {
           variant="pill"
           :aria-pressed="!region"
           @click="region = ''"
-          >{{ $t('v2.filters.all') }}</BaseButton><BaseButton
+          >{{ t('v2.filters.all') }}</BaseButton
+        >
+        <BaseButton
           v-for="code in regions"
           :key="code"
           variant="pill"
@@ -148,8 +153,8 @@ function chipName(row) {
         @click="expanded = !expanded"
         >{{
           expanded
-            ? $t('countryPicker.collapse')
-            : $t('countryPicker.showMore') +
+            ? t('countryPicker.collapse')
+            : t('countryPicker.showMore') +
               ' ' +
               t('v2.countryCount', filtered.length - 6)
         }}</BaseButton

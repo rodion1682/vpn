@@ -11,12 +11,14 @@ const props = defineProps({
   disabled: Boolean,
 })
 const value = defineModel({ type: [String, Number], required: true })
+
 const selectedLabel = computed(
   () =>
     props.valueLabel ??
     props.options.find(option => option.value === value.value)?.label ??
     value.value,
 )
+
 const listId = useId()
 const open = ref(false)
 const active = ref(0)
@@ -31,22 +33,30 @@ function show() {
   )
   open.value = true
 }
+
 function revealActiveOption() {
   const option = list.value?.children[active.value]
+
   if (!open.value || !option) return
+
   const top = option.offsetTop
   const bottom = top + option.offsetHeight
+
   if (top < list.value.scrollTop) list.value.scrollTop = top
   else if (bottom > list.value.scrollTop + list.value.clientHeight)
     list.value.scrollTop = bottom - list.value.clientHeight
 }
+
 watch([open, active], revealActiveOption, { flush: 'post' })
+
 function choose(index) {
   value.value = props.options[index].value
   open.value = false
 }
+
 function handleKey(event) {
   const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' ']
+
   if (event.key === 'Escape') {
     if (open.value) {
       event.preventDefault()
@@ -80,7 +90,9 @@ function handleKey(event) {
     show()
     return
   }
+
   const last = props.options.length - 1
+
   if (event.key === 'Home') active.value = 0
   else if (event.key === 'End') active.value = last
   else if (event.key === 'ArrowDown')
@@ -88,6 +100,7 @@ function handleKey(event) {
   else if (event.key === 'ArrowUp') active.value = Math.max(0, active.value - 1)
   else choose(active.value)
 }
+
 watch(
   () => props.options,
   () => {
@@ -111,8 +124,8 @@ watch(
     >
       <slot>{{ selectedLabel }}</slot> <SvgIcon :icon="ChevronDownIcon" />
     </BaseButton>
-    <Transition name="popover"
-      ><ul
+    <Transition name="popover">
+      <ul
         :inert="!open"
         v-show="open"
         ref="list"
@@ -133,8 +146,8 @@ watch(
         >
           {{ item.label }}
         </li>
-      </ul></Transition
-    >
+      </ul>
+    </Transition>
   </div>
 </template>
 <style scoped>

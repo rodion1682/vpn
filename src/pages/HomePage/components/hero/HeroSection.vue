@@ -8,8 +8,10 @@ import { useDisplay } from '@/composables/useDisplay'
 import { useBuilder } from '@/features/subscription/builder'
 
 defineProps({ appState: String, platforms: Number })
+
 const { t } = useDisplay()
 const store = useBuilder()
+
 const countries = computed(
   () => new Set(store.locations.map(row => row.country_code)).size,
 )
@@ -36,7 +38,8 @@ const countries = computed(
       </div>
       <div v-enter-view class="feature-stats">
         <div>
-          <img src="/art/locations.webp" alt="" /><span
+          <img src="/art/locations.webp" alt="" />
+          <span
             ><b
               ><BaseAsyncValue
                 :state="store.sections.locations"
@@ -45,7 +48,8 @@ const countries = computed(
           >
         </div>
         <div>
-          <img src="/art/tier.webp" alt="" /><span
+          <img src="/art/tier.webp" alt="" />
+          <span
             ><b
               ><BaseAsyncValue
                 :state="store.sections.options"
@@ -54,7 +58,8 @@ const countries = computed(
           >
         </div>
         <div>
-          <img src="/art/devices.webp" alt="" /><span
+          <img src="/art/devices.webp" alt="" />
+          <span
             ><b
               ><BaseAsyncValue
                 :state="appState"

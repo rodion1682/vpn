@@ -4,9 +4,11 @@ import { computed } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/account/overview'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
-const { t, locale } = useDisplay(),
-  account = useAccountStore(),
-  sub = computed(() => account.subscription)
+
+const { t, locale } = useDisplay()
+const account = useAccountStore()
+const sub = computed(() => account.subscription)
+
 const used = computed(() =>
   sub.value?.traffic?.used_bytes == null
     ? null
@@ -38,17 +40,19 @@ const availableTraffic = computed(() =>
       :key="key"
       class="glass"
       :to="'/account/' + key"
-      ><div>
+    >
+      <div>
         <img
           :src="'/art/v2/' + key + '-icon.webp'"
           alt=""
           width="56"
           height="56"
-        /><span>{{ t('cab.' + key) }}</span
-        ><small aria-hidden="true">›</small>
+        />
+        <span>{{ t('cab.' + key) }}</span>
+        <small aria-hidden="true">›</small>
       </div>
-      <template v-if="key === 'countries'"
-        ><b>{{ t('v2.countryCount', sub.locations?.length ?? 0) }}</b>
+      <template v-if="key === 'countries'">
+        <b>{{ t('v2.countryCount', sub.locations?.length ?? 0) }}</b>
         <div class="tile-flags">
           <BaseCountryFlag
             v-for="row in sub.locations?.slice(0, 7)"
@@ -57,14 +61,14 @@ const availableTraffic = computed(() =>
           />
         </div>
         <small class="metric-note"
-          >{{ $t('overviewCounts.base') }} {{ included }}<br />{{
-            $t('overviewCounts.purchased')
+          >{{ t('overviewCounts.base') }} {{ included }}<br />{{
+            t('overviewCounts.purchased')
           }}
           {{ (sub.locations?.length ?? 0) - included }}</small
-        ></template
-      >
-      <template v-else-if="key === 'devices'"
-        ><b>{{
+        >
+      </template>
+      <template v-else-if="key === 'devices'">
+        <b>{{
           t('countOf', { current: sub.devices_count, total: sub.device_limit })
         }}</b>
         <div
@@ -83,42 +87,43 @@ const availableTraffic = computed(() =>
           :value="sub.devices_count"
           :max="sub.device_limit"
           :aria-label="t('devices')"
-        /><small
+        />
+        <small
           v-if="sub.devices_count != null && sub.device_limit != null"
           class="metric-note"
-          >{{ $t('overviewCounts.freeSlots') }}
+          >{{ t('overviewCounts.freeSlots') }}
           {{ Math.max(0, sub.device_limit - sub.devices_count) }}</small
-        ></template
-      >
-      <template v-else-if="key === 'traffic'"
-        ><b>{{
+        >
+      </template>
+      <template v-else-if="key === 'traffic'">
+        <b>{{
           used === null
             ? trafficLabel(sub.traffic_package_gb)
             : used +
-              (' ' + $t('overviewCounts.of') + ' ') +
+              (' ' + t('overviewCounts.of') + ' ') +
               trafficLabel(sub.traffic_package_gb)
-        }}</b
-        ><progress
+        }}</b>
+        <progress
           v-if="sub.traffic?.limit_bytes > 0"
           :value="sub.traffic.used_bytes"
           :max="sub.traffic.limit_bytes"
           :aria-label="t('traffic')"
-        /><small v-if="availableTraffic" class="metric-note"
-          >{{ $t('cab.available') }} {{ availableTraffic }}</small
-        ></template
-      >
-      <template v-else
-        ><b>{{
+        />
+        <small v-if="availableTraffic" class="metric-note"
+          >{{ t('cab.available') }} {{ availableTraffic }}</small
+        >
+      </template>
+      <template v-else>
+        <b>{{
           sub.status === 'active' ? t('cab.linkActive') : t(sub.status)
         }}</b>
         <div v-if="sub.status === 'active'" class="client-tags">
-          <span>Happ</span><span>Hiddify</span>
+          <span>Happ</span>
+          <span>Hiddify</span>
         </div>
-        <small class="metric-note">{{
-          $t('overviewCounts.qrAndLink')
-        }}</small></template
-      ></RouterLink
-    >
+        <small class="metric-note">{{ t('overviewCounts.qrAndLink') }}</small>
+      </template>
+    </RouterLink>
   </nav>
 </template>
 <style scoped>

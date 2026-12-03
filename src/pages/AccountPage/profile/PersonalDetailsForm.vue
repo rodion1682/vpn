@@ -1,9 +1,8 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { watch } from 'vue'
 import { useAccountStore } from '@/stores/account/overview'
 
 const props = defineProps({
@@ -12,6 +11,7 @@ const props = defineProps({
   feedback: String,
   fields: { type: Array, default: () => [] },
 })
+
 const { t } = useDisplay()
 const account = useAccountStore()
 const firstName = ref('')

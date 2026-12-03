@@ -14,6 +14,7 @@ const page = ref(1)
 const revision = ref(0)
 const orders = ref(null)
 const orderState = ref('loading')
+
 watch(
   () => [page.value, revision.value],
   async (_, __, cleanup) => {
@@ -54,8 +55,9 @@ watch(
             :aria-expanded="selected === row.id"
             @click="selected = selected === row.id ? null : row.id"
           >
-            #{{ row.number }} · {{ t(row.status) }}</button
-          ><strong>{{
+            #{{ row.number }} · {{ t(row.status) }}
+          </button>
+          <strong>{{
             money(row.display_price?.total || row.price.total)
           }}</strong>
           <InvoiceDownload
@@ -64,9 +66,11 @@ watch(
             :filename="'order-' + row.number"
           />
         </div>
-        <Transition name="popover"
-          ><div v-if="selected === row.id"><OrderDetails :id="row.id" /></div
-        ></Transition>
+        <Transition name="popover">
+          <div v-if="selected === row.id">
+            <OrderDetails :id="row.id" />
+          </div>
+        </Transition>
       </div>
       <BasePagination
         v-model="page"

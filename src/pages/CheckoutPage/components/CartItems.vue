@@ -24,13 +24,16 @@ const props = defineProps({
   busy: Boolean,
 })
 const emit = defineEmits(['remove'])
+
 const { t, money, country } = useDisplay()
 const { data: subscription } = useAccountResource(() =>
   props.addOns ? '/subscription' : null,
 )
+
 function trafficSize(item) {
   return item.traffic_mb != null ? item.traffic_mb / 1024 : item.traffic_gb
 }
+
 function itemTitle(item) {
   if (item.type === 'add_devices' && item.device_limit)
     return t('cartLines.deviceLimit', { value: item.device_limit })
@@ -38,17 +41,20 @@ function itemTitle(item) {
     return t('cartLines.traffic', { value: trafficLabel(trafficSize(item)) })
   return t('actions.' + item.type)
 }
+
 function itemDetail(item) {
   if (item.type === 'add_devices' && subscription.value?.device_limit)
     return t('cartLines.previousLimit', {
       value: subscription.value.device_limit,
     })
+
   const oldTraffic =
     subscription.value &&
     trafficSize({
       traffic_mb: subscription.value.traffic_package_mb,
       traffic_gb: subscription.value.traffic_package_gb,
     })
+
   if (item.type === 'change_traffic_package' && oldTraffic)
     return t('cartLines.previous', { value: trafficLabel(oldTraffic) })
   return [
@@ -67,16 +73,22 @@ function itemDetail(item) {
     .filter(Boolean)
     .join(' · ')
 }
+
 function validUntil(item) {
   const sub = subscription.value
+
   if (!sub || !props.addOns) return ''
+
   const date =
     item.type === 'add_traffic' ? sub.traffic?.resets_at : sub.expires_at
+
   if (!date) return ''
+
   const end = new Date(date).toLocaleDateString('ru', {
     day: 'numeric',
     month: 'long',
   })
+
   return item.type !== 'add_traffic' && sub.days_left != null
     ? t('cartLines.forPeriod', { days: t('cab.days', sub.days_left), end })
     : t('cartLines.until', { end })
@@ -119,30 +131,31 @@ function validUntil(item) {
               { names: item.locations.map(country).join(', ') },
             )
           }}</b>
-          <b v-else>{{ itemTitle(item) }}</b><small>{{
-            itemDetail(item)
-          }}</small
-          ><small class="mobile-validity">{{ validUntil(item) }}</small>
+          <b v-else>{{ itemTitle(item) }}</b>
+          <small>{{ itemDetail(item) }}</small>
+          <small class="mobile-validity">{{ validUntil(item) }}</small>
         </div>
         <small v-if="validUntil(item)" class="item-validity">{{
           validUntil(item)
-        }}</small><b v-if="item.amount">{{ money(item.amount) }}</b
-        ><BaseButton
+        }}</small>
+        <b v-if="item.amount">{{ money(item.amount) }}</b>
+        <BaseButton
           v-if="canRemove"
           variant="plain"
           class="remove-cart"
           :aria-label="t('cab.remove')"
           :disabled="busy"
           @click="emit('remove', item)"
-          ><SvgIcon :icon="CloseIcon"
-        /></BaseButton>
+        >
+          <SvgIcon :icon="CloseIcon" />
+        </BaseButton>
       </article>
       <p v-if="!cart?.items.length">
         {{ t(hasDraft ? 'confirmReplace' : 'cart_empty') }}
       </p>
     </template>
     <p v-if="addOns" class="cart-terms">
-      <SvgIcon :icon="InfoIcon" />{{ $t('cartLines.terms') }}
+      <SvgIcon :icon="InfoIcon" />{{ t('cartLines.terms') }}
     </p>
     <BaseButton v-else to="/account/buy">{{ t('navBuilder') }}</BaseButton>
   </section>
@@ -168,8 +181,6 @@ function validUntil(item) {
   align-items: center;
   padding: 16px 0;
   border-top: 1px solid var(--line);
-}
-.cart-row {
   --flag-size: 40px;
 }
 .cart-icon {

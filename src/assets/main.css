@@ -623,7 +623,6 @@ a.primary:hover {
   .enter-view {
     animation: rise-in 500ms cubic-bezier(0.16, 0.76, 0.24, 1) backwards;
   }
-  /* Keep links and buttons under the pointer when focus moves into a panel. */
   .enter-pending:has(
     :is(a, button, input, select, textarea, summary, [tabindex])
   ) {
@@ -658,7 +657,6 @@ a.primary:hover {
   }
 }
 
-/* Keep direct fragment URLs aligned with in-page navigation. */
 section[id],
 footer[id] {
   scroll-margin-top: 16px;

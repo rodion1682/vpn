@@ -1,114 +1,38 @@
+import { useCheckoutResources } from './useCheckoutResources'
 import { useCheckoutPromo } from './useCheckoutPromo'
-import { ref, watch, onScopeDispose } from 'vue'
+import { ref } from 'vue'
 import { quoteItems } from '@/features/subscription/orderItems'
 import { useRouter } from 'vue-router'
-import { api, sessionToken } from '@/api/client'
-import { fetchBalance } from '@/api/balance'
-import { useAccountStore } from '@/stores/account/overview'
 import { useCurrencyStore } from '@/stores/preferences/currency'
 
 export function useCheckout() {
   const currencyStore = useCurrencyStore()
-  const account = useAccountStore()
   const router = useRouter()
-  const cart = ref(null)
-  watch(cart, value => {
-    account.cartCount = value?.items?.length ?? null
-  })
-  const balance = ref(null)
-  const userId = ref('')
-  const state = ref('loading')
+  const {
+    cart,
+    balance,
+    userId,
+    state,
+    draft,
+    pending,
+    shortfall,
+    request,
+    reload,
+  } = useCheckoutResources(currencyStore)
   const busy = ref(false)
   const message = ref('')
-  const shortfall = ref(null)
-  const draft = ref(read('tunnel.checkout'))
-  const pending = ref(null)
   const { promoCode, promoState, invalidPromo, price, retryPromo } =
     useCheckoutPromo(cart, currencyStore, draft.value?.promoCode)
-  const revision = ref(0)
-  function read(key) {
-    try {
-      return JSON.parse(sessionStorage.getItem(key))
-    } catch {
-      return null
-    }
-  }
-  let mounted = true
-  onScopeDispose(() => {
-    mounted = false
-  })
-  async function request(path, options = {}) {
-    const owner = sessionToken()
-    const result = await api(path, {
-      privateRequest: true,
-      currency: currencyStore.selectedCode,
-      ...options,
-    })
-    if (owner !== sessionToken() || !mounted)
-      throw new DOMException('Session changed', 'AbortError')
-    return result
-  }
+
   function signature(value) {
     return JSON.stringify([value.items, value.price?.total])
   }
+
   function forgetIntent() {
     sessionStorage.removeItem('tunnel.purchase')
     pending.value = null
   }
-  watch(
-    () => [currencyStore.status, currencyStore.selectedCode, revision.value],
-    async ([currencyStatus, code], _, cleanup) => {
-      const controller = new AbortController()
-      cleanup(() => controller.abort())
-      state.value = currencyStatus === 'error' ? 'error' : 'loading'
-      shortfall.value = null
-      if (currencyStatus !== 'ready') return
-      try {
-        const options = { signal: controller.signal }
-        const [basket, funds, user] = await Promise.all([
-          request('/cart', options),
-          fetchBalance(code, controller.signal),
-          request('/me', options),
-        ])
-        if (controller.signal.aborted) return
-        const saved = read('tunnel.purchase')
-        const intent = saved?.user === user.id ? saved : null
-        const selection = draft.value
-        if (!intent && selection && selection.total?.currency !== code) {
-          const quote = await api('/catalog/quote', {
-            method: 'POST',
-            body: {
-              ...selection.config,
-              ...(selection.promoCode
-                ? { promo_code: selection.promoCode }
-                : {}),
-            },
-            currency: code,
-            signal: controller.signal,
-          })
-          if (controller.signal.aborted) return
-          if (draft.value === selection) {
-            draft.value = { ...selection, total: quote.total, currency: code }
-            sessionStorage.setItem(
-              'tunnel.checkout',
-              JSON.stringify(draft.value),
-            )
-          }
-        }
-        cart.value = basket
-        balance.value = funds.balance
-        account.user = user
-        account.balance = funds.balance
-        account.balanceState = 'ready'
-        userId.value = user.id
-        pending.value = intent
-        state.value = 'ready'
-      } catch {
-        if (!controller.signal.aborted) state.value = 'error'
-      }
-    },
-    { immediate: true },
-  )
+
   async function run(action) {
     if (busy.value) return
     busy.value = true
@@ -131,6 +55,7 @@ export function useCheckout() {
       busy.value = false
     }
   }
+
   function applyDraft() {
     return run(async () => {
       const currency = currencyStore.selectedCode
@@ -140,11 +65,12 @@ export function useCheckout() {
         body: { ...draft.value.config, type: 'new_subscription' },
       })
       if (currency === currencyStore.selectedCode) cart.value = basket
-      else revision.value++
+      else reload()
       draft.value = null
       sessionStorage.removeItem('tunnel.checkout')
     })
   }
+
   function removeItem(item) {
     if (pending.value || !item.id) return
     return run(async () => {
@@ -154,15 +80,16 @@ export function useCheckout() {
         { method: 'DELETE', currency: code },
       )
       if (code === currencyStore.selectedCode) cart.value = result
-      else revision.value++
+      else reload()
     })
   }
+
   function purchase() {
     return run(async () => {
       let intent = pending.value
       if (intent && Date.now() - intent.created >= 86400000) {
         forgetIntent()
-        revision.value++
+        reload()
         message.value = 'orderExpired'
         return
       }
@@ -183,7 +110,7 @@ export function useCheckout() {
       }
       if (current.items.length && signature(current) !== confirmedCart) {
         if (currency === currencyStore.selectedCode) cart.value = current
-        else revision.value++
+        else reload()
         if (intent) forgetIntent()
         message.value = 'changed'
         return
@@ -244,12 +171,14 @@ export function useCheckout() {
       })
     })
   }
+
   function resend() {
     return run(async () => {
       await request('/auth/email/resend', { method: 'POST' })
       message.value = 'sent'
     })
   }
+
   return {
     promoCode,
     invalidPromo,
@@ -268,9 +197,6 @@ export function useCheckout() {
     removeItem,
     purchase,
     resend,
-    reload: () =>
-      currencyStore.status === 'error'
-        ? currencyStore.loadCurrencies()
-        : revision.value++,
+    reload,
   }
 }

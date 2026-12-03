@@ -47,7 +47,7 @@ const store = useBuilder()
           }}</b><b
             v-else-if="tier.price_per_month.amount === 0"
             class="tier-price included-price"
-            >{{ $t('prices.included') }}</b
+            >{{ t('prices.included') }}</b
           >
         </span>
         <span v-if="tier.description" class="tier-description">{{

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 export function useDisplay() {
   const { t, te, locale } = useI18n()
+
   const regions = computed(
     () =>
       new Intl.DisplayNames([locale.value], { type: 'region', style: 'short' }),

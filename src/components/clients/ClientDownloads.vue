@@ -5,6 +5,7 @@ import { ArrowUpRightIcon, DownloadIcon } from '../icons/index.js'
 import { platforms } from './platforms'
 
 defineProps({ downloads: { type: Array, required: true }, showStore: Boolean })
+
 const { t } = useI18n()
 </script>
 <template>
@@ -21,7 +22,7 @@ const { t } = useI18n()
           link.label ||
           (link.platform === 'ios' &&
           /^https:\/\/apps\.apple\.com\//i.test(link.url)
-            ? $t('downloadSources.appStore')
+            ? t('downloadSources.appStore')
             : t('download'))
         }}<span class="sr-only">
           · {{ platforms[link.platform]?.name || link.platform }}</span

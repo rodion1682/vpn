@@ -53,8 +53,9 @@ const store = useBuilder()
               :state="store.sections.options"
               @retry="store.reload"
               :unit="t('gb')"
-              ><CustomTrafficInput
-            /></LimitOptions>
+            >
+              <CustomTrafficInput />
+            </LimitOptions>
           </div>
         </div>
         <aside>
@@ -62,7 +63,7 @@ const store = useBuilder()
           <div class="glass info-card">
             <SvgIcon :icon="InfoIcon" />
             <p>
-              {{ $t('builderHelp.activation') }}
+              {{ t('builderHelp.activation') }}
             </p>
           </div>
         </aside>

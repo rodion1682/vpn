@@ -19,12 +19,14 @@ import { useAuth } from '@/stores/auth/session'
 const { t } = useI18n()
 const account = useAccountStore()
 const auth = useAuth()
+
 const user = computed(() => account.user || auth.user)
 const name = computed(
   () =>
     [user.value?.first_name, user.value?.last_name].filter(Boolean).join(' ') ||
     user.value?.name,
 )
+
 const sections = [
   'subscription',
   'countries',
@@ -39,6 +41,7 @@ const publicLinks = [
   { path: '/how-it-works', label: t('v2.guide'), icon: LinkIcon },
   { path: '/contacts', label: t('v2.contact'), icon: MailIcon },
 ]
+
 const details = computed(() => {
   const sub = account.subscription
   return {
@@ -97,30 +100,30 @@ const details = computed(() => {
       ><SvgIcon v-else :icon="UserIcon"
     /></span>
     <div>
-      <strong>{{ name || t('cab.profile') }}</strong><small v-if="user.email">{{
-        user.email
-      }}</small>
+      <strong>{{ name || t('cab.profile') }}</strong>
+      <small v-if="user.email">{{ user.email }}</small>
     </div>
   </RouterLink>
   <nav
     v-enter-view
     class="glass cabinet-more-list account-sections"
-    :aria-label="$t('moreMenu.sections')"
+    :aria-label="t('moreMenu.sections')"
   >
     <RouterLink v-for="item in sections" :key="item.key" :to="item.path">
-      <span class="more-icon"><SvgIcon :icon="item.icon" /></span
-      ><span class="more-label"
+      <span class="more-icon"><SvgIcon :icon="item.icon" /></span>
+      <span class="more-label"
         >{{ t('cab.' + item.key)
         }}<small v-if="details[item.key]">{{ details[item.key] }}</small></span
-      ><i aria-hidden="true">›</i>
+      >
+      <i aria-hidden="true">›</i>
     </RouterLink>
   </nav>
   <nav
     v-enter-view
     class="glass cabinet-more-list website-links"
-    :aria-label="$t('moreMenu.website')"
+    :aria-label="t('moreMenu.website')"
   >
-    <h2>{{ $t('moreMenu.website') }}</h2>
+    <h2>{{ t('moreMenu.website') }}</h2>
     <RouterLink v-for="item in publicLinks" :key="item.path" :to="item.path"
       ><span class="more-icon"><SvgIcon :icon="item.icon" /></span
       >{{ item.label }}<i aria-hidden="true">›</i></RouterLink

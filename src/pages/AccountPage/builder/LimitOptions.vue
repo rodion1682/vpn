@@ -4,6 +4,7 @@ import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import OptionBlock from './OptionBlock.vue'
 import { useDisplay } from '@/composables/useDisplay'
+
 defineProps({
   id: String,
   title: String,
@@ -15,7 +16,9 @@ defineProps({
   state: String,
 })
 defineEmits(['retry'])
+
 const selected = defineModel({ type: Number })
+
 const { t, money } = useDisplay()
 </script>
 
@@ -24,7 +27,8 @@ const { t, money } = useDisplay()
     <BaseAsyncNotice
       v-if="state !== 'ready' || !options.length"
       :state="state"
-      @retry="$emit('retry')" />
+      @retry="$emit('retry')"
+    />
     <fieldset v-else class="segmented" :aria-label="title">
       <BaseRadio
         v-for="option in options"
@@ -39,10 +43,10 @@ const { t, money } = useDisplay()
         }}</small><small
           v-else-if="option.price_per_month?.amount === 0"
           class="included-rate"
-          >{{ $t('prices.included') }}</small
+          >{{ t('prices.included') }}</small
         >
       </BaseRadio>
     </fieldset>
-    <slot
-  /></OptionBlock>
+    <slot />
+  </OptionBlock>
 </template>

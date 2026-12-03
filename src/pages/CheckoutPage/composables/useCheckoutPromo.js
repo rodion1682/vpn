@@ -5,9 +5,10 @@ import { quoteItems } from '@/features/subscription/orderItems'
 export function useCheckoutPromo(cart, currencyStore, initialCode = '') {
   const promoCode = ref(initialCode)
   const invalidPromo = ref(false)
-  const promoQuote = ref(null),
-    promoState = ref('idle'),
-    promoRevision = ref(0)
+  const promoQuote = ref(null)
+  const promoState = ref('idle')
+  const promoRevision = ref(0)
+
   watch(
     () => [
       cart.value,
@@ -46,6 +47,7 @@ export function useCheckoutPromo(cart, currencyStore, initialCode = '') {
     },
     { flush: 'sync' },
   )
+
   const price = computed(() =>
     promoCode.value ? promoQuote.value : cart.value?.price,
   )

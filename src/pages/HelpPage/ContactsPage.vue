@@ -12,14 +12,17 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSiteSettings } from '@/stores/content/siteSettings'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
-const { t } = useI18n(),
-  site = useSiteSettings()
+
+const { t } = useI18n()
+const site = useSiteSettings()
+
 const captchaKey = computed(
   () =>
     site.settings?.recaptcha_site_key ||
     import.meta.env.VITE_RECAPTCHA_SITE_KEY ||
     '',
 )
+
 const icons = {
   company: DocumentIcon,
   reg: DocumentIcon,
@@ -27,6 +30,7 @@ const icons = {
   email: MailIcon,
   phone: PhoneIcon,
 }
+
 const details = computed(() =>
   [
     ['company', site.settings?.company_name],
@@ -64,23 +68,22 @@ const details = computed(() =>
               <div v-for="[key, value] in details" :key="key">
                 <dt>
                   <SvgIcon :icon="icons[key]" />{{
-                    key === 'phone' ? $t('payer.phone') : t('v2.' + key)
+                    key === 'phone' ? t('payer.phone') : t('v2.' + key)
                   }}
                 </dt>
                 <dd>
                   <a v-if="key === 'email'" :href="'mailto:' + value">{{
                     value
-                  }}</a><template v-else>{{ value }}</template>
+                  }}</a>
+                  <template v-else>{{ value }}</template>
                 </dd>
               </div>
             </dl>
           </section>
           <section v-enter-view class="glass">
-            <h2>
-              <SvgIcon :icon="InfoIcon" /> {{ $t('contactPage.fastest') }}
-            </h2>
+            <h2><SvgIcon :icon="InfoIcon" /> {{ t('contactPage.fastest') }}</h2>
             <p>
-              {{ $t('contactPage.paymentHelp') }}
+              {{ t('contactPage.paymentHelp') }}
             </p>
           </section>
         </aside>

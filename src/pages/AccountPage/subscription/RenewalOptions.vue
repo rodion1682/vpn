@@ -16,6 +16,7 @@ import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 
 const emit = defineEmits(['change'])
+
 const account = useAccountStore()
 const currency = useCurrencyStore()
 const { t, country, money } = useDisplay()
@@ -26,6 +27,7 @@ const tier = ref('')
 const devices = ref(0)
 const traffic = ref(0)
 const selected = ref([])
+
 const sub = computed(() => account.subscription)
 const extras = computed(() =>
   (sub.value?.locations || []).filter(row => !row.is_included),
@@ -67,6 +69,7 @@ const packages = computed(() =>
           : ''),
     })),
 )
+
 watch(
   sub,
   value => {
@@ -116,6 +119,7 @@ watch(
   },
   { immediate: true },
 )
+
 function toggle(id) {
   selected.value = selected.value.includes(id)
     ? selected.value.filter(x => x !== id)
@@ -143,20 +147,20 @@ function toggle(id) {
             v-model="tier"
             :value="row.value"
             name="renew-tier"
-            ><b>{{ row.label }}</b
-            ><small v-if="row.price">{{
-              row.price.amount
-                ? '+' + money(row.price) + $t('prices.perMonth')
-                : $t('prices.included')
-            }}</small></BaseRadio
           >
+            <b>{{ row.label }}</b>
+            <small v-if="row.price">{{
+              row.price.amount
+                ? '+' + money(row.price) + t('prices.perMonth')
+                : t('prices.included')
+            }}</small>
+          </BaseRadio>
         </fieldset>
       </div>
       <div v-if="extras.length" class="renew-row">
         <div>
-          <b>{{ $t('cab.countries') }}</b><small>{{
-            $t('renewalOptions.baseIncluded')
-          }}</small>
+          <b>{{ t('cab.countries') }}</b>
+          <small>{{ t('renewalOptions.baseIncluded') }}</small>
         </div>
         <div class="renew-countries">
           <BaseButton
@@ -174,9 +178,8 @@ function toggle(id) {
       </div>
       <div v-if="limits.length" class="renew-row">
         <div>
-          <b>{{ t('devices') }}</b><small>{{
-            $t('renewalOptions.connections')
-          }}</small>
+          <b>{{ t('devices') }}</b>
+          <small>{{ t('renewalOptions.connections') }}</small>
         </div>
         <fieldset class="renew-segments" :aria-label="t('devices')">
           <BaseRadio
@@ -185,18 +188,18 @@ function toggle(id) {
             v-model="devices"
             :value="row.value"
             name="renew-devices"
-            ><b>{{ row.label }}</b
-            ><small v-if="row.price">{{
-              row.price.amount ? '+' + money(row.price) : $t('prices.included')
-            }}</small></BaseRadio
           >
+            <b>{{ row.label }}</b>
+            <small v-if="row.price">{{
+              row.price.amount ? '+' + money(row.price) : t('prices.included')
+            }}</small>
+          </BaseRadio>
         </fieldset>
       </div>
       <div v-if="packages.length" class="renew-row">
         <div>
-          <b>{{ t('traffic') }}</b><small>{{
-            $t('renewalOptions.monthlyVolume')
-          }}</small>
+          <b>{{ t('traffic') }}</b>
+          <small>{{ t('renewalOptions.monthlyVolume') }}</small>
         </div>
         <BaseSelect
           v-model="traffic"

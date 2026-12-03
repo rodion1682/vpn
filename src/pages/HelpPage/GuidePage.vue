@@ -13,15 +13,19 @@ import { useClientCatalog } from '@/pages/HomePage/composables/useClientCatalog'
 const { t } = useI18n()
 const route = useRoute()
 const { apps, appState, loadApps } = useClientCatalog()
+
 const available = computed(() => [
   ...new Set(
     apps.value.flatMap(app => app.downloads.map(link => link.platform)),
   ),
 ])
+
 const choice = ref('')
+
 const platform = computed(() =>
   available.value.includes(choice.value) ? choice.value : available.value[0],
 )
+
 const stages = ['buy', 'install', 'connect', 'devices']
 const actions = ['register', 'fund', 'configure', 'pay']
 </script>
@@ -33,10 +37,7 @@ const actions = ['register', 'fund', 'configure', 'pay']
         <h1>{{ t('v2.guide') }}</h1>
         <p>{{ t('v2.guideIntro') }}</p>
       </header>
-      <nav
-        class="filter-links guide-nav"
-        :aria-label="$t('guidePage.sections')"
-      >
+      <nav class="filter-links guide-nav" :aria-label="t('guidePage.sections')">
         <RouterLink
           v-for="(key, i) in stages"
           :key="key"
@@ -56,7 +57,7 @@ const actions = ['register', 'fund', 'configure', 'pay']
       >
         <header v-enter-view class="public-heading">
           <span class="guide-step-label"
-            >{{ $t('guidePage.step') }}{{ i + 1 }}</span
+            >{{ t('guidePage.step') }}{{ i + 1 }}</span
           >
           <h2>{{ t('guide.' + key + '.title') }}</h2>
           <p>{{ t('guide.' + key + '.intro') }}</p>
@@ -68,7 +69,8 @@ const actions = ['register', 'fund', 'configure', 'pay']
               width="84"
               height="84"
               alt=""
-            /><b aria-hidden="true">{{ index + 1 }}</b>
+            />
+            <b aria-hidden="true">{{ index + 1 }}</b>
             <h3>{{ t('guide.' + action + '.title') }}</h3>
             <p>{{ t('guide.' + action + '.body') }}</p>
           </li>
@@ -87,10 +89,10 @@ const actions = ['register', 'fund', 'configure', 'pay']
               :alt="t('exampleQr')"
             />
             <p>
-              {{ $t('guidePage.qrLocation') }}
+              {{ t('guidePage.qrLocation') }}
             </p>
             <BaseButton to="/account/connect">{{
-              $t('guidePage.openConnection')
+              t('guidePage.openConnection')
             }}</BaseButton>
           </aside>
         </div>
@@ -108,18 +110,18 @@ const actions = ['register', 'fund', 'configure', 'pay']
           <div>
             <h3>
               {{
-                apps.map(app => app.name).join(' ' + $t('guidePage.or') + ' ')
+                apps.map(app => app.name).join(' ' + t('guidePage.or') + ' ')
               }}
             </h3>
             <p>
-              {{ $t('guidePage.download') }}
+              {{ t('guidePage.download') }}
             </p>
             <p class="download-note">
-              {{ $t('guidePage.officialSources') }}
+              {{ t('guidePage.officialSources') }}
             </p>
           </div>
           <div>
-            <div class="filter-links" :aria-label="$t('guidePage.platform')">
+            <div class="filter-links" :aria-label="t('guidePage.platform')">
               <BaseButton
                 v-for="os in available"
                 :key="os"
@@ -137,9 +139,8 @@ const actions = ['register', 'fund', 'configure', 'pay']
                 v-if="app.downloads.some(link => link.platform === platform)"
                 class="guide-download"
               >
-                <b class="app-initial">{{ app.name.slice(0, 1) }}</b><strong>{{
-                  app.name
-                }}</strong>
+                <b class="app-initial">{{ app.name.slice(0, 1) }}</b>
+                <strong>{{ app.name }}</strong>
                 <ClientDownloads
                   :downloads="
                     app.downloads.filter(link => link.platform === platform)
@@ -173,7 +174,7 @@ const actions = ['register', 'fund', 'configure', 'pay']
         <img src="/art/v2/guide-pay.webp" width="150" height="150" alt="" />
         <div>
           <h2>{{ t('v2.ready') }}</h2>
-          <p>{{ $t('guidePage.buyHelp') }}</p>
+          <p>{{ t('guidePage.buyHelp') }}</p>
         </div>
         <BaseButton to="/account/buy" variant="primary"
           >{{ t('v2.buy') }} →</BaseButton

@@ -5,13 +5,6 @@ import SubscriptionPanel from './overview/SubscriptionPanel.vue'
 import { ref, computed, onMounted, onScopeDispose } from 'vue'
 import BalanceHistory from './billing/BalanceHistory.vue'
 import ClientConnection from './connection/ClientConnection.vue'
-const phoneLayout = window.matchMedia('(max-width:820px)')
-const compact = ref(phoneLayout.matches)
-function updateLayout(event) {
-  compact.value = event.matches
-}
-onMounted(() => phoneLayout.addEventListener('change', updateLayout))
-onScopeDispose(() => phoneLayout.removeEventListener('change', updateLayout))
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
 import RenewalPanel from './subscription/RenewalPanel.vue'
@@ -20,10 +13,24 @@ import ReferralInvite from './overview/ReferralInvite.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { InfoIcon } from '@/components/icons'
 import { api } from '@/api/client'
-const { t, money } = useDisplay(),
-  account = useAccountStore()
+
+const phoneLayout = window.matchMedia('(max-width:820px)')
+const compact = ref(phoneLayout.matches)
+
+function updateLayout(event) {
+  compact.value = event.matches
+}
+
+onMounted(() => phoneLayout.addEventListener('change', updateLayout))
+onScopeDispose(() => phoneLayout.removeEventListener('change', updateLayout))
+
+const { t, money } = useDisplay()
+const account = useAccountStore()
+
 const empty = computed(() => account.state === 'ready' && !account.subscription)
+
 const resendState = ref('idle')
+
 async function resendVerification() {
   if (resendState.value === 'sending') return
   resendState.value = 'sending'
@@ -34,6 +41,7 @@ async function resendVerification() {
     resendState.value = 'error'
   }
 }
+
 const steps = [
   {
     image: '/art/v2/wallet.webp',
@@ -74,7 +82,7 @@ const steps = [
   >
     <SvgIcon :icon="InfoIcon" />
     <div>
-      <b>{{ $t('authForm.verifyEmail') }}</b>
+      <b>{{ t('authForm.verifyEmail') }}</b>
       <p>
         {{ t('onboarding.verification', { email: account.user.email }) }}
       </p>
@@ -82,7 +90,7 @@ const steps = [
         v-if="resendState === 'sent' || resendState === 'error'"
         role="status"
         >{{
-          resendState === 'sent' ? $t('onboarding.emailResent') : t('error')
+          resendState === 'sent' ? t('onboarding.emailResent') : t('error')
         }}</small
       >
     </div>
@@ -113,13 +121,12 @@ const steps = [
       v-enter-view
       :to="step.to"
       class="glass account-panel"
-      ><img :src="step.image" alt="" width="58" height="58" /><span
-        aria-hidden="true"
-        >{{ index + 1 }}</span
-      >
-      <h2>{{ step.title }}</h2>
-      <p>{{ step.text }}</p></RouterLink
     >
+      <img :src="step.image" alt="" width="58" height="58" />
+      <span aria-hidden="true">{{ index + 1 }}</span>
+      <h2>{{ step.title }}</h2>
+      <p>{{ step.text }}</p>
+    </RouterLink>
   </div>
   <OverviewMetrics />
   <ClientConnection

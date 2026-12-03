@@ -11,6 +11,7 @@ const days = ref(30)
 const { data, state, retry } = useAccountResource(
   () => '/subscription/traffic?days=' + days.value,
 )
+
 const summary = computed(() => data.value?.summary)
 const percent = computed(() => {
   const { used_bytes, limit_bytes } = summary.value || {}
@@ -42,6 +43,7 @@ const dailyAverage = computed(() => {
       )
     : ''
 })
+
 function gb(bytes) {
   return (
     new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(
@@ -51,6 +53,7 @@ function gb(bytes) {
     t('gb')
   )
 }
+
 const slots = computed(() => {
   const { from, to, daily } = data.value || {}
   if (!daily?.length || !from || !to) return daily || []
@@ -64,13 +67,16 @@ const slots = computed(() => {
     return byDate.get(date) || { date, bytes: null }
   })
 })
+
 const selectedDay = ref('')
+
 watch(
   () => data.value?.daily,
   () => {
     selectedDay.value = ''
   },
 )
+
 function dayAmount(bytes) {
   return bytes >= 1024 ** 3
     ? gb(bytes)
@@ -79,6 +85,7 @@ function dayAmount(bytes) {
       ) +
         (' ' + t('trafficUnits.mb'))
 }
+
 function date(value) {
   return new Date(value).toLocaleDateString(locale.value, {
     day: 'numeric',
@@ -121,39 +128,36 @@ function date(value) {
               transform="rotate(-90 50 50)"
             />
           </svg>
-          <strong>{{ gb(summary.remaining_bytes) }}</strong><small>{{
-            t('cab.available')
-          }}</small>
+          <strong>{{ gb(summary.remaining_bytes) }}</strong>
+          <small>{{ t('cab.available') }}</small>
         </div>
         <div class="period-details">
           <span class="eyebrow"><i></i>{{ t('cab.trafficPeriod') }}</span>
           <div class="period-values">
             <div class="key-row">
-              <span>{{ t('cab.used') }}</span><b>{{
-                gb(summary.used_bytes)
-              }}</b>
+              <span>{{ t('cab.used') }}</span>
+              <b>{{ gb(summary.used_bytes) }}</b>
             </div>
             <div class="key-row">
-              <span>{{ t('cab.limit') }}</span><b>{{
-                gb(summary.limit_bytes)
-              }}</b>
+              <span>{{ t('cab.limit') }}</span>
+              <b>{{ gb(summary.limit_bytes) }}</b>
             </div>
             <div v-if="summary.resets_at" class="key-row">
-              <span>{{ t('cab.trafficReset') }}</span><b>{{
-                date(summary.resets_at)
-              }}</b>
+              <span>{{ t('cab.trafficReset') }}</span>
+              <b>{{ date(summary.resets_at) }}</b>
             </div>
           </div>
           <progress
             :max="100"
             :value="percent"
-            :aria-label="$t('usageStats.usedTraffic')"
+            :aria-label="t('usageStats.usedTraffic')"
           />
           <div class="period-caption">
             <small v-if="summary.period_started_at && summary.resets_at"
-              >{{ $t('usageStats.from') }} {{ date(summary.period_started_at) }}
-              {{ $t('topUp.to') }} {{ date(summary.resets_at) }}</small
-            ><small>{{ percent }}%</small>
+              >{{ t('usageStats.from') }} {{ date(summary.period_started_at) }}
+              {{ t('topUp.to') }} {{ date(summary.resets_at) }}</small
+            >
+            <small>{{ percent }}%</small>
           </div>
         </div>
       </template>
@@ -164,8 +168,8 @@ function date(value) {
     <div class="chart-heading">
       <h2>{{ t('cab.daily') }}</h2>
       <small v-if="dailyAverage" class="chart-average"
-        >{{ $t('usageStats.average') }} {{ dailyAverage }}
-        {{ $t('usageStats.perDay') }}</small
+        >{{ t('usageStats.average') }} {{ dailyAverage }}
+        {{ t('usageStats.perDay') }}</small
       >
       <div class="filter-links">
         <BaseButton
@@ -186,7 +190,7 @@ function date(value) {
             dayAmount(tick * axisStep)
           }}</span>
         </div>
-        <fieldset class="usage-chart" :aria-label="$t('usageStats.dailyChart')">
+        <fieldset class="usage-chart" :aria-label="t('usageStats.dailyChart')">
           <template v-for="day in slots" :key="day.date">
             <i
               v-if="day.bytes == null"
@@ -217,18 +221,15 @@ function date(value) {
         </fieldset>
       </div>
       <div class="chart-dates">
-        <time>{{ date(slots[0].date) }}</time><time
-          v-if="data.daily.length > 1"
-          >{{ date(slots.at(-1).date) }}</time
-        >
+        <time>{{ date(slots[0].date) }}</time>
+        <time v-if="data.daily.length > 1">{{ date(slots.at(-1).date) }}</time>
       </div>
       <details v-disclosure>
         <summary>{{ t('cab.daily') }}</summary>
         <div>
           <div v-for="day in data.daily" :key="day.date" class="key-row">
-            <time :datetime="day.date">{{ date(day.date) }}</time><b>{{
-              dayAmount(day.bytes)
-            }}</b>
+            <time :datetime="day.date">{{ date(day.date) }}</time>
+            <b>{{ dayAmount(day.bytes) }}</b>
           </div>
         </div>
       </details>

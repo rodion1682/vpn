@@ -12,7 +12,9 @@ const props = defineProps({
 })
 
 const faq = useFaqStore()
+
 faq.load()
+
 const filtered = computed(() =>
   faq.questions
     .filter(
