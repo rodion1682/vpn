@@ -272,7 +272,7 @@ function validUntil(item) {
 }
 .item-validity {
   font-size: 0.8rem;
-  margin-inline-end: clamp(4px, 2vw, 40px);
+  margin-inline-end: clamp(4px, calc(2 * var(--layout-vw)), 40px);
 }
 @media (max-width: 1100px) {
   .cart-row .item-validity {

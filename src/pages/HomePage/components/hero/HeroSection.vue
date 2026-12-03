@@ -129,7 +129,7 @@ h1 span {
 @media (max-width: 760px) {
   .home-hero {
     min-height: 0;
-    padding: clamp(268px, 84.6vw, 405px) 0 36px;
+    padding: clamp(268px, calc(84.6 * var(--layout-vw)), 405px) 0 36px;
   }
   .hero-copy {
     max-width: none;

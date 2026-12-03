@@ -87,7 +87,7 @@ dialog {
   inset: 0;
   margin: auto;
   width: min(460px, calc(100% - 32px));
-  max-height: 90dvh;
+  max-height: calc(90 * var(--layout-dvh));
   overflow: auto;
   padding: 24px;
   background: #0b152d;

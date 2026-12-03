@@ -1,5 +1,5 @@
 .inner {
-  min-height: 78vh;
+  min-height: calc(78 * var(--layout-vh));
   padding: clamp(115px, 10vw, 170px) 0 clamp(56px, 8vw, 110px);
   background:
     radial-gradient(ellipse at 68% 0, #12293e, transparent 53%), var(--bg);

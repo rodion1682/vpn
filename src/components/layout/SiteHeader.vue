@@ -164,7 +164,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
   color: #f2f5ff;
 }
 .header-actions {
-  gap: clamp(8px, calc(5vw - 42px), 29px);
+  gap: clamp(8px, calc(calc(5 * var(--layout-vw)) - 42px), 29px);
   margin-inline-start: auto;
 }
 .mobile-menu {
@@ -297,7 +297,8 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
     right: 0;
     top: calc(100% + 12px);
     max-height: calc(
-      100dvh - var(--header-inset) - var(--header-height) - 24px
+      calc(100 * var(--layout-dvh)) - var(--header-inset) -
+        var(--header-height) - 24px
     );
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -331,7 +332,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
     display: grid;
     gap: 10px;
     padding: 24px 16px;
-    margin-top: clamp(16px, 12vh, 110px);
+    margin-top: clamp(16px, calc(12 * var(--layout-vh)), 110px);
     font-size: 0.9rem;
     color: #b5cdff;
     overflow-wrap: anywhere;
@@ -352,7 +353,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
     background: #10182b;
   }
   :global(.app-frame:has(.mobile-menu[open])) {
-    height: 100dvh;
+    height: calc(100 * var(--layout-dvh));
     overflow: hidden;
     background:
       linear-gradient(#050917aa, #050917e8 65%, #050917 83%),

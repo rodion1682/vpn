@@ -281,7 +281,7 @@ dialog.topup-modal {
   margin: auto;
   padding: 32px;
   width: min(560px, calc(100% - 32px));
-  max-height: calc(100dvh - 40px);
+  max-height: calc(calc(100 * var(--layout-dvh)) - 40px);
   overflow: auto;
   overscroll-behavior: contain;
   color: var(--ink);
@@ -403,7 +403,7 @@ fieldset {
     margin: 0;
     padding: 22px 18px max(20px, env(safe-area-inset-bottom));
     border-radius: 24px 24px 0 0;
-    max-height: 95dvh;
+    max-height: calc(95 * var(--layout-dvh));
   }
   .dialog-heading h2 {
     font-size: 1.5rem;

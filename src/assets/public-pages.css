@@ -3,7 +3,7 @@
       var(--header-inset) + var(--header-height) + clamp(32px, 3vw, 56px)
     )
     0 clamp(56px, 6.25vw, 120px);
-  min-height: 75vh;
+  min-height: calc(75 * var(--layout-vh));
   background: #040816 var(--page-art, none) top center/cover no-repeat;
 }
 .public-heading {
@@ -47,7 +47,7 @@
 }
 .auth-screen.inner {
   background: none;
-  min-height: calc(100svh - 64px);
+  min-height: calc(calc(100 * var(--layout-svh)) - 64px);
   padding: calc(var(--header-inset) + var(--header-height) + 32px) 0 36px;
   display: grid;
   align-content: center;

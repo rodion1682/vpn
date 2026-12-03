@@ -1,7 +1,7 @@
 <script setup>
 import BaseLoadError from '@/components/base/BaseLoadError.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SiteHeader from './components/layout/SiteHeader.vue'
 import { useCurrencyStore } from './stores/preferences/currency'
@@ -11,9 +11,9 @@ const currency = useCurrencyStore()
 const auth = useAuth()
 const route = useRoute()
 const router = useRouter()
-const scale = ref(1)
-function resize() {
-  scale.value = Math.min(1, document.documentElement.clientWidth / 320)
+function updateLayoutScale() {
+  const scale = Math.min(1, document.documentElement.clientWidth / 320)
+  document.documentElement.style.setProperty('--layout-scale', String(scale))
 }
 function endSession() {
   auth.clear()
@@ -21,14 +21,15 @@ function endSession() {
     router.replace({ name: 'login', query: { next: route.fullPath } })
 }
 onMounted(() => {
-  resize()
+  updateLayoutScale()
   currency.loadCurrencies()
-  window.addEventListener('resize', resize)
+  window.addEventListener('resize', updateLayoutScale)
   window.addEventListener('session-ended', endSession)
 })
 onUnmounted(() => {
-  window.removeEventListener('resize', resize)
+  window.removeEventListener('resize', updateLayoutScale)
   window.removeEventListener('session-ended', endSession)
+  document.documentElement.style.removeProperty('--layout-scale')
 })
 </script>
 
@@ -39,7 +40,6 @@ onUnmounted(() => {
       'home-frame': route.name === 'home',
       'cabinet-frame': route.meta.cabinet,
     }"
-    :style="scale < 1 ? { width: '320px', zoom: scale } : undefined"
   >
     <SiteHeader />
     <BaseLoadError

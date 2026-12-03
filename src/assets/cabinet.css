@@ -4,7 +4,7 @@
 .cabinet-layout {
   background: #040816 url('/art/v2/account.webp') center top / 100% auto
     no-repeat;
-  min-height: 100svh;
+  min-height: calc(100 * var(--layout-svh));
   padding-block: calc(var(--header-height) + var(--header-inset) + 24px) 64px;
 }
 .cabinet-shell {

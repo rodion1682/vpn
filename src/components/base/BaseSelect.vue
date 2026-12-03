@@ -151,7 +151,7 @@ ul {
   top: calc(100% + 8px);
   display: grid;
   min-width: 7rem;
-  max-height: min(18rem, 55vh);
+  max-height: min(18rem, calc(55 * var(--layout-vh)));
   overflow-y: auto;
   padding: 6px;
   border-radius: 14px;

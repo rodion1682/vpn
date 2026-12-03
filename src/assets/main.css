@@ -6,6 +6,11 @@
 @import './landing-surfaces.css';
 
 :root {
+  --layout-scale: 1;
+  --layout-vw: max(3.2px, 1vw);
+  --layout-vh: calc(1vh / var(--layout-scale));
+  --layout-svh: calc(1svh / var(--layout-scale));
+  --layout-dvh: calc(1dvh / var(--layout-scale));
   color-scheme: dark;
   --bg: #050916;
   --brand-blue: linear-gradient(135deg, #4580ff, #2350e0);
@@ -27,6 +32,12 @@
 }
 body {
   margin: 0;
+}
+@media (width < 320px) {
+  body {
+    width: 320px;
+    zoom: var(--layout-scale);
+  }
 }
 button,
 input,
@@ -97,7 +108,7 @@ small,
   --header-inset: clamp(12px, 1.25vw, 24px);
   --header-height: 66px;
   position: relative;
-  min-height: 100vh;
+  min-height: calc(100 * var(--layout-vh));
 }
 .home-frame {
   padding-top: 0;
@@ -569,7 +580,7 @@ a.primary:hover {
   .apps-art {
     left: auto;
     right: 3%;
-    width: clamp(100px, 32vw, 148px);
+    width: clamp(100px, calc(32 * var(--layout-vw)), 148px);
   }
   .apps-panel .eyebrow {
     max-width: 62%;

@@ -336,7 +336,7 @@ function date(value) {
 }
 .daily-traffic .usage-chart {
   position: relative;
-  gap: clamp(1px, 0.4vw, 8px);
+  gap: clamp(1px, calc(0.4 * var(--layout-vw)), 8px);
   margin: 0;
   min-width: 0;
   background: repeating-linear-gradient(

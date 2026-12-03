@@ -340,7 +340,7 @@ progress::-moz-progress-bar {
   inset: 0;
   margin: auto;
   width: min(520px, calc(100% - 32px));
-  max-height: 90dvh;
+  max-height: calc(90 * var(--layout-dvh));
   overflow: auto;
   padding: clamp(22px, 3vw, 34px);
   background: #0b132b;
