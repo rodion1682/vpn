@@ -48,58 +48,61 @@ export function useCheckoutResources(currencyStore) {
 
   watch(
     () => [currencyStore.status, currencyStore.selectedCode, revision.value],
-    async ([currencyStatus, code], _, cleanup) => {
-      const controller = new AbortController()
-      cleanup(() => controller.abort())
+    ([currencyStatus, code], _, onCleanup) => {
       state.value = currencyStatus === 'error' ? 'error' : 'loading'
       shortfall.value = null
       if (currencyStatus !== 'ready') return
-      try {
-        const options = { signal: controller.signal }
-        const [basket, funds, user] = await Promise.all([
-          request('/cart', options),
-          fetchBalance(code, controller.signal),
-          request('/me', options),
-        ])
-        if (controller.signal.aborted) return
-        const saved = read('tunnel.purchase')
-        const intent = saved?.user === user.id ? saved : null
-        const selection = draft.value
-        if (!intent && selection && selection.total?.currency !== code) {
-          const quote = await api('/catalog/quote', {
-            method: 'POST',
-            body: {
-              ...selection.config,
-              ...(selection.promoCode
-                ? { promo_code: selection.promoCode }
-                : {}),
-            },
-            currency: code,
-            signal: controller.signal,
-          })
-          if (controller.signal.aborted) return
-          if (draft.value === selection) {
-            draft.value = { ...selection, total: quote.total, currency: code }
-            sessionStorage.setItem(
-              'tunnel.checkout',
-              JSON.stringify(draft.value),
-            )
-          }
-        }
-        cart.value = basket
-        balance.value = funds.balance
-        account.user = user
-        account.balance = funds.balance
-        account.balanceState = 'ready'
-        userId.value = user.id
-        pending.value = intent
-        state.value = 'ready'
-      } catch {
-        if (!controller.signal.aborted) state.value = 'error'
-      }
+      const controller = new AbortController()
+      onCleanup(() => controller.abort())
+      return loadCheckout(code, controller.signal)
     },
     { immediate: true },
   )
+
+  async function loadCheckout(code, signal) {
+    const owner = sessionToken()
+    try {
+      const [basket, funds, user] = await Promise.all([
+        request('/cart', { signal }),
+        fetchBalance(code, signal),
+        request('/me', { signal }),
+      ])
+      if (signal.aborted || owner !== sessionToken()) return
+      const saved = read('tunnel.purchase')
+      const intent = saved?.user === user.id ? saved : null
+      const selection = draft.value
+      if (!intent && selection && selection.total?.currency !== code) {
+        await repriceDraft(selection, code, signal, owner)
+        if (signal.aborted || owner !== sessionToken()) return
+      }
+      cart.value = basket
+      balance.value = funds.balance
+      account.user = user
+      account.balance = funds.balance
+      account.balanceState = 'ready'
+      userId.value = user.id
+      pending.value = intent
+      state.value = 'ready'
+    } catch {
+      if (!signal.aborted && owner === sessionToken()) state.value = 'error'
+    }
+  }
+
+  async function repriceDraft(selection, code, signal, owner) {
+    const quote = await api('/catalog/quote', {
+      method: 'POST',
+      body: {
+        ...selection.config,
+        ...(selection.promoCode ? { promo_code: selection.promoCode } : {}),
+      },
+      currency: code,
+      signal,
+    })
+    if (signal.aborted || owner !== sessionToken() || draft.value !== selection)
+      return
+    draft.value = { ...selection, total: quote.total, currency: code }
+    sessionStorage.setItem('tunnel.checkout', JSON.stringify(draft.value))
+  }
 
   function reload() {
     if (currencyStore.status === 'error') return currencyStore.loadCurrencies()

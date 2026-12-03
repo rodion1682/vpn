@@ -106,6 +106,7 @@ function resetSelection() {
   data.value = null
   message.value = ''
 }
+
 async function loadCatalog(section, code, signal) {
   try {
     const result = await referenceData('/catalog/' + section, code)

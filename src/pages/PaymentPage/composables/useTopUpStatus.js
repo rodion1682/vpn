@@ -4,6 +4,9 @@ import { api } from '@/api/client'
 import { fetchBalance } from '@/api/balance'
 import { useCurrencyStore } from '@/stores/preferences/currency'
 
+const pollInterval = 2500
+const pollDuration = 120000
+
 export function useTopUpStatus() {
   const route = useRoute()
   const currencyStore = useCurrencyStore()
@@ -28,23 +31,8 @@ export function useTopUpStatus() {
       currencyStore.selectedCode,
       revision.value,
     ],
-    async ([id, type, currencyStatus], _, cleanup) => {
-      let timer
-      const controller = new AbortController()
-      cleanup(() => {
-        clearTimeout(timer)
-        controller.abort()
-      })
-      const options = {
-        privateRequest: true,
-        currency: currencyStore.selectedCode,
-        signal: controller.signal,
-      }
-      state.value = currencyStatus === 'error' ? 'error' : 'loading'
-      funds.value = null
-      balanceFailed.value = false
-      payment.value = null
-      status.value = ''
+    ([id, type, currencyStatus, currency], _, onCleanup) => {
+      resetPayment(currencyStatus)
       if (currencyStatus !== 'ready') return
       if (
         type !== 'topup' ||
@@ -54,39 +42,68 @@ export function useTopUpStatus() {
         state.value = 'invalid'
         return
       }
-      const until = Date.now() + 120000
-
-      async function poll() {
-        try {
-          const row = await api('/balance/top-ups/' + id, options)
-          if (controller.signal.aborted) return
-          status.value = labels[row.status]
-          payment.value = row
-          if (!status.value) throw new Error('Invalid status')
-          if (row.status === 'pending' && Date.now() + 2500 <= until)
-            timer = setTimeout(poll, 2500)
-          else {
-            try {
-              const result = await fetchBalance(
-                options.currency,
-                controller.signal,
-              )
-              if (controller.signal.aborted) return
-              funds.value = result.balance
-            } catch {
-              if (!controller.signal.aborted) balanceFailed.value = true
-            }
-          }
-          if (!controller.signal.aborted) state.value = 'ready'
-        } catch {
-          if (!controller.signal.aborted) state.value = 'error'
-        }
-      }
-
-      await poll()
+      return startPaymentPolling(id, currency, onCleanup)
     },
     { immediate: true },
   )
+
+  function startPaymentPolling(id, currency, onCleanup) {
+    const controller = new AbortController()
+    const poll = {
+      timer: null,
+      deadline: Date.now() + pollDuration,
+      signal: controller.signal,
+    }
+    onCleanup(() => {
+      clearTimeout(poll.timer)
+      controller.abort()
+    })
+    return pollPayment(id, currency, poll)
+  }
+
+  function resetPayment(currencyStatus) {
+    state.value = currencyStatus === 'error' ? 'error' : 'loading'
+    funds.value = null
+    balanceFailed.value = false
+    payment.value = null
+    status.value = ''
+  }
+
+  async function pollPayment(id, currency, poll) {
+    const { signal } = poll
+    try {
+      const row = await api('/balance/top-ups/' + id, {
+        privateRequest: true,
+        currency,
+        signal,
+      })
+      if (signal.aborted) return
+      status.value = labels[row.status]
+      payment.value = row
+      if (!status.value) throw new Error('Invalid status')
+      if (
+        row.status === 'pending' &&
+        Date.now() + pollInterval <= poll.deadline
+      )
+        poll.timer = setTimeout(
+          () => pollPayment(id, currency, poll),
+          pollInterval,
+        )
+      else await loadBalance(currency, signal)
+      if (!signal.aborted) state.value = 'ready'
+    } catch {
+      if (!signal.aborted) state.value = 'error'
+    }
+  }
+
+  async function loadBalance(currency, signal) {
+    try {
+      const result = await fetchBalance(currency, signal)
+      if (!signal.aborted) funds.value = result.balance
+    } catch {
+      if (!signal.aborted) balanceFailed.value = true
+    }
+  }
 
   return {
     state,

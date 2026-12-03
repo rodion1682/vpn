@@ -16,37 +16,38 @@ export function useCheckoutPromo(cart, currencyStore, initialCode = '') {
       currencyStore.selectedCode,
       promoRevision.value,
     ],
-    async ([basket, code, currency], _, cleanup) => {
+    ([basket, code, currency], _, onCleanup) => {
       invalidPromo.value = false
       promoQuote.value = null
       promoState.value = 'idle'
       if (!basket?.items.length || !code) return
       const controller = new AbortController()
-      cleanup(() => controller.abort())
-      promoState.value = 'loading'
-      try {
-        const items = quoteItems(basket.items)
-        const result = await api('/orders/quote', {
-          privateRequest: true,
-          method: 'POST',
-          currency,
-          body: { items, promo_code: code },
-          signal: controller.signal,
-        })
-        if (!result?.total) throw new Error('Invalid quote')
-        if (!controller.signal.aborted) {
-          promoQuote.value = result
-          promoState.value = 'ready'
-        }
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          promoState.value = 'error'
-          invalidPromo.value = error.fields?.includes('promo_code') ?? false
-        }
-      }
+      onCleanup(() => controller.abort())
+      return loadPromoQuote(basket.items, code, currency, controller.signal)
     },
     { flush: 'sync' },
   )
+
+  async function loadPromoQuote(rows, code, currency, signal) {
+    promoState.value = 'loading'
+    try {
+      const result = await api('/orders/quote', {
+        privateRequest: true,
+        method: 'POST',
+        currency,
+        body: { items: quoteItems(rows), promo_code: code },
+        signal,
+      })
+      if (signal.aborted) return
+      if (!result?.total) throw new Error('Invalid quote')
+      promoQuote.value = result
+      promoState.value = 'ready'
+    } catch (error) {
+      if (signal.aborted) return
+      promoState.value = 'error'
+      invalidPromo.value = error.fields?.includes('promo_code') ?? false
+    }
+  }
 
   const price = computed(() =>
     promoCode.value ? promoQuote.value : cart.value?.price,

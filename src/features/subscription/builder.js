@@ -107,55 +107,66 @@ export const useBuilder = defineStore('builder', () => {
 
   watch(
     () => [currencyStore.selectedCode, currencyStore.status, revision.value],
-    async ([currency, currencyStatus], _, cleanup) => {
-      const controller = new AbortController()
-      cleanup(() => controller.abort())
-      for (const section of Object.keys(sections))
+    ([currency, currencyStatus], _, onCleanup) => {
+      const sectionNames = Object.keys(sections)
+      for (const section of sectionNames)
         sections[section] = currencyStatus === 'error' ? 'error' : 'loading'
       if (currencyStatus !== 'ready') return
-      await Promise.all(
-        Object.keys(sections).map(async section => {
-          try {
-            const data = await referenceData('/catalog/' + section, currency)
-            if (controller.signal.aborted) return
-            if (section === 'plans') {
-              plans.value = data
-              choice.period = choose(data, 'period', choice.period)
-            } else if (section === 'locations') {
-              locations.value = data
-            } else {
-              options.value = catalogOptions(data)
-              choice.tier = choose(data.tiers, 'tier', choice.tier)
-              choice.device_limit = choose(
-                data.device_limits,
-                'limit',
-                choice.device_limit,
-              )
-              const limits = data.custom_traffic
-              const mb = choice.traffic_gb * 1024
-              const keepCustom =
-                limits?.enabled &&
-                Number.isInteger(mb) &&
-                mb >= limits.min_mb &&
-                mb <= limits.max_mb &&
-                (mb - limits.min_mb) % limits.step_mb === 0
-              if (!keepCustom)
-                choice.traffic_gb = choose(
-                  options.value.traffic_packages,
-                  'gb',
-                  choice.traffic_gb,
-                )
-            }
-            sections[section] = 'ready'
-            if (ready.value) reconcileLocations()
-          } catch {
-            if (!controller.signal.aborted) sections[section] = 'error'
-          }
-        }),
+      const controller = new AbortController()
+      onCleanup(() => controller.abort())
+      return Promise.all(
+        sectionNames.map(section =>
+          loadCatalogSection(section, currency, controller.signal),
+        ),
       )
     },
     { immediate: true, flush: 'sync' },
   )
+
+  async function loadCatalogSection(section, currency, signal) {
+    try {
+      const data = await referenceData('/catalog/' + section, currency)
+      if (signal.aborted) return
+      if (section === 'plans') {
+        plans.value = data
+        choice.period = choose(data, 'period', choice.period)
+      } else if (section === 'locations') {
+        locations.value = data
+      } else {
+        applyCatalogOptions(data)
+      }
+      sections[section] = 'ready'
+      if (ready.value) reconcileLocations()
+    } catch {
+      if (!signal.aborted) sections[section] = 'error'
+    }
+  }
+
+  function applyCatalogOptions(data) {
+    options.value = catalogOptions(data)
+    choice.tier = choose(data.tiers, 'tier', choice.tier)
+    choice.device_limit = choose(
+      data.device_limits,
+      'limit',
+      choice.device_limit,
+    )
+    if (!isCustomTrafficAllowed(choice.traffic_gb * 1024, data.custom_traffic))
+      choice.traffic_gb = choose(
+        options.value.traffic_packages,
+        'gb',
+        choice.traffic_gb,
+      )
+  }
+
+  function isCustomTrafficAllowed(mb, limits) {
+    return (
+      limits?.enabled &&
+      Number.isInteger(mb) &&
+      mb >= limits.min_mb &&
+      mb <= limits.max_mb &&
+      (mb - limits.min_mb) % limits.step_mb === 0
+    )
+  }
 
   watch(
     () => [
@@ -166,41 +177,45 @@ export const useBuilder = defineStore('builder', () => {
       quoteRevision.value,
       promoCode.value,
     ],
-    ([json, currency, enabled, loadingCatalog], _, cleanup) => {
+    ([selection, currency, enabled, loadingCatalog], _, onCleanup) => {
       quote.value = null
       invalidPromo.value = false
       quoteState.value = enabled || loadingCatalog ? 'loading' : 'unavailable'
       if (!enabled) return
-      sessionStorage.setItem('tunnel.selection', json)
+      sessionStorage.setItem('tunnel.selection', selection)
       const controller = new AbortController()
-      const timer = setTimeout(async () => {
-        try {
-          const result = await api('/catalog/quote', {
-            method: 'POST',
-            body: {
-              ...config.value,
-              ...(promoCode.value ? { promo_code: promoCode.value } : {}),
-            },
-            currency,
-            signal: controller.signal,
-          })
-          if (controller.signal.aborted) return
-          quote.value = result
-          quoteState.value = 'ready'
-        } catch (error) {
-          if (!controller.signal.aborted) {
-            quoteState.value = 'error'
-            invalidPromo.value = error.fields?.includes('promo_code') ?? false
-          }
-        }
-      }, 240)
-      cleanup(() => {
+      const timer = setTimeout(
+        () => loadSubscriptionQuote(currency, controller.signal),
+        240,
+      )
+      onCleanup(() => {
         clearTimeout(timer)
         controller.abort()
       })
     },
     { immediate: true, flush: 'sync' },
   )
+
+  async function loadSubscriptionQuote(currency, signal) {
+    try {
+      const result = await api('/catalog/quote', {
+        method: 'POST',
+        body: {
+          ...config.value,
+          ...(promoCode.value ? { promo_code: promoCode.value } : {}),
+        },
+        currency,
+        signal,
+      })
+      if (signal.aborted) return
+      quote.value = result
+      quoteState.value = 'ready'
+    } catch (error) {
+      if (signal.aborted) return
+      quoteState.value = 'error'
+      invalidPromo.value = error.fields?.includes('promo_code') ?? false
+    }
+  }
 
   return {
     promoCode,

@@ -55,21 +55,25 @@ function restorePayFocus() {
 
 const site = useSiteSettings()
 const topUp = ref(null)
+let shownShortfall = null
 
 const methods = computed(() =>
   (site.settings?.payment_methods || []).filter(row => row.available !== false),
 )
+const canTopUp = computed(() =>
+  Boolean(site.settings?.custom_top_up && methods.value.length),
+)
 
 watch(
-  [shortfall, topUp],
-  ([missing, dialog]) => {
-    if (
-      missing &&
-      dialog &&
-      site.settings?.custom_top_up &&
-      methods.value.length
-    )
-      dialog.showModal(missing, true)
+  [shortfall, topUp, canTopUp],
+  ([missing, dialog, available]) => {
+    if (!missing) {
+      shownShortfall = null
+      return
+    }
+    if (!dialog || !available || shownShortfall === missing) return
+    dialog.showModal(missing, true)
+    shownShortfall = missing
   },
   { flush: 'post' },
 )

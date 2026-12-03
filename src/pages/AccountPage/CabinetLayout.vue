@@ -47,6 +47,7 @@ function showCachedBalance(code, currencyStatus) {
   account.balanceState = status
   account.balance = lastBalance(code)
 }
+
 function loadOverview(code, signal) {
   return Promise.all([
     account.loadCartCount(code, signal),
