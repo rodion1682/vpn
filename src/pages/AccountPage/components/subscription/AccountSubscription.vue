@@ -14,28 +14,32 @@ const account = useAccountStore()
 <template>
   <AddOnCard v-if="account.subscription" kind="renewal">
     <template #before-review>
-      <section v-enter-view class="glass account-panel">
+      <section v-enter-view class="glass account-panel current-subscription">
         <h2>{{ t('subscriptionInfo.current') }}</h2>
-        <div class="current-line">
-          <b class="current-tier">{{ account.subscription.tier }}</b>
-          <span class="eyebrow"
-            ><i></i>{{ t(account.subscription.status) }}</span
+        <div class="current-details">
+          <div class="current-line">
+            <b class="current-tier">{{ account.subscription.tier }}</b>
+            <span class="eyebrow"
+              ><i></i>{{ t(account.subscription.status) }}</span
+            >
+          </div>
+          <div class="key-row">
+            <span>{{ t('until') }}</span>
+            <b>{{
+              new Date(account.subscription.expires_at).toLocaleDateString(
+                locale,
+              )
+            }}</b>
+          </div>
+          <small
+            >{{ t('ticketDevices', account.subscription.device_limit) }} ·
+            {{ trafficLabel(account.subscription.traffic_package_gb) }}
+            {{ t('subscriptionHero.perMonth') }}</small
           >
         </div>
-        <div class="key-row">
-          <span>{{ t('until') }}</span>
-          <b>{{
-            new Date(account.subscription.expires_at).toLocaleDateString(locale)
-          }}</b>
-        </div>
-        <small
-          >{{ t('ticketDevices', account.subscription.device_limit) }} ·
-          {{ trafficLabel(account.subscription.traffic_package_gb) }}
-          {{ t('subscriptionHero.perMonth') }}</small
-        >
         <BaseButton to="/account/connect">{{ t('navApps') }}</BaseButton>
       </section>
-      <OrderHistory v-if="apiFeatures.invoices" />
+      <OrderHistory v-if="apiFeatures.invoices" class="subscription-orders" />
     </template>
     <RenewalPanel />
     <AddOnCard kind="upgrade_tier" />
@@ -58,5 +62,47 @@ const account = useAccountStore()
 .account-panel .button {
   width: 100%;
   justify-content: center;
+}
+.current-subscription.account-panel {
+  padding: clamp(18px, 2vw, 26px);
+}
+.current-details {
+  border-radius: 15px;
+  background: #ffffff0b;
+  padding: 12px 15px;
+}
+.current-details .key-row {
+  border: 0;
+  margin: 6px 0 0;
+  padding: 0;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.current-details .key-row b {
+  color: var(--ink);
+}
+.current-details small {
+  margin-top: 5px;
+}
+.current-subscription h2 {
+  margin-bottom: 12px;
+}
+.current-subscription .button {
+  min-height: 44px;
+  margin-top: 12px;
+}
+.subscription-orders.account-panel {
+  padding: clamp(16px, 1.5vw, 22px);
+}
+.subscription-orders :deep(h2) {
+  margin: 0 0 8px;
+}
+.subscription-orders :deep(.key-row) {
+  margin: 0;
+  padding: 8px 0;
+}
+.subscription-orders :deep(.button) {
+  margin: 0;
 }
 </style>

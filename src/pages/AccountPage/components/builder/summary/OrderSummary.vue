@@ -37,9 +37,13 @@ const balanceAfter = computed(() => {
     ? money({ currency: total.currency, amount: funds.amount - total.amount })
     : ''
 })
-const term = computed(() =>
-  store.sections.plans === 'ready' && store.plan ? periodLabel(store.plan) : '',
-)
+const summaryPeriod = computed(() => {
+  const plan = store.plan
+  if (store.sections.plans !== 'ready' || !plan) return ''
+  const term = periodLabel(plan)
+  const unit = plan.duration?.unit ?? plan.duration_unit
+  return term && unit !== 'week' ? t('forTerm', { term }) : term
+})
 
 function edit(id) {
   scrollToSection(document.getElementById(id), { center: true })
@@ -66,9 +70,6 @@ function checkout() {
   >
     <div class="summary-heading">
       <h3 id="summary-title">{{ t('sub') }}</h3>
-      <span v-if="term && currencyStore.selectedCode" class="summary-badge"
-        >{{ term }} · {{ currencyStore.selectedCode }}</span
-      >
     </div>
     <SubscriptionBreakdown @edit="edit" />
     <PromoCodeField
@@ -120,13 +121,16 @@ function checkout() {
   </section>
   <div class="mobile-total glass">
     <BaseButton variant="plain" class="summary-link" @click="edit('summary')">
-      <small>{{ t('openSummary') }} <SvgIcon :icon="ArrowUpIcon" /></small>
+      <small
+        >{{ summaryPeriod || t('openSummary') }} <SvgIcon :icon="ArrowUpIcon"
+      /></small>
       <strong
         ><BaseAsyncValue
           :state="store.quoteState"
           :value="store.quote && money(store.quote.total)"
           width="5ch"
       /></strong>
+      <span v-if="summaryPeriod" class="sr-only">{{ t('openSummary') }}</span>
     </BaseButton>
     <BaseButton
       variant="primary"

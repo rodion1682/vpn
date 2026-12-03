@@ -19,6 +19,12 @@ const store = useBuilder()
     art="tier"
     :step="2"
   >
+    <template #hint
+      ><span class="tier-hint">{{ t('tierHelp') }}</span
+      ><span class="phone-tier-detail">{{
+        store.selectedTier?.description || t('tierHelp')
+      }}</span></template
+    >
     <BaseAsyncNotice
       v-if="store.sections.options !== 'ready' || !store.options.tiers.length"
       :state="store.sections.options"
@@ -60,9 +66,6 @@ const store = useBuilder()
         </ul>
       </BaseRadio>
     </fieldset>
-    <p v-if="store.selectedTier?.description" class="phone-tier-detail">
-      {{ store.selectedTier.description }}
-    </p>
   </OptionBlock>
 </template>
 
@@ -105,11 +108,11 @@ const store = useBuilder()
   display: none;
 }
 @media (max-width: 820px) {
+  .tier-hint {
+    display: none;
+  }
   .phone-tier-detail {
-    display: block;
-    font-size: 0.85rem;
-    margin-top: 12px;
-    color: var(--muted);
+    display: inline;
   }
 }
 </style>

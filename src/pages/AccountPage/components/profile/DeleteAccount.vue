@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { api, sessionToken } from '@/api/client'
 import { useAuth } from '@/stores/auth/session'
 import BaseButton from '@/components/base/BaseButton.vue'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import { CloseIcon, TrashIcon } from '@/components/icons'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -33,8 +35,9 @@ async function removeAccount() {
   }
 }
 
-function open() {
+function open(event) {
   failed.value = false
+  event.currentTarget.focus({ preventScroll: true })
   dialog.value.showModal()
 }
 </script>
@@ -49,10 +52,21 @@ function open() {
       ref="dialog"
       class="glass"
       aria-labelledby="delete-title"
+      aria-describedby="delete-description"
       @cancel="busy && $event.preventDefault()"
     >
-      <h2 id="delete-title">{{ t('cab.confirmDelete') }}</h2>
-      <p>{{ t('cab.deleteWarning') }}</p>
+      <header class="delete-heading">
+        <h2 id="delete-title">{{ t('cab.confirmDelete') }}</h2>
+        <BaseButton
+          variant="plain"
+          class="delete-close"
+          :aria-label="t('cab.close')"
+          :disabled="busy"
+          @click="dialog.close()"
+          ><SvgIcon :icon="CloseIcon"
+        /></BaseButton>
+      </header>
+      <p id="delete-description">{{ t('cab.deleteWarning') }}</p>
       <p v-if="failed" role="status">{{ t('error') }}</p>
       <div class="remove-actions">
         <BaseButton autofocus :disabled="busy" @click="dialog.close()">{{
@@ -62,7 +76,7 @@ function open() {
           class="remove-button"
           :disabled="busy"
           @click="removeAccount"
-          >{{ t('cab.deleteAccount') }}</BaseButton
+          ><SvgIcon :icon="TrashIcon" />{{ t('cab.deleteAccount') }}</BaseButton
         >
       </div>
     </dialog>
@@ -80,10 +94,11 @@ function open() {
 .delete-account p {
   max-width: 70ch;
 }
-.delete-account > .button,
-.remove-button {
+.delete-account > .button {
   color: #ffb6bb;
   border-color: #985e71;
+  background: #28182b;
+  border-radius: 14px;
 }
 dialog {
   position: fixed;
@@ -92,18 +107,63 @@ dialog {
   width: min(460px, calc(100% - 32px));
   max-height: calc(90 * var(--layout-dvh));
   overflow: auto;
-  padding: 24px;
-  background: #0b152d;
+  padding: clamp(20px, 2vw, 28px);
+  background: linear-gradient(140deg, #121c35, #080d21);
   color: var(--ink);
 }
 dialog::backdrop {
   background: #030614bb;
-  backdrop-filter: blur(5px);
+}
+.delete-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.delete-account .delete-heading h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.delete-close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #ffffff10;
+}
+.delete-account dialog p {
+  color: var(--muted);
+  line-height: 1.55;
 }
 .remove-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 20px;
+}
+.remove-actions .button {
+  margin: 0;
+  justify-content: center;
+  border-radius: 14px;
+}
+.remove-actions .remove-button {
+  flex: 1;
+  color: white;
+  background: linear-gradient(120deg, #de345f, #bc1e50);
+  border-color: #ed577b;
+}
+@media (max-width: 550px) {
+  dialog {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+  }
+  .remove-actions {
+    display: grid;
+  }
 }
 </style>

@@ -26,7 +26,9 @@ const { state, status, funds, balanceFailed, payment, reload } =
       v-if="state === 'ready' && ['failed', 'paymentExpired'].includes(status)"
       #before-title
     >
-      <img src="/art/v2/payment-error.webp" width="64" height="64" alt="" />
+      <div class="payment-illustration">
+        <img src="/art/v2/payment-error.webp" width="108" height="108" alt="" />
+      </div>
     </template>
     <p v-if="state === 'invalid'">{{ t('badToken') }}</p>
     <BaseAsyncNotice
@@ -45,9 +47,58 @@ const { state, status, funds, balanceFailed, payment, reload } =
     <BaseButton v-if="status === 'credited'" variant="primary" to="/checkout">{{
       t('paymentResult.resume')
     }}</BaseButton>
-    <PaymentSupport />
-    <BaseButton variant="text" to="/account">{{
+    <BaseButton class="return-account" to="/account">{{
       t('returnAccount')
     }}</BaseButton>
+    <PaymentSupport />
   </BasePagePanel>
 </template>
+<style scoped>
+:global(.app-frame:has(.payment-screen)) {
+  background: #041030 url('./assets/payment-background.webp') center / cover
+    no-repeat;
+}
+.payment-screen.inner {
+  align-content: start;
+  padding-top: max(
+    calc(var(--header-inset) + var(--header-height) + 32px),
+    min(calc(17.33 * var(--layout-svh)), 201px)
+  );
+}
+.payment-screen :deep(.form-panel) {
+  gap: 20px;
+  border-color: #476095;
+  border-radius: 30px;
+}
+.payment-screen :deep(.form-panel h1) {
+  font-size: clamp(1.7rem, 3vw, 2rem);
+}
+.payment-illustration {
+  position: relative;
+  height: 70px;
+}
+.payment-illustration img {
+  position: absolute;
+  top: -18px;
+  left: -14px;
+  width: 108px;
+}
+.return-account {
+  justify-content: center;
+  min-height: 52px;
+}
+@media (max-width: 550px) {
+  .payment-screen.inner {
+    padding-top: calc(var(--header-inset) + var(--header-height) + 24px);
+  }
+  .payment-screen :deep(.form-panel) {
+    gap: 16px;
+    border-radius: 22px;
+  }
+}
+@media (forced-colors: active) {
+  :global(.app-frame:has(.payment-screen)) {
+    background: Canvas;
+  }
+}
+</style>

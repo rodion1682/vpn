@@ -2,7 +2,7 @@ import { i18n } from '@/i18n'
 
 const { t } = i18n.global
 
-export function periodLabel(plan) {
+export function periodLabel(plan, unitDisplay = 'long') {
   const count = plan?.duration?.value ?? plan?.duration_value ?? plan?.months
   const unit = plan?.duration?.unit ?? plan?.duration_unit ?? 'month'
 
@@ -14,7 +14,7 @@ export function periodLabel(plan) {
   return new Intl.NumberFormat('ru', {
     style: 'unit',
     unit,
-    unitDisplay: 'long',
+    unitDisplay,
   }).format(count)
 }
 

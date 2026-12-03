@@ -3,7 +3,7 @@ import BaseInput from '@/components/base/BaseInput.vue'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
-import { CloseIcon, SearchIcon } from '@/components/icons/index.js'
+import { CloseIcon } from '@/components/icons/index.js'
 import { computed, ref, watch } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useBuilder } from '@/features/subscription/builder'
@@ -96,7 +96,6 @@ function chipName(row) {
     />
     <template v-else>
       <div class="location-search">
-        <SvgIcon :icon="SearchIcon" />
         <BaseInput
           v-model="query"
           type="search"

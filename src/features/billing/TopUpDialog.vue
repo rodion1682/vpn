@@ -202,18 +202,28 @@ async function submit() {
       <fieldset :disabled="busy">
         <template v-if="limits && methods.length">
           <div class="amount-field" ref="amountField">
-            <BaseAmountInput
-              v-model="amount"
-              :label="t('cab.amount')"
-              :aria-invalid="invalid.includes('amount')"
-              :aria-describedby="'topup-range'"
-              autofocus
-              required
-            />
-            <span class="amount-unit" aria-hidden="true">{{
-              currencies.currencies.find(c => c.code === currency)?.symbol ||
-              currency
-            }}</span>
+            <div class="amount-entry">
+              <BaseAmountInput
+                v-model="amount"
+                :label="t('cab.amount')"
+                :aria-invalid="invalid.includes('amount')"
+                :aria-describedby="'topup-range'"
+                autofocus
+                required
+              />
+              <span
+                class="amount-unit"
+                :class="{ 'has-amount': amount }"
+                aria-hidden="true"
+              >
+                <span v-if="amount" class="amount-width">{{
+                  amount
+                }}</span><span>{{
+                  currencies.currencies.find(c => c.code === currency)
+                    ?.symbol || currency
+                }}</span></span
+              >
+            </div>
             <small id="topup-range">{{
               t('topUp.range', {
                 minimum: money(limits.min_amount),
@@ -272,11 +282,12 @@ async function submit() {
 <style scoped>
 dialog.topup-modal {
   position: fixed;
-  inset: 0;
-  margin: auto;
+  --dialog-top: clamp(16px, calc(100 * var(--layout-dvh) - 784px), 120px);
+  inset: var(--dialog-top) 0 auto;
+  margin: 0 auto;
   padding: 32px;
   width: min(560px, calc(100% - 32px));
-  max-height: calc(calc(100 * var(--layout-dvh)) - 40px);
+  max-height: calc(100 * var(--layout-dvh) - var(--dialog-top) - 16px);
   overflow: auto;
   overscroll-behavior: contain;
   color: var(--ink);
@@ -295,7 +306,7 @@ dialog::backdrop {
   gap: 12px;
 }
 .dialog-heading h2 {
-  font-size: 1.75rem;
+  font-size: 1.6875rem;
   line-height: 1.15;
   letter-spacing: -0.04em;
 }
@@ -313,9 +324,9 @@ dialog::backdrop {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 15px 16px;
+  padding: 14px 16px;
   margin-bottom: 18px;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   line-height: 1.5;
   border: 1px solid #42629d;
   border-radius: 16px;
@@ -328,11 +339,12 @@ fieldset {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  gap: 16px;
+  gap: 18px;
   border: 0;
   padding: 0;
 }
-.amount-field {
+.amount-field,
+.amount-entry {
   position: relative;
 }
 .amount-field small {
@@ -341,11 +353,15 @@ fieldset {
   color: #aab8d2;
   font-size: 0.82rem;
 }
+.amount-entry :deep(.base-field),
+.currency-field {
+  line-height: 1.25;
+}
+.amount-entry :deep(.base-field) {
+  gap: 10px;
+}
 .amount-field :deep(input) {
   height: 72px;
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
   background: #0f1c38;
   border-radius: 17px;
 }
@@ -353,7 +369,7 @@ fieldset {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr));
   gap: 8px;
-  margin-top: -5px;
+  margin-top: -8px;
 }
 .topup-presets button {
   min-height: 44px;
@@ -364,10 +380,11 @@ fieldset {
 }
 .topup-presets button[aria-pressed='true'] {
   border-color: #759bf2;
+  background: #192f55;
 }
 .currency-field {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   font-size: 0.875rem;
 }
 .currency-value {
@@ -377,6 +394,15 @@ fieldset {
   border-radius: 14px;
   text-transform: capitalize;
 }
+.currency-field :deep(.pill),
+.currency-value {
+  width: 100%;
+  min-height: 50px;
+}
+.currency-field :deep(.pill) {
+  justify-content: space-between;
+  border-radius: 14px;
+}
 .payment-note {
   display: flex;
   justify-content: center;
@@ -385,6 +411,7 @@ fieldset {
   text-align: center;
   color: #a4b3ce;
   font-size: 0.79rem;
+  line-height: 1.25;
 }
 .topup-modal .primary {
   min-height: 56px;
@@ -417,13 +444,40 @@ fieldset {
 }
 .amount-unit {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
+  inset-inline: 16px;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: 72px;
   font-size: 1.35rem;
   color: #adbfdf;
   pointer-events: none;
 }
+.amount-unit.has-amount {
+  justify-content: flex-start;
+  gap: 0.22em;
+  color: var(--ink);
+}
+.amount-unit.has-amount,
 .amount-field :deep(input) {
-  padding-inline-end: 58px;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.amount-width {
+  visibility: hidden;
+  white-space: pre;
+  overflow: hidden;
+  min-width: 0;
+  max-width: calc(100% - 4rem);
+}
+.amount-field :deep(input) {
+  padding-inline-end: calc(4rem + 16px);
+}
+@media (max-width: 550px) {
+  .amount-unit {
+    height: 60px;
+  }
 }
 </style>

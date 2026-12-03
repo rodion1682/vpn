@@ -89,16 +89,29 @@ async function submit() {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 14px;
+  min-height: 52px;
+  padding: 10px 16px;
   border-radius: 14px;
   background: #ffffff0b;
   overflow-wrap: anywhere;
 }
 .verified-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
   color: #49e0cb;
   background: #103b43;
   padding: 4px 8px;
   border-radius: 12px;
+}
+.verified-email::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .email-hint {

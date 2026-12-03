@@ -12,30 +12,21 @@ const titles = {
   register: 'register',
   'forgot-password': 'forgot',
   'reset-password': 'reset',
-  'verify-email': 'authForm.verifyEmail',
 }
 </script>
 <template>
+  <EmailVerification v-if="route.name === 'verify-email'" />
   <BasePagePanel
+    v-else
     class="auth-screen"
     :class="route.name"
     :title="$t(titles[route.name])"
   >
-    <template v-if="route.name === 'verify-email'" #before-title>
-      <img
-        class="verify-art"
-        src="/art/v2/contact.webp"
-        width="104"
-        height="104"
-        alt=""
-      />
-    </template>
     <p v-if="route.name === 'login' || route.name === 'register'">
       {{ $t(route.name === 'login' ? 'v2.loginIntro' : 'v2.registerIntro') }}
     </p>
     <LoginForm v-if="route.name === 'login'" />
     <SignupForm v-else-if="route.name === 'register'" />
-    <EmailVerification v-else-if="route.name === 'verify-email'" />
     <PasswordRecoveryForm v-else :reset="route.name === 'reset-password'" />
     <nav class="form-links">
       <RouterLink
@@ -54,7 +45,7 @@ const titles = {
   </BasePagePanel>
 </template>
 <style scoped>
-.verify-art {
-  justify-self: center;
+:deep(form .button.primary.wide:not(:has(> *))) {
+  justify-content: center;
 }
 </style>

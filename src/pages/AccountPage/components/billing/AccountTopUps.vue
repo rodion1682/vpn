@@ -26,6 +26,12 @@ const { t, money } = useDisplay()
 const site = useSiteSettings()
 const account = useAccountStore()
 const dialog = ref(null)
+
+function openTopUp(event, preset) {
+  event.currentTarget.focus({ preventScroll: true })
+  dialog.value.showModal(preset)
+}
+
 const histories = [
   { id: 'statement', title: t('funds.statement'), component: BalanceHistory },
   { id: 'deposits', title: t('funds.deposits'), component: DepositHistory },
@@ -84,19 +90,19 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
       <small v-if="account.balance && account.balanceState !== 'ready'">{{
         t('lastKnownBalance')
       }}</small>
-      <p>{{ t('funds.description') }}</p>
+      <p class="wallet-description">{{ t('funds.description') }}</p>
       <div class="topup-actions">
         <BaseButton
           v-if="methods.length && site.settings?.custom_top_up"
           variant="primary"
-          @click="dialog.showModal()"
+          @click="openTopUp"
           >{{ t('cab.addFunds') }}</BaseButton
         >
         <template v-if="methods.length">
           <BaseButton
             v-for="preset in site.settings?.custom_top_up?.presets || []"
             :key="preset.amount"
-            @click="dialog.showModal(preset)"
+            @click="openTopUp($event, preset)"
             >{{ money(preset) }}</BaseButton
           >
         </template>
@@ -220,6 +226,44 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
   font-size: clamp(2.4rem, 3.8vw, 3.8rem);
   margin-block: 12px;
 }
+.cabinet-main .wallet-panel .amount {
+  color: var(--ink);
+}
+.cabinet-main .wallet-panel .wallet-description {
+  width: min(420px, 65%);
+  line-height: 1.55;
+  margin-bottom: 0;
+}
+.cabinet-main .topup-actions {
+  gap: 10px;
+}
+.topup-actions .button {
+  min-height: 50px;
+  border-radius: 16px;
+}
+.cabinet-main .next-charge,
+.cabinet-main .funds-history {
+  padding: clamp(18px, 1.5vw, 28px);
+}
+.next-charge .charge-heading {
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.charge-heading img {
+  width: 44px;
+  height: 36px;
+  object-fit: cover;
+}
+.next-charge > p {
+  margin: 0 0 4px;
+}
+.next-charge .covered {
+  margin-top: 14px;
+}
+.next-charge a {
+  color: #b6ccff;
+  font-size: 0.875rem;
+}
 .topup-actions {
   display: flex;
   flex-wrap: wrap;
@@ -247,7 +291,7 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
 }
 .history-heading {
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 .history-heading h2 {
   margin: 0;
@@ -339,6 +383,16 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
 @media (min-width: 821px) {
   .wallet-panel {
     min-height: 297px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .wallet-panel .funds-label {
+    margin-bottom: 0;
+  }
+  .wallet-panel .topup-actions {
+    margin-top: auto;
+    padding-top: 16px;
   }
 }
 </style>

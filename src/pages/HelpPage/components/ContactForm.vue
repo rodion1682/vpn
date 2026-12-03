@@ -213,6 +213,11 @@ h2 {
 .message-label small {
   color: var(--muted);
 }
+@media (hover: hover) {
+  textarea:enabled:not([aria-invalid='true']):hover {
+    border-color: #617593;
+  }
+}
 textarea[aria-invalid='true'] {
   border-color: #ff688e;
 }

@@ -187,6 +187,16 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
   font-size: 1.3rem;
   line-height: 1;
 }
+@media (hover: hover) {
+  .mobile-menu summary:hover {
+    background: #263a59;
+    color: #e5eeff;
+  }
+}
+.mobile-menu summary:active {
+  background: #192e4e;
+  box-shadow: inset 0 0 0 1px #809fd0;
+}
 .mobile-menu summary::-webkit-details-marker {
   display: none;
 }

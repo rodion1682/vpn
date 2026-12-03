@@ -21,6 +21,7 @@
   --ink: #f3f6ff;
   --muted: #acb7cf;
   --cyan: #87e9ff;
+  --focus-ring: #a6c4ff;
   --line: rgb(179 214 255 / 17%);
   --glass: linear-gradient(130deg, rgb(29 44 66 / 92%), rgb(12 22 42 / 94%));
   font-family: 'Inter Variable', Inter, Arial, sans-serif;
@@ -61,9 +62,24 @@ a:hover,
 button.text-btn:enabled:hover {
   color: var(--cyan);
 }
+a:is(.history-link, .text-btn):hover,
+:is(
+    p,
+    .form-links,
+    .field-heading,
+    .invite-foot,
+    .balance-heading,
+    .connection-apps
+  )
+  > a:not(.button, .pill):hover {
+  color: #d7e5ff;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
 :focus-visible,
 label:has(input:focus-visible) {
-  outline: 2px solid var(--cyan);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 h1,

@@ -52,11 +52,12 @@ const method = defineModel({ type: String, required: true })
 }
 .method-list {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   font-size: 0.875rem;
+  line-height: 1.25;
 }
 .method-list legend {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 .method-option {
   display: flex;
@@ -70,12 +71,16 @@ const method = defineModel({ type: String, required: true })
   cursor: pointer;
 }
 .method-option.chosen {
-  border-color: #577fc1;
+  border-color: #648be3;
   background: linear-gradient(115deg, #182e56, #0a1f2c);
 }
 .method-option:focus-within {
-  outline: 2px solid #82aaff;
+  outline: 2px solid #a6d9ff;
   outline-offset: 2px;
+}
+.method-option:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 .radio-marker {
   width: 22px;
@@ -92,5 +97,14 @@ const method = defineModel({ type: String, required: true })
   display: block;
   color: #a3b2ce;
   font-size: 0.76rem;
+  margin-top: 3px;
+}
+@media (forced-colors: active) {
+  .chosen .radio-marker {
+    border: 6px double Highlight;
+  }
+  .method-option:focus-within {
+    outline-color: Highlight;
+  }
 }
 </style>

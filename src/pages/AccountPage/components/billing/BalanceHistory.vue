@@ -47,9 +47,11 @@ const rows = computed(() => {
         >
         <div class="operation-text">
           <b>{{
-            row.description || labels[row.type] || t('statement.operation')
+            labels[row.type] || row.description || t('statement.operation')
           }}</b>
-          <small v-if="row.description">{{ labels[row.type] }}</small>
+          <small v-if="row.description && labels[row.type]">{{
+            row.description
+          }}</small>
         </div>
         <time :datetime="row.created_at">{{
           new Date(row.created_at).toLocaleDateString('ru', {
@@ -99,6 +101,7 @@ small {
   font-size: 1.25rem;
 }
 .key-row {
+  margin-top: 0;
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) minmax(70px, 0.4fr) minmax(
       86px,
@@ -169,7 +172,7 @@ small {
     grid-row: 1/3;
   }
   .operation-amount small {
-    display: none;
+    max-width: 10em;
   }
   .operation-text b {
     font-size: 0.87rem;

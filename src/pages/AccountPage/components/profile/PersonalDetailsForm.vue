@@ -93,6 +93,12 @@ function submit() {
 .personal-heading {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-height: 36px;
+}
+.personal-heading img {
+  width: 44px;
+  height: 36px;
+  object-fit: cover;
 }
 </style>

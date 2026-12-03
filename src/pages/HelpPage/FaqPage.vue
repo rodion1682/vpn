@@ -75,6 +75,21 @@ const category = ref('all')
   flex-wrap: wrap;
   margin: 32px 0;
 }
+@media (hover: hover) {
+  .faq-tools :deep(.pill:enabled:hover) {
+    border-color: #839dca;
+    background: #243856;
+  }
+  .faq-tools :deep(.pill[aria-pressed='true']:enabled:hover) {
+    border-color: #afc8ff;
+    background: #d3e2ff;
+  }
+}
+.faq-tools :deep(.pill:enabled:active) {
+  border-color: #a4c4ff;
+  box-shadow: inset 0 2px 6px #0005;
+  filter: brightness(0.86);
+}
 .faq-tools .base-field {
   flex: 1 1 245px;
   max-width: 420px;

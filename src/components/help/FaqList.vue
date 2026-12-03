@@ -88,6 +88,19 @@ summary {
 summary::-webkit-details-marker {
   display: none;
 }
+@media (hover: hover) {
+  summary:hover {
+    background: #182841;
+  }
+}
+summary:focus-visible {
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+summary:active {
+  background: #23395a;
+  box-shadow: inset 0 1px 5px #02071380;
+}
 summary svg {
   flex: none;
   padding: 6px;

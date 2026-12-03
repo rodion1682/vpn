@@ -4,11 +4,8 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
 
 const props = defineProps({
-  lines: Array,
   total: { type: Object, required: true },
   balance: Object,
-  baseTotal: Object,
-  addOns: Boolean,
   busy: Boolean,
 })
 
@@ -19,11 +16,6 @@ const pay = ref(null)
 
 defineExpose({ focus: () => pay.value?.$el?.focus() })
 
-const difference = computed(() =>
-  props.baseTotal?.currency === props.total.currency
-    ? props.total.amount - props.baseTotal.amount
-    : null,
-)
 const after = computed(() =>
   props.balance?.currency === props.total.currency &&
   props.balance.amount >= props.total.amount
@@ -32,29 +24,6 @@ const after = computed(() =>
 )
 </script>
 <template>
-  <template v-if="addOns && baseTotal && difference != null">
-    <div class="summary-row">
-      <span>{{ t('orderReview.addOns') }}</span>
-      <strong>{{ money(baseTotal) }}</strong>
-    </div>
-    <div v-if="difference" class="summary-row">
-      <span>{{
-        difference < 0 ? t('line_discount') : t('orderReview.priceChange')
-      }}</span>
-      <strong>{{
-        money({ amount: difference, currency: total.currency })
-      }}</strong>
-    </div>
-  </template>
-  <template v-else>
-    <div v-for="(line, index) in lines" :key="index" class="summary-row">
-      <span>{{
-        line.label ||
-        ($te('line_' + line.kind) ? t('line_' + line.kind) : t('line_other'))
-      }}</span>
-      <strong>{{ money(line.amount) }}</strong>
-    </div>
-  </template>
   <div class="order-total">
     <span>{{ t('total') }}</span>
     <strong>{{ money(total) }}</strong>
@@ -78,21 +47,11 @@ const after = computed(() =>
   }}</small>
 </template>
 <style scoped>
-.summary-row,
 .order-total {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-}
-.summary-row {
-  font-size: 0.94rem;
-  color: #c1cde3;
-}
-.summary-row strong {
-  color: var(--ink);
-  white-space: nowrap;
-  font-weight: 600;
 }
 .order-total {
   padding-top: 16px;

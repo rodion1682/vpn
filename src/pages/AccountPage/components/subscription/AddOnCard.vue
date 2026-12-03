@@ -8,7 +8,7 @@ import { catalogOptions, trafficLabel } from '@/features/subscription/catalog'
 import { addOnOptions } from '@/features/subscription/addOnOptions'
 import { regionName } from '@/features/subscription/regions'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
-import { CheckIcon, LockIcon } from '@/components/icons'
+import { CheckIcon, InfoIcon, LockIcon } from '@/components/icons'
 import RenewalOptions from './RenewalOptions.vue'
 import {
   computed,
@@ -57,6 +57,7 @@ function chooseCustom(event) {
 
 const submitButton = ref(null)
 const renewalChanges = ref({})
+const renewalOptions = ref(null)
 const selectedLocations = ref([])
 const selectedRegion = ref('')
 
@@ -67,7 +68,7 @@ const grouped = computed(() =>
 const currency = useCurrencyStore()
 const account = useAccountStore()
 const router = useRouter()
-const { t, money, country } = useDisplay()
+const { t, te, money, country } = useDisplay()
 let mounted = true
 
 onScopeDispose(() => {
@@ -220,6 +221,26 @@ const {
   retry: retryPreview,
 } = useOrderQuote(item, () => currency.selectedCode)
 
+function renewalLineLabel(kind) {
+  const fallback = te('line_' + kind) ? t('line_' + kind) : t('line_other')
+  if (
+    previewState.value !== 'ready' ||
+    preview.value?.lines?.filter(line => line.kind === kind).length !== 1
+  )
+    return fallback
+  if (kind === 'plan') return selected.value?.label || fallback
+  if (kind === 'tier' || kind === 'devices' || kind === 'traffic') {
+    return renewalOptions.value?.selectedLabels[kind] || fallback
+  }
+  return fallback
+}
+
+function countryPrice(row) {
+  if (chosenLocations.value.length === 1 && preview.value)
+    return money(preview.value.total)
+  return row.monthly ? money(row.monthly) + t('prices.perMonth') : ''
+}
+
 async function add(confirmed = false) {
   if (!preview.value || !item.value || busy.value) return
   if (hasPendingPurchase()) {
@@ -293,25 +314,50 @@ function selectOption(key) {
     :data-kind="kind"
   >
     <section v-enter-view :class="{ 'glass account-panel': grouped }">
-      <h2>
-        {{
-          {
-            add_locations: t('addOns.countries'),
-            add_devices: t('deviceList.increaseLimit'),
-            add_traffic: t('addOns.singlePurchase'),
-            change_traffic_package: t('addOns.largerPackage'),
-            renewal: t('actions.renewal'),
-          }[kind] || t('actions.' + kind)
-        }}
-      </h2>
-      <p
-        v-if="
-          kind === 'add_locations' && account.subscription?.days_left != null
-        "
-      >
-        {{ t('addOns.prorated') }}
-        {{ t('cab.days', account.subscription.days_left) }}.
-      </p>
+      <header class="addon-heading">
+        <h2>
+          <img
+            v-if="kind === 'add_traffic'"
+            src="/art/v2/traffic-icon.webp"
+            width="44"
+            height="44"
+            alt=""
+          />
+          {{
+            {
+              add_locations: t('addOns.countries'),
+              add_devices: t('deviceList.increaseLimit'),
+              add_traffic: t('addOns.singlePurchase'),
+              change_traffic_package: t('addOns.largerPackage'),
+              renewal: t('actions.renewal'),
+            }[kind] || t('actions.' + kind)
+          }}
+        </h2>
+        <p
+          v-if="
+            kind === 'add_locations' && account.subscription?.days_left != null
+          "
+        >
+          {{ t('addOns.prorated') }}
+          {{ t('cab.days', account.subscription.days_left) }}.
+        </p>
+        <small v-if="kind === 'renewal' && account.subscription?.expires_at"
+          >{{ t('until') }}
+          {{
+            new Date(account.subscription.expires_at).toLocaleDateString('ru', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })
+          }}</small
+        >
+        <small
+          v-if="
+            kind === 'add_devices' && account.subscription?.device_limit != null
+          "
+          >{{ t('cab.limit') }} · {{ account.subscription.device_limit }}</small
+        >
+      </header>
       <BaseAsyncNotice
         v-if="status !== 'ready'"
         :state="status"
@@ -348,72 +394,103 @@ function selectOption(key) {
             }}</small></BaseButton
           >
         </div>
-        <div
-          v-if="
-            kind === 'change_traffic_package' &&
-            account.subscription?.traffic_package_gb
-          "
-          class="current-package"
-        >
-          <strong>{{
-            trafficLabel(account.subscription.traffic_package_gb)
-          }}</strong>
-          <small>{{ t('addOns.currentPackage') }}</small>
-        </div>
-        <template v-for="group in groups" :key="group.code">
-          <h3 v-if="group.code" class="region-heading">
-            {{ regionName(group.code, t) }}
-          </h3>
-          <div class="addon-grid">
-            <BaseButton
-              v-for="o in group.rows"
-              :key="o.key"
-              variant="plain"
-              :disabled="o.locked || busy"
-              :aria-pressed="
-                kind === 'add_locations'
-                  ? selectedLocations.includes(o.key)
-                  : choice === o.key
-              "
-              @click="selectOption(o.key)"
-            >
-              <span
-                v-if="kind === 'add_locations' || kind === 'add_devices'"
-                class="option-check"
-                aria-hidden="true"
-                ><SvgIcon v-if="o.locked" :icon="LockIcon" /><SvgIcon
-                  v-else-if="
-                    selectedLocations.includes(o.key) || choice === o.key
-                  "
-                  :icon="CheckIcon"
-              /></span>
-              <span v-if="o.popular" class="term-tag">{{ t('popular') }}</span>
-              <BaseCountryFlag v-if="o.flag" :code="o.flag" />
-              <span
-                >{{ o.label }}
-                <b v-if="o.premium && !o.locked" class="premium-tag">Premium</b
-                ><small v-if="o.note">{{ o.note }}</small
-                ><small v-if="o.perMonth"
-                  >{{ money(o.perMonth) }}{{ t('prices.perMonth') }}</small
-                ><small v-if="o.locked">{{ t('locationUnavailable') }}</small>
-              </span>
-              <small class="option-rate" v-if="o.monthly"
-                >{{ money(o.monthly) }}{{ t('prices.perMonth') }}</small
-              >
-            </BaseButton>
+        <div class="catalog-choices">
+          <div
+            v-if="
+              kind === 'change_traffic_package' &&
+              account.subscription?.traffic_package_gb
+            "
+            class="current-package"
+          >
+            <strong>{{
+              trafficLabel(account.subscription.traffic_package_gb)
+            }}</strong>
+            <small>{{ t('addOns.currentPackage') }}</small>
           </div>
-        </template>
-        <BaseInput
-          v-if="customRules"
-          type="number"
-          :label="t('trafficUnits.customMegabytes')"
-          :min="customRules.min_mb"
-          :max="customRules.max_mb"
-          :step="customRules.step_mb"
-          :model-value="customSelected ? customText : ''"
-          @input="chooseCustom"
-        />
+          <template v-for="group in groups" :key="group.code">
+            <h3 v-if="group.code" class="region-heading">
+              {{ regionName(group.code, t) }}
+            </h3>
+            <div class="addon-grid">
+              <BaseButton
+                v-for="o in group.rows"
+                :key="o.key"
+                variant="plain"
+                :disabled="o.locked || busy"
+                :aria-pressed="
+                  kind === 'add_locations'
+                    ? selectedLocations.includes(o.key)
+                    : choice === o.key
+                "
+                @click="selectOption(o.key)"
+              >
+                <span
+                  v-if="kind === 'add_locations' || kind === 'add_devices'"
+                  class="option-check"
+                  aria-hidden="true"
+                  ><SvgIcon v-if="o.locked" :icon="LockIcon" /><SvgIcon
+                    v-else-if="
+                      selectedLocations.includes(o.key) || choice === o.key
+                    "
+                    :icon="CheckIcon"
+                /></span>
+                <span
+                  v-if="kind === 'renewal' && choice === o.key"
+                  class="term-check"
+                  aria-hidden="true"
+                  ><SvgIcon :icon="CheckIcon"
+                /></span>
+                <span
+                  v-if="
+                    kind === 'renewal' &&
+                    !o.popular &&
+                    data.find(plan => plan.period === o.key)?.is_new
+                  "
+                  class="term-tag term-new"
+                  >{{ t('periods.newBadge') }}</span
+                >
+                <span v-if="o.popular" class="term-tag">{{
+                  t('popular')
+                }}</span>
+                <BaseCountryFlag v-if="o.flag" :code="o.flag" />
+                <span class="option-copy"
+                  >{{ o.label }}
+                  <b v-if="o.premium && !o.locked" class="premium-tag"
+                    >Premium</b
+                  ><small v-if="o.note" class="option-note">{{ o.note }}</small
+                  ><small v-if="o.perMonth"
+                    >{{ money(o.perMonth) }}{{ t('prices.perMonth') }}</small
+                  ><small v-if="o.locked">{{ t('locationUnavailable') }}</small>
+                </span>
+                <span
+                  class="option-amounts"
+                  v-if="
+                    o.monthly ||
+                    (kind === 'add_devices' && o.key === choice && preview)
+                  "
+                  ><strong
+                    v-if="kind === 'add_devices' && o.key === choice && preview"
+                    >{{ money(preview.total) }}</strong
+                  ><small v-if="o.monthly" class="option-rate"
+                    >{{ money(o.monthly) }}{{ t('prices.perMonth') }}</small
+                  ></span
+                >
+              </BaseButton>
+            </div>
+          </template>
+          <BaseInput
+            v-if="customRules"
+            type="number"
+            :label="t('trafficUnits.customMegabytes')"
+            :min="customRules.min_mb"
+            :max="customRules.max_mb"
+            :step="customRules.step_mb"
+            :model-value="customSelected ? customText : ''"
+            @input="chooseCustom"
+          />
+        </div>
         <RenewalOptions
+          ref="renewalOptions"
           v-if="kind === 'renewal'"
           @change="renewalChanges = $event"
         />
@@ -432,11 +509,18 @@ function selectOption(key) {
         v-enter-view
         :class="{ 'glass account-panel addon-review': grouped }"
       >
-        <h2 v-if="grouped">
-          {{
-            kind === 'renewal' ? t('addOns.renewalTotal') : t('addOns.selected')
-          }}
-        </h2>
+        <header v-if="grouped" class="addon-heading">
+          <h2>
+            {{
+              kind === 'renewal'
+                ? t('addOns.renewalTotal')
+                : t('addOns.selected')
+            }}
+          </h2>
+          <small v-if="kind === 'add_locations' && chosenLocations.length">{{
+            t('v2.countryCount', chosenLocations.length)
+          }}</small>
+        </header>
         <template v-if="kind === 'add_locations'">
           <p v-if="!chosenLocations.length">
             {{ t('addOns.selectCountries') }}
@@ -448,6 +532,7 @@ function selectOption(key) {
           >
             <BaseCountryFlag :code="row.flag" />
             <span>{{ row.label }}</span>
+            <small class="option-amounts">{{ countryPrice(row) }}</small>
           </div>
         </template>
         <div
@@ -459,11 +544,12 @@ function selectOption(key) {
             v-for="(line, index) in preview.lines"
             :key="index"
           >
-            <span>{{
-              $te('line_' + line.kind)
-                ? t('line_' + line.kind)
-                : t('line_other')
-            }}</span>
+            <span
+              >{{ renewalLineLabel(line.kind)
+              }}<small v-if="line.unit_price && line.quantity != null"
+                >{{ money(line.unit_price) }} × {{ line.quantity }}</small
+              ></span
+            >
             <b>{{ money(line.amount) }}</b>
           </div>
         </div>
@@ -472,7 +558,10 @@ function selectOption(key) {
           :state="previewState"
           @retry="retryPreview"
         />
-        <div v-if="preview" class="key-row">
+        <div
+          v-if="preview && kind !== 'add_devices' && kind !== 'add_traffic'"
+          class="key-row quote-total"
+        >
           <span>{{ t('total') }}</span>
           <strong>{{ money(preview.total) }}</strong>
         </div>
@@ -480,15 +569,16 @@ function selectOption(key) {
           v-if="
             kind === 'add_traffic' && account.subscription?.traffic?.resets_at
           "
-          class="addon-hint"
+          class="addon-hint traffic-expiry"
         >
-          {{ t('addOns.singleUntil') }}
-          {{
-            new Date(account.subscription.traffic.resets_at).toLocaleDateString(
-              'ru',
-              { day: 'numeric', month: 'long' },
-            )
-          }}.
+          <SvgIcon :icon="InfoIcon" /><span>
+            {{ t('addOns.singleUntil') }}
+            {{
+              new Date(
+                account.subscription.traffic.resets_at,
+              ).toLocaleDateString('ru', { day: 'numeric', month: 'long' })
+            }}.</span
+          >
         </p>
         <p
           v-if="
@@ -500,6 +590,12 @@ function selectOption(key) {
           {{ t('cab.days', account.subscription.days_left) }}
           {{ t('addOns.remainingTermHelp') }}
         </p>
+        <p
+          v-if="kind === 'add_locations' && preview?.period_days"
+          class="quote-period"
+        >
+          {{ t('addOns.surcharge') }} {{ t('cab.days', preview.period_days) }}
+        </p>
         <p v-if="message" role="status">{{ t(message) }}</p>
         <BaseButton
           ref="submitButton"
@@ -508,84 +604,133 @@ function selectOption(key) {
           @click="add(message === 'cab.replaceCart')"
           >{{
             t(message === 'cab.replaceCart' ? 'cab.replace' : 'cab.addToCart')
-          }}</BaseButton
+          }}<template
+            v-if="
+              kind === 'add_traffic' && preview && message !== 'cab.replaceCart'
+            "
+          >
+            · {{ money(preview.total) }}</template
+          ></BaseButton
         >
+        <small v-if="grouped && preview" class="review-footnote">{{
+          t('balanceNote')
+        }}</small>
       </section>
       <slot></slot>
     </div>
   </div>
 </template>
 <style scoped>
+.addon-layout {
+  align-items: start;
+}
 .addon-panel {
-  margin-top: 20px;
+  margin-top: 24px;
+}
+.addon-layout .account-panel,
+.cabinet-main .addon-panel {
+  padding: clamp(18px, 2vw, 26px);
+}
+.addon-layout > section.account-panel {
+  padding: clamp(18px, 2vw, 28px);
+}
+.addon-aside,
+.addon-grid,
+.catalog-choices,
+.option-copy {
+  min-width: 0;
+}
+.addon-layout > .addon-aside {
+  display: grid;
+  gap: 24px;
+}
+.addon-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.addon-heading h2,
+.addon-heading p {
+  margin: 0;
+}
+.addon-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.addon-heading :is(p, small),
+.addon-hint,
+.review-footnote,
+.quote-period {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.addon-heading p {
+  max-width: 100%;
 }
 .addon-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
   gap: 8px;
-  margin: 12px 0;
 }
-.addon-grid button {
+.addon-grid button,
+.current-package {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 50px;
+  gap: 12px;
+  min-width: 0;
+  min-height: 60px;
+  margin: 0;
+  padding: 12px 16px;
   border: 1px solid var(--line);
-  border-radius: 11px;
-  background: #ffffff09;
-  padding: 10px;
+  border-radius: 16px;
+  background: #ffffff0b;
   text-align: start;
+  overflow-wrap: anywhere;
+}
+.addon-grid button:not(:disabled):hover {
+  background: #17223c;
+  border-color: #7894c9;
 }
 .addon-grid button[aria-pressed='true'] {
-  border-color: #85b2ff;
-  background: #21467b;
+  background: linear-gradient(115deg, #162d60, #0b2433);
+  border-color: #759aff;
+}
+.addon-grid button[aria-pressed='true']:not(:disabled):hover {
+  background: linear-gradient(115deg, #203d77, #103547);
+  border-color: #aac3ff;
+}
+.addon-grid button:focus-visible,
+.country-filters button:focus-visible {
+  outline: 3px solid #a6c4ff;
+  outline-offset: 3px;
+  z-index: 1;
+}
+.addon-grid button:disabled {
+  opacity: 0.55;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.addon-grid .option-copy {
+  font-weight: 600;
 }
 .addon-grid small {
   display: block;
+  font-weight: 400;
   color: var(--muted);
-  font-size: 0.77rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
-.addon-layout {
-  align-items: start;
-}
-.addon-aside {
-  min-width: 0;
-}
-.addon-layout .addon-aside {
-  display: grid;
-  gap: 24px;
-}
-.addon-layout .addon-review .primary {
+.addon-layout .addon-review .primary,
+.addon-panel .addon-aside .primary {
   width: 100%;
   justify-content: center;
-}
-.addon-layout[data-kind='add_locations'] .addon-grid {
-  grid-template-columns: 1fr;
-}
-.addon-layout[data-kind='add_locations'] .addon-grid button {
-  min-height: 60px;
-  padding: 10px 14px;
-}
-.option-rate {
-  margin-inline-start: auto;
-}
-.chosen-country {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 9px 0;
-}
-.addon-panel[data-kind='add_traffic'] .addon-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(60px, 100%), 1fr));
-}
-.addon-panel[data-kind='add_traffic'] .addon-grid button {
-  justify-content: center;
-  text-align: center;
-}
-@media (min-width: 1101px) {
-  .addon-layout[data-kind='renewal'] .addon-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(90px, 100%), 1fr));
-  }
+  min-height: 50px;
 }
 .country-filters {
   display: flex;
@@ -594,11 +739,12 @@ function selectOption(key) {
   margin: 16px 0 22px;
 }
 .country-filters button {
+  margin: 0;
   border: 0;
   border-radius: 20px;
   min-height: 36px;
   background: #ffffff0c;
-  color: #b9c5df;
+  color: #c1cde0;
   font-size: 0.81rem;
   font-weight: 600;
 }
@@ -615,24 +761,19 @@ function selectOption(key) {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #92a4bf;
-  margin-top: 22px;
+  margin: 22px 0 8px;
 }
-.addon-grid button {
-  position: relative;
-  margin: 0;
-  min-width: 0;
-  border-radius: 16px;
-  overflow-wrap: anywhere;
+[data-kind='add_locations'] .addon-grid,
+[data-kind='add_devices'] .addon-grid {
+  grid-template-columns: 1fr;
 }
-.addon-grid button[aria-pressed='true'] {
-  background: linear-gradient(110deg, #152b55, #0a1c29);
-  border-color: #5f83c3;
-}
-.addon-layout[data-kind='add_locations'] .addon-grid button {
+[data-kind='add_locations'] .addon-grid button {
   min-height: 66px;
-  gap: 12px;
-  padding: 12px 18px;
-  font-size: 0.94rem;
+}
+.option-rate {
+  margin-inline-start: auto;
+  text-align: end;
+  flex: none;
 }
 .option-check {
   display: grid;
@@ -649,19 +790,21 @@ function selectOption(key) {
   box-shadow: 0 4px 12px #3673fa55;
   color: white;
 }
-.option-check svg {
+.option-check svg,
+.term-check svg {
   width: 15px;
   height: 15px;
 }
 .premium-tag,
 .term-tag {
   font-size: 0.68rem;
-  line-height: 1.3;
+  line-height: 1.35;
   border-radius: 20px;
   padding: 2px 8px;
   white-space: nowrap;
 }
 .premium-tag {
+  display: inline-block;
   border: 1px solid #516fa7;
   background: #1a2e57;
 }
@@ -671,67 +814,229 @@ function selectOption(key) {
   left: 8px;
   background: #48dfcc;
   color: #061a2b;
+  font-weight: 650;
 }
-.addon-panel .addon-aside .primary {
-  width: 100%;
-  justify-content: center;
-  min-height: 50px;
+.term-new {
+  background: #fff;
+}
+.term-check {
+  position: absolute;
+  top: 10px;
+  right: 9px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  color: #315ee4;
+  box-shadow: 0 2px 14px #3974ff88;
+}
+.chosen-country {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+}
+.review-footnote {
+  display: block;
+  text-align: center;
+  margin-top: 12px;
+}
+.quote-total {
+  margin-top: 12px;
+}
+.quote-total strong {
+  font-size: clamp(1.25rem, 2vw, 1.9rem);
+  line-height: 1.2;
+}
+.addon-review .renew-breakdown .key-row {
+  margin: 0;
+  border: 0;
+  padding: 8px 0;
+  align-items: start;
+  gap: 14px;
+  font-size: 0.95rem;
+}
+.renew-breakdown b,
+.quote-total strong {
+  white-space: nowrap;
 }
 .addon-layout[data-kind='renewal'] .addon-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(114px, 100%), 1fr));
   gap: 10px;
-  margin: 26px 0;
+  margin: 23px 0 28px;
 }
-.addon-layout[data-kind='renewal'] .addon-grid button {
+[data-kind='renewal'] .addon-grid button {
   min-height: 108px;
-  padding: 14px;
+  padding: 16px 12px;
   align-items: flex-start;
 }
-.addon-layout[data-kind='renewal'] .addon-grid small:first-of-type {
-  font-size: 1.2rem;
-  color: #f2f5ff;
+[data-kind='renewal'] .addon-grid button[aria-pressed='true'] {
+  box-shadow: 0 8px 26px #2954aa55;
+}
+[data-kind='renewal'] .addon-grid button[aria-pressed='true'] .option-copy {
+  padding-inline-end: 15px;
+}
+[data-kind='renewal'] .option-copy {
+  font-size: 0.88rem;
+}
+[data-kind='renewal'] .option-note {
+  font-size: 1.25rem;
+  color: var(--ink);
   font-weight: 700;
-  margin-top: 10px;
+  margin: 10px 0 2px;
+}
+[data-kind='add_traffic'] .addon-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(60px, 100%), 1fr));
+}
+[data-kind='add_traffic'] .addon-grid button {
+  justify-content: center;
+  min-height: 68px;
+  padding: 6px;
+  text-align: center;
+}
+[data-kind='add_devices'],
+[data-kind='add_traffic'] {
+  display: flex;
+  flex-direction: column;
+}
+[data-kind='add_devices'] .addon-aside,
+[data-kind='add_traffic'] .addon-aside {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+[data-kind='add_devices'] .addon-aside section,
+[data-kind='add_traffic'] .addon-aside section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+[data-kind='add_devices'] .addon-aside .primary,
+[data-kind='add_traffic'] .addon-aside .primary {
+  margin-top: auto;
 }
 .addon-panel .addon-hint {
-  font-size: 0.81rem;
-  color: var(--muted);
+  margin: 10px 0 18px;
 }
-@media (max-width: 820px) {
-  .addon-layout[data-kind='renewal'] .addon-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.addon-panel .traffic-expiry {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: #efd399;
 }
-
-.addon-panel[data-kind='change_traffic_package'] .current-package {
-  display: inline-grid;
+.traffic-expiry svg {
+  flex: none;
+  align-self: flex-start;
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  color: #ffbd55;
+}
+[data-kind='change_traffic_package'] .catalog-choices {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+[data-kind='change_traffic_package'] .addon-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+[data-kind='change_traffic_package'] .catalog-choices > :deep(.base-field) {
+  flex: 1 1 175px;
+  max-width: 260px;
+  align-self: center;
+}
+[data-kind='change_traffic_package'] .catalog-choices .current-package,
+[data-kind='change_traffic_package'] .addon-grid button {
+  display: grid;
+  align-content: center;
+  justify-items: start;
   gap: 4px;
-  background: #0b2836;
-  border: 1px solid #18525a;
-  border-radius: 16px;
-  padding: 14px 20px;
-  margin: 4px 10px 6px 0;
+  min-width: min(146px, 100%);
+  min-height: 76px;
+}
+.current-package {
+  background: #0b2432;
+  border-color: #18525a;
 }
 .current-package small {
-  color: #49ddce;
+  color: #58d9ca;
 }
-.addon-panel[data-kind='change_traffic_package'] .addon-grid {
-  display: inline-grid;
-  vertical-align: middle;
-}
-.addon-panel[data-kind='change_traffic_package'] .addon-grid button {
-  display: grid;
-  min-width: 110px;
-}
-.addon-panel[data-kind='add_traffic'] .addon-grid button {
-  min-height: 68px;
-  padding: 5px;
+[data-kind='change_traffic_package'] .option-rate {
+  margin: 0;
 }
 @media (min-width: 1101px) {
-  .addon-panel[data-kind='change_traffic_package'] {
+  [data-kind='change_traffic_package'] {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(200px, 28%);
+    grid-template-columns: minmax(0, 1fr) minmax(185px, 24%);
     align-items: center;
     gap: 24px;
   }
+}
+@media (max-width: 820px) {
+  .addon-layout > .addon-aside {
+    gap: 16px;
+  }
+  .addon-layout[data-kind='renewal'] .addon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 16px;
+  }
+  .addon-heading {
+    align-items: start;
+    gap: 6px;
+  }
+  .addon-heading p {
+    width: 100%;
+  }
+  [data-kind='change_traffic_package'] .addon-grid {
+    flex: 1 1 110px;
+  }
+  [data-kind='change_traffic_package'] .catalog-choices .current-package,
+  [data-kind='change_traffic_package'] .addon-grid button {
+    min-width: 0;
+    flex: 1 1 100px;
+  }
+  .addon-grid button {
+    gap: 8px;
+    padding: 10px;
+  }
+  .option-rate {
+    max-width: 40%;
+    overflow-wrap: anywhere;
+  }
+}
+.option-amounts {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  margin-inline-start: auto;
+  text-align: end;
+  flex: none;
+}
+.option-amounts strong {
+  font-size: 1.04rem;
+}
+.chosen-country .option-amounts {
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.option-amounts .option-rate {
+  max-width: none;
+}
+[data-kind='change_traffic_package'] .option-amounts {
+  margin: 0;
+  justify-items: start;
+}
+.renew-breakdown small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.77rem;
+  line-height: 1.4;
+  margin-top: 3px;
 }
 </style>

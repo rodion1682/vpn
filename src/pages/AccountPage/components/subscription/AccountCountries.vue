@@ -27,9 +27,15 @@ const account = useAccountStore()
             <b>{{ country(row) }}</b>
             <small>{{ row.city }}</small>
           </div>
-          <small class="country-origin">{{
-            row.is_included ? t('prices.included') : t('cabinetPage.purchased')
-          }}</small>
+          <small
+            class="country-origin"
+            :class="{ included: row.is_included }"
+            >{{
+              row.is_included
+                ? t('prices.included')
+                : t('cabinetPage.purchased')
+            }}</small
+          >
         </div>
       </div>
       <p v-if="!account.subscription.locations?.length">
@@ -38,3 +44,16 @@ const account = useAccountStore()
     </section>
   </AddOnCard>
 </template>
+
+<style scoped>
+.country-origin.included {
+  color: #52dccc;
+}
+.account-locations > div > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-locations > div > small {
+  flex-shrink: 0;
+}
+</style>

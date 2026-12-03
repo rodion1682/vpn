@@ -71,6 +71,21 @@ const packages = computed(() =>
     })),
 )
 
+const selectedLabels = computed(() => {
+  if (status.value !== 'ready') return {}
+  return {
+    tier: tiers.value.find(row => row.value === tier.value)?.label,
+    devices: limits.value.some(row => row.value === devices.value)
+      ? t('cartLines.deviceLimit', { value: devices.value })
+      : '',
+    traffic: packages.value.some(row => row.value === traffic.value)
+      ? t('cartLines.traffic', { value: trafficLabel(traffic.value) })
+      : '',
+  }
+})
+
+defineExpose({ selectedLabels })
+
 watch(sub, restoreSubscriptionOptions, { immediate: true })
 watch([selectedCode, revision], loadRenewalOptions, { immediate: true })
 watch([tier, devices, traffic, selected, allowed], reportRenewalChanges, {
@@ -126,8 +141,10 @@ function toggle(id) {
 </script>
 <template>
   <div class="renew-options">
-    <h3>{{ t('cab.renewOptions') }}</h3>
-    <p>{{ t('cab.renewHint') }}</p>
+    <header class="limits-heading">
+      <h3>{{ t('cab.renewOptions') }}</h3>
+      <p>{{ t('cab.renewHint') }}</p>
+    </header>
     <BaseAsyncNotice
       v-if="status !== 'ready'"
       :state="status"
@@ -210,58 +227,50 @@ function toggle(id) {
 </template>
 <style scoped>
 .renew-options {
-  display: grid;
-  gap: 12px;
-  border-top: 1px solid var(--line);
-  margin-block: 20px;
-  padding-top: 20px;
+  min-width: 0;
 }
-.renew-limits {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-  gap: 12px;
-}
-.renew-countries {
+.limits-heading {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 12px;
 }
-.renew-countries [aria-pressed='true'] {
-  border-color: #679cf7;
-  background: #1f3d71;
+.limits-heading h3 {
+  font-size: 1.1rem;
 }
-.renew-options h3 {
-  font-size: 1rem;
-}
-.renew-options p {
-  font-size: 0.8rem;
+.limits-heading p {
+  max-width: 48%;
   margin: 0;
   color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
 }
 .renew-limits {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 0;
   min-width: 0;
 }
 .renew-row {
   display: grid;
-  grid-template-columns: minmax(100px, 0.42fr) minmax(0, 1fr);
+  grid-template-columns: minmax(102px, 0.42fr) minmax(0, 1fr);
   align-items: center;
   gap: 16px;
-  padding: 18px 0;
+  padding: 16px 0;
   border-top: 1px solid var(--line);
+}
+.renew-row:last-child {
+  padding-bottom: 0;
 }
 .renew-row small {
   display: block;
   font-size: 0.76rem;
+  line-height: 1.4;
   color: var(--muted);
 }
 .renew-segments {
   min-width: 0;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(58px, 100%), 1fr));
   padding: 4px;
   background: #ffffff0b;
   border: 1px solid var(--line);
@@ -272,17 +281,30 @@ function toggle(id) {
   align-content: center;
   justify-items: center;
   min-height: 44px;
+  padding: 3px;
   cursor: pointer;
   border: 1px solid transparent;
   border-radius: 10px;
   font-size: 0.875rem;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
-.renew-segments .chosen {
+.renew-segments label:hover {
+  background: #202b44;
+}
+.renew-segments label.chosen {
   background: #20386b;
-  border-color: #587abe;
+  border-color: #759aff;
 }
-.renew-segments label:focus-within {
-  outline: 2px solid #96bcff;
+.renew-segments label:has(:focus-visible),
+.renew-countries .pill:focus-visible {
+  outline: 3px solid #a6c4ff;
+  outline-offset: 1px;
+}
+.renew-countries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .renew-countries .pill {
   --flag-size: 22px;
@@ -296,10 +318,39 @@ function toggle(id) {
   margin: 0;
   font-size: 0.8rem;
 }
+.renew-countries [aria-pressed='true'] {
+  border-color: #7292bf;
+  background: #172945;
+}
+.renew-countries .pill:disabled {
+  opacity: 0.5;
+  border-style: dashed;
+}
+.renew-row :deep(.base-select) {
+  width: min(100%, 320px);
+}
+.renew-row :deep(.base-select > button) {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
 @media (max-width: 700px) {
+  .limits-heading {
+    display: grid;
+    gap: 4px;
+  }
+  .limits-heading p {
+    max-width: none;
+  }
   .renew-row {
     grid-template-columns: 1fr;
     gap: 8px;
+  }
+  .renew-segments {
+    grid-template-columns: repeat(auto-fit, minmax(min(48px, 100%), 1fr));
   }
 }
 </style>

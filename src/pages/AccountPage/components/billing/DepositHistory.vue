@@ -1,5 +1,7 @@
 <script setup>
 import BaseAmountInput from '@/components/base/BaseAmountInput.vue'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import { CreditCardIcon, BoltIcon } from '@/components/icons'
 import { computed, ref } from 'vue'
 import { apiFeatures } from '@/api/features'
 import { useAccountResource } from '../../composables/useAccountResource'
@@ -144,7 +146,12 @@ const { state, data, retry } = useAccountResource(endpoint)
             <td :data-label="t('currency')">{{ row.amount.currency }}</td>
             <template v-if="apiFeatures.depositHistory">
               <td :data-label="t('deposits.method')">
-                {{ paymentLabels[row.method] || row.method || '—' }}
+                <span class="deposit-method"
+                  ><SvgIcon
+                    v-if="paymentLabels[row.method]"
+                    :icon="row.method === 'sbp' ? BoltIcon : CreditCardIcon"
+                  />{{ paymentLabels[row.method] || row.method || '—' }}</span
+                >
               </td>
               <td :data-label="t('deposits.status')">
                 <span class="deposit-status" :class="row.status">{{
@@ -183,8 +190,34 @@ const { state, data, retry } = useAccountResource(endpoint)
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   align-items: end;
-  gap: 12px;
-  margin: 16px 0;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+.history-filters :deep([role='combobox']) {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+}
+.history-filters :deep(input) {
+  min-height: 44px;
+  padding: 9px 10px;
+}
+.history-filters > .button {
+  margin: 0;
+  min-height: 44px;
+  justify-content: center;
+  padding: 8px 12px;
+}
+.deposit-method {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.deposit-method svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
 }
 .deposit-list {
   width: 100%;
@@ -207,7 +240,7 @@ const { state, data, retry } = useAccountResource(endpoint)
   border-bottom: 0;
 }
 .deposit-list tbody tr {
-  height: 60px;
+  height: 55px;
 }
 .deposit-list strong {
   font-size: 1rem;
@@ -229,6 +262,27 @@ const { state, data, retry } = useAccountResource(endpoint)
   height: 6px;
   background: currentColor;
   border-radius: 50%;
+}
+.deposit-list td :deep(.text-btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff0f;
+  color: var(--ink);
+  text-decoration: none;
+}
+@media (min-width: 1500px) {
+  .history-filters {
+    grid-template-columns: 1fr 1fr 0.8fr 1fr 1fr 1.2fr auto;
+  }
+}
+@media (min-width: 681px) {
+  .deposit-list th {
+    padding-block: 4px 10px;
+  }
 }
 .deposit-status.paid {
   color: #57e7d8;

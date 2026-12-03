@@ -78,12 +78,14 @@ async function save(form, body) {
         t('lastKnownBalance')
       }}</small>
       <p>{{ t('profileForms.billingHelp') }}</p>
-      <BaseButton variant="primary" to="/account/top-ups?fund=1">{{
-        t('cab.addFunds')
-      }}</BaseButton>
-      <RouterLink class="history-link" to="/account/top-ups?view=statement">{{
-        t('profileForms.historyLink')
-      }}</RouterLink>
+      <div class="profile-fund-actions">
+        <BaseButton variant="primary" to="/account/top-ups?fund=1">{{
+          t('cab.addFunds')
+        }}</BaseButton>
+        <RouterLink class="history-link" to="/account/top-ups?view=statement">{{
+          t('profileForms.historyLink')
+        }}</RouterLink>
+      </div>
     </section>
     <ChangeEmailForm
       :busy="busy"
@@ -104,16 +106,27 @@ async function save(form, body) {
 
 <style scoped>
 .profile-funds img {
-  float: right;
-  width: min(34%, 160px);
+  position: absolute;
+  top: -10px;
+  right: 0;
+  width: min(34%, 190px);
   height: auto;
+  z-index: -1;
 }
 .profile-funds strong,
 .profile-funds small {
   display: block;
 }
-.profile-funds .button {
-  margin-top: 24px;
+.profile-fund-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 18px;
+}
+.profile-fund-actions .button {
+  margin: 0;
 }
 .profile-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -138,7 +151,6 @@ async function save(form, body) {
 }
 .history-link {
   display: inline-block;
-  margin: 12px 0 0 10px;
   color: #a8c6ff;
   font-size: 0.9rem;
 }
@@ -149,6 +161,8 @@ async function save(form, body) {
   align-content: start;
 }
 .profile-grid form :deep(.button) {
+  justify-self: start;
+  border-radius: 16px;
   margin-top: 4px;
 }
 .profile-grid form:first-child :deep(.button) {
@@ -162,6 +176,22 @@ async function save(form, body) {
   margin-block: 12px;
 }
 .profile-grid .profile-funds {
-  min-height: 240px;
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  min-height: 266px;
+}
+.profile-funds p {
+  color: var(--muted);
+  font-size: 0.875rem;
+  max-width: 77%;
+}
+@media (max-width: 550px) {
+  .profile-grid .profile-funds {
+    min-height: 220px;
+  }
 }
 </style>

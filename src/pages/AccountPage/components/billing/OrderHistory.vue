@@ -1,5 +1,7 @@
 <script setup>
 import OrderDetails from './OrderDetails.vue'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import { ChevronDownIcon } from '@/components/icons'
 import { apiFeatures } from '@/api/features'
 import InvoiceDownload from '@/features/billing/InvoiceDownload.vue'
 import BasePagination from '@/components/base/BasePagination.vue'
@@ -58,6 +60,7 @@ async function loadOrders({ pageNumber }) {
             @click="selected = selected === row.id ? null : row.id"
           >
             #{{ row.number }} · {{ t(row.status) }}
+            <SvgIcon :icon="ChevronDownIcon" />
           </button>
           <strong>{{
             money(row.display_price?.total || row.price.total)
@@ -85,8 +88,26 @@ async function loadOrders({ pageNumber }) {
 
 <style scoped>
 .order-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #c3d6ff;
   font: inherit;
   text-align: start;
+}
+.order-link[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.order-history .key-row {
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  padding: 8px 4px;
+  margin: 0;
+}
+.order-history .key-row strong {
+  margin-inline-start: auto;
 }
 .cabinet-main .order-history {
   background: #0b1530 url('/art/v2/history-card.webp') center / 100% 100%;

@@ -6,6 +6,7 @@ import TopUpDialog from '@/features/billing/TopUpDialog.vue'
 import PromoCodeField from '@/features/subscription/PromoCodeField.vue'
 import { apiFeatures } from '@/api/features'
 import { useCurrencyStore } from '@/stores/preferences/currency'
+import OrderBreakdown from './components/OrderBreakdown.vue'
 import OrderReview from './components/OrderReview.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
@@ -123,6 +124,14 @@ function showShortfallDialog() {
             {{ t('useConfig') }}
           </BaseButton>
         </template>
+        <OrderBreakdown
+          v-if="(!draft && price) || pending"
+          :add-ons="addOns && !pending"
+          :base-total="cart?.price?.total"
+          :lines="pending ? pending.lines : price?.lines"
+          :item-count="cart?.items.length"
+          :total="pending?.total || price.total"
+        />
         <PromoCodeField
           v-if="
             apiFeatures.promoCodes && !draft && !pending && cart?.items.length
@@ -139,10 +148,7 @@ function showShortfallDialog() {
         <OrderReview
           v-if="(!draft && price) || pending"
           ref="payControl"
-          :add-ons="addOns && !pending"
-          :base-total="cart?.price?.total"
           :balance="balance"
-          :lines="pending ? pending.lines : price?.lines"
           :total="pending?.total || price.total"
           :busy="busy"
           @purchase="purchase"
@@ -187,9 +193,6 @@ function showShortfallDialog() {
   gap: 24px;
   align-items: start;
 }
-.checkout-grid h2 {
-  font-size: 1.55rem;
-}
 @media (max-width: 1000px) {
   .checkout-grid {
     grid-template-columns: 1fr;
@@ -197,23 +200,10 @@ function showShortfallDialog() {
 }
 .cabinet-main .checkout-panel {
   border-radius: 24px;
-  padding: clamp(20px, 1.5vw, 28px);
-  background: linear-gradient(145deg, #0b1222ee, #050a1fef);
+  padding: clamp(20px, 1.5vw, 26px);
+  background: #080e23 url('/art/v2/cart-summary.webp') center/100% 100%;
 }
 .checkout-grid h2 {
   font-size: 1.25rem;
-}
-.remove-cart {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: #ffffff0e;
-  color: #b9c9e6;
-  flex: none;
-}
-.cabinet-main .checkout-panel {
-  background: #080e23 url('/art/v2/cart-summary.webp') center/100% 100%;
 }
 </style>

@@ -23,6 +23,25 @@ const busy = ref(false)
 const failed = ref(false)
 
 const sub = computed(() => account.subscription)
+const upcomingCharge = computed(() => {
+  const charge = account.nextCharge
+  if (
+    !sub.value?.auto_renew ||
+    !['active', 'limited'].includes(sub.value.status)
+  )
+    return null
+  return Date.parse(charge?.at) > Date.now() && isPrice(charge?.amount)
+    ? charge
+    : null
+})
+
+function isPrice(value) {
+  return (
+    Number.isSafeInteger(value?.amount) &&
+    value.amount >= 0 &&
+    /^[A-Z]{3}$/.test(value.currency)
+  )
+}
 
 const plans = ref([])
 const period = ref('')
@@ -48,6 +67,7 @@ async function loadRenewalPlans(code, signal) {
     plans.value = rows.map(row => ({
       value: row.period,
       label: periodLabel(row),
+      shortLabel: periodLabel(row, 'short'),
     }))
     const activePeriod = sub.value.auto_renew_period || sub.value.period
     period.value = rows.some(row => row.period === activePeriod)
@@ -96,7 +116,11 @@ async function toggle(
 }
 </script>
 <template>
-  <section v-enter-view class="glass account-panel renewal-panel">
+  <section
+    v-enter-view
+    class="glass account-panel renewal-panel"
+    :class="{ 'renewal-settings': !overview }"
+  >
     <div class="renewal-head">
       <img src="/art/v2/renew-icon.webp" width="54" height="54" alt="" />
       <h2>{{ t(sub ? 'cab.autoRenew' : 'balance') }}</h2>
@@ -113,18 +137,16 @@ async function toggle(
         <i></i>
       </BaseButton>
     </div>
-    <p v-if="!account.nextCharge && sub?.auto_renew && sub.renewal_price">
-      {{
-        t('cab.nextRenew', {
-          date: new Date(sub.expires_at).toLocaleDateString(locale, {
-            day: 'numeric',
-            month: 'long',
-          }),
-          sum: money(sub.renewal_price),
-        })
-      }}
+    <p v-if="!overview && upcomingCharge" class="renew-explanation">
+      {{ t('renewal.explanation') }}
     </p>
-    <p v-else-if="sub && !sub.auto_renew">{{ t('cab.disabled') }}</p>
+    <p v-if="sub && !sub.auto_renew">{{ t('cab.disabled') }}</p>
+    <p
+      v-if="!upcomingCharge && isPrice(sub?.renewal_price)"
+      class="renew-estimate"
+    >
+      {{ t('renewal.estimate', { sum: money(sub.renewal_price) }) }}
+    </p>
     <fieldset
       v-if="!overview && sub && plans.length"
       class="renew-period-selector"
@@ -141,39 +163,53 @@ async function toggle(
           @update:model-value="
             value => (sub.auto_renew ? toggle(true, value) : (period = value))
           "
-          >{{ plan.label }}</BaseRadio
+          ><span aria-hidden="true">{{ plan.shortLabel }}</span
+          ><span class="sr-only">{{ plan.label }}</span></BaseRadio
         >
       </div>
     </fieldset>
-    <p v-if="account.nextCharge">
+    <p v-if="overview && upcomingCharge">
       {{ t('renewal.nextCharge') }}
       {{
-        new Date(account.nextCharge.at).toLocaleDateString('ru', {
+        new Date(upcomingCharge.at).toLocaleDateString('ru', {
           day: 'numeric',
           month: 'long',
           year: 'numeric',
         })
       }}
-      · {{ money(account.nextCharge.amount) }}.
-      <span v-if="!overview && account.nextCharge.covered">{{
-        t('renewal.sufficient')
-      }}</span><span v-else-if="!overview && account.nextCharge.shortfall"
-        >{{ t('funds.shortfall') }}
-        {{ money(account.nextCharge.shortfall) }}.</span
-      >
+      · {{ money(upcomingCharge.amount) }}.
     </p>
-    <div class="funds-row">
+    <div v-if="!overview && upcomingCharge" class="funds-row next-debit">
+      <span>{{
+        t('renewal.debitOn', {
+          date: new Date(upcomingCharge.at).toLocaleDateString(locale, {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          }),
+        })
+      }}</span>
+      <b class="amount">{{ money(upcomingCharge.amount) }}</b>
+      <small :class="{ covered: upcomingCharge.covered }">{{
+        upcomingCharge.covered
+          ? t('renewal.sufficient')
+          : upcomingCharge.shortfall
+            ? t('funds.shortfall') + ' ' + money(upcomingCharge.shortfall)
+            : ''
+      }}</small>
+    </div>
+    <div v-if="overview || !upcomingCharge" class="funds-row">
       <span>{{ t('balance') }}</span>
       <b v-if="account.balance" class="amount">{{ money(account.balance) }}</b>
       <BaseAsyncValue v-else :state="account.balanceState" />
       <small
-        v-if="overview && account.nextCharge"
-        :class="{ covered: account.nextCharge.covered }"
+        v-if="overview && upcomingCharge"
+        :class="{ covered: upcomingCharge.covered }"
         >{{
-          account.nextCharge.covered
+          upcomingCharge.covered
             ? t('funds.sufficient')
-            : account.nextCharge.shortfall
-              ? t('funds.shortfall') + ' ' + money(account.nextCharge.shortfall)
+            : upcomingCharge.shortfall
+              ? t('funds.shortfall') + ' ' + money(upcomingCharge.shortfall)
               : ''
         }}</small
       >
@@ -189,9 +225,14 @@ async function toggle(
       to="/account/subscription"
       >{{ t('renewal.changePeriod') }}</BaseButton
     >
-    <BaseButton v-else variant="text" to="/account/top-ups"
-      >{{ t('cab.addFunds') }} →</BaseButton
-    >
+    <div v-else class="renew-settings-footer">
+      <small v-if="upcomingCharge && account.balance"
+        >{{ t('balance') }} · {{ money(account.balance) }}</small
+      >
+      <BaseButton variant="text" to="/account/top-ups"
+        >{{ t('cab.addFunds') }} →</BaseButton
+      >
+    </div>
   </section>
 </template>
 <style scoped>
@@ -328,5 +369,71 @@ async function toggle(
 }
 .renew-period-selector label:focus-within {
   outline: 2px solid #90b4ff;
+}
+.renewal-settings.account-panel {
+  padding: clamp(18px, 2vw, 26px);
+}
+.renewal-settings .renewal-head img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.renewal-settings .renew-explanation {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.renewal-settings .next-debit {
+  margin: 14px 0 0;
+  gap: 4px 8px;
+  padding: 12px 15px;
+}
+.renewal-settings .next-debit small {
+  font-size: 0.78rem;
+}
+.renewal-settings .renew-period-selector legend {
+  font-size: 0.875rem;
+  padding-bottom: 10px;
+}
+.renew-period-selector label {
+  min-width: 0;
+  padding-inline: 1px;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.renew-period-selector label:not(:has(:disabled)):hover {
+  background: #263650;
+}
+.renew-period-selector .chosen:not(:has(:disabled)):hover {
+  background: #2b4882;
+}
+.renew-period-selector label:has(:focus-visible) {
+  outline: 3px solid #a6c4ff;
+  outline-offset: 1px;
+}
+.renew-period-selector label:has(:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.renew-switch:focus-visible {
+  outline: 3px solid #a6c4ff;
+  outline-offset: 3px;
+}
+@media (max-width: 440px) {
+  .renew-period-selector > div {
+    grid-template-columns: repeat(auto-fit, minmax(min(44px, 100%), 1fr));
+  }
+}
+.renew-settings-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: 12px;
+}
+.renew-settings-footer small {
+  color: var(--muted);
 }
 </style>

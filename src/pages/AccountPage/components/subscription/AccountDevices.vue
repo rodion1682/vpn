@@ -12,6 +12,7 @@ import {
   LaptopIcon,
   PhoneIcon,
   TrashIcon,
+  CloseIcon,
   AndroidIcon,
 } from '@/components/icons'
 
@@ -206,7 +207,33 @@ function date(value) {
     >
       <template v-if="selected">
         <h2 id="remove-device-title">{{ t('deviceList.removeTitle') }}</h2>
-        <p class="selected-device">{{ selected.model || selected.platform }}</p>
+        <BaseButton
+          variant="plain"
+          class="close-device-dialog"
+          :disabled="busy"
+          :aria-label="t('cab.close')"
+          @click="dialog.close()"
+          ><SvgIcon :icon="CloseIcon"
+        /></BaseButton>
+        <div class="selected-device">
+          <span class="device-icon"
+            ><SvgIcon
+              :icon="
+                selected.platform === 'android'
+                  ? AndroidIcon
+                  : selected.platform === 'ios'
+                    ? PhoneIcon
+                    : LaptopIcon
+              "
+          /></span>
+          <div>
+            <b>{{ selected.model || selected.platform }}</b><small>{{
+              [selected.platform, selected.os_version, selected.app]
+                .filter(Boolean)
+                .join(' · ')
+            }}</small>
+          </div>
+        </div>
         <p>
           {{ t('deviceList.removalHelp') }}
         </p>
@@ -219,7 +246,7 @@ function date(value) {
             :disabled="busy"
             class="confirm-remove"
             @click="remove(selected)"
-            >{{ t('cab.remove') }}</BaseButton
+            ><SvgIcon :icon="TrashIcon" />{{ t('cab.remove') }}</BaseButton
           >
         </div>
       </template>
@@ -478,6 +505,91 @@ progress::-moz-progress-bar {
   }
   .device-list .account-list-row {
     padding: 14px 0;
+  }
+}
+.device-list.account-panel {
+  padding: clamp(18px, 2vw, 28px);
+}
+.device-dialog .close-device-dialog {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff0b;
+}
+.device-dialog > h2 {
+  padding-right: 44px;
+}
+.selected-device {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+}
+.selected-device .device-icon svg,
+.close-device-dialog svg {
+  width: 18px;
+  height: 18px;
+}
+.selected-device small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.device-dialog .dialog-actions .button {
+  margin: 0;
+}
+.device-dialog .confirm-remove {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(115deg, #f4557e, #d73360);
+  border-color: #fd7493;
+  color: #fff;
+}
+.confirm-remove svg {
+  width: 16px;
+  height: 16px;
+}
+.device-dialog button:focus-visible,
+.remove-device:focus-visible {
+  outline: 3px solid #a6c4ff;
+  outline-offset: 3px;
+}
+.device-dialog button:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 550px) {
+  .device-dialog {
+    max-width: none;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .dialog-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
+  .device-dialog .confirm-remove {
+    grid-row: 1;
+  }
+  .device-dialog .button {
+    width: 100%;
+    justify-content: center;
+  }
+  .device-meta {
+    overflow-wrap: anywhere;
+  }
+  .device-name {
+    flex-basis: 100%;
+  }
+  .device-head + .account-list-row {
+    border-top: 0;
   }
 }
 </style>

@@ -452,4 +452,50 @@ function date(value) {
     margin-top: 32px;
   }
 }
+.daily-traffic.account-panel {
+  padding: clamp(18px, 2vw, 28px);
+}
+.daily-traffic .chart-heading h2 {
+  margin: 0;
+}
+.period-values .key-row {
+  margin: 0;
+}
+.usage-chart label:has(:focus-visible) {
+  outline: 2px solid #b2d0ff;
+  outline-offset: 2px;
+}
+.chart-heading .filter-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.chart-heading .filter-links .pill {
+  margin: 0;
+}
+@media (max-width: 550px) {
+  .chart-heading {
+    gap: 8px;
+  }
+  .chart-heading .filter-links {
+    width: 100%;
+  }
+  .chart-heading .filter-links .pill {
+    flex: 1;
+    min-width: 0;
+  }
+  .period-details .period-values {
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .chart-axis {
+    font-size: 0.67rem;
+  }
+  .usage-chart .chart-tip {
+    font-size: 0.69rem;
+  }
+  .chart-average {
+    width: 100%;
+  }
+}
 </style>
