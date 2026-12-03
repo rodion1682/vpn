@@ -1,4 +1,8 @@
 <script setup>
+import {
+  clearCheckoutDraft,
+  hasPendingPurchase,
+} from '@/features/subscription/checkoutStorage'
 import { useOrderQuote } from '@/features/subscription/useOrderQuote'
 import { catalogOptions, trafficLabel } from '@/features/subscription/catalog'
 import { addOnOptions } from '@/features/subscription/addOnOptions'
@@ -210,7 +214,7 @@ const {
 
 async function add(confirmed = false) {
   if (!preview.value || !item.value || busy.value) return
-  if (sessionStorage.getItem('tunnel.purchase')) {
+  if (hasPendingPurchase()) {
     await router.push('/checkout')
     return
   }
@@ -244,7 +248,7 @@ async function add(confirmed = false) {
       body,
     })
     if (token !== sessionToken()) return
-    sessionStorage.removeItem('tunnel.checkout')
+    clearCheckoutDraft()
     if (!mounted) return
     await router.push('/checkout')
   } catch {

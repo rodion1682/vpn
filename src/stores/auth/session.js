@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { clearCheckoutSession } from '@/features/subscription/checkoutStorage'
 import { defineStore } from 'pinia'
 import { api, sessionToken, setSession } from '@/api/client'
 
@@ -10,8 +11,7 @@ export const useAuth = defineStore('auth', () => {
     setSession(null)
     loggedIn.value = false
     user.value = null
-    sessionStorage.removeItem('tunnel.checkout')
-    sessionStorage.removeItem('tunnel.purchase')
+    clearCheckoutSession()
   }
 
   function accept(result) {

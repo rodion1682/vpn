@@ -1,4 +1,5 @@
 <script setup>
+import { saveCheckoutDraft } from '@/features/subscription/checkoutStorage'
 import PromoCodeField from '@/features/subscription/PromoCodeField.vue'
 import { apiFeatures } from '@/api/features'
 import { periodLabel } from '@/features/subscription/catalog'
@@ -46,15 +47,12 @@ function edit(id) {
 
 function checkout() {
   if (!store.quote || !store.valid) return
-  sessionStorage.setItem(
-    'tunnel.checkout',
-    JSON.stringify({
-      config: store.config,
-      promoCode: store.promoCode,
-      currency: currencyStore.selectedCode,
-      total: store.quote.total,
-    }),
-  )
+  saveCheckoutDraft({
+    config: store.config,
+    promoCode: store.promoCode,
+    currency: currencyStore.selectedCode,
+    total: store.quote.total,
+  })
   router.push('/checkout')
 }
 </script>

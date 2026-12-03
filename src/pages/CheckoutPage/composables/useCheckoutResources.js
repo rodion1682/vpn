@@ -1,113 +1,139 @@
-import { ref, watch, onScopeDispose } from 'vue'
+import { onScopeDispose, ref, watch } from 'vue'
 import { api, sessionToken } from '@/api/client'
 import { fetchBalance } from '@/api/balance'
 import { useAccountStore } from '@/stores/account/overview'
+import {
+  clearCheckoutDraft,
+  purchaseForUser,
+  readCheckoutDraft,
+  saveCheckoutDraft,
+} from '@/features/subscription/checkoutStorage'
 
 export function useCheckoutResources(currencyStore) {
   const account = useAccountStore()
   const cart = ref(null)
-
-  watch(cart, value => {
-    account.cartCount = value?.items?.length ?? null
-  })
-
   const balance = ref(null)
   const userId = ref('')
   const state = ref('loading')
   const shortfall = ref(null)
-  const draft = ref(read('tunnel.checkout'))
+  const draft = ref(readCheckoutDraft())
   const pending = ref(null)
   const revision = ref(0)
+  let disposed = false
 
-  function read(key) {
-    try {
-      return JSON.parse(sessionStorage.getItem(key))
-    } catch {
-      return null
-    }
-  }
-
-  let mounted = true
-
-  onScopeDispose(() => {
-    mounted = false
+  watch(cart, basket => {
+    account.cartCount = basket?.items?.length ?? null
   })
 
-  async function request(path, options = {}) {
-    const owner = sessionToken()
-    const result = await api(path, {
-      privateRequest: true,
-      currency: currencyStore.selectedCode,
-      ...options,
-    })
-
-    if (owner !== sessionToken() || !mounted)
-      throw new DOMException('Session changed', 'AbortError')
-    return result
-  }
-
   watch(
-    () => [currencyStore.status, currencyStore.selectedCode, revision.value],
-    ([currencyStatus, code], _, onCleanup) => {
+    [() => currencyStore.status, () => currencyStore.selectedCode, revision],
+    ([currencyStatus, currency], _, onCleanup) => {
       state.value = currencyStatus === 'error' ? 'error' : 'loading'
       shortfall.value = null
       if (currencyStatus !== 'ready') return
+
       const controller = new AbortController()
       onCleanup(() => controller.abort())
-      return loadCheckout(code, controller.signal)
+      return loadCheckout(currency, controller.signal)
     },
     { immediate: true },
   )
 
-  async function loadCheckout(code, signal) {
+  function sessionIsCurrent(owner) {
+    return !disposed && owner === sessionToken()
+  }
+
+  async function request(path, options = {}) {
     const owner = sessionToken()
     try {
-      const [basket, funds, user] = await Promise.all([
-        request('/cart', { signal }),
-        fetchBalance(code, signal),
-        request('/me', { signal }),
-      ])
-      if (signal.aborted || owner !== sessionToken()) return
-      const saved = read('tunnel.purchase')
-      const intent = saved?.user === user.id ? saved : null
+      const result = await api(path, {
+        privateRequest: true,
+        currency: currencyStore.selectedCode,
+        ...options,
+      })
+      if (sessionIsCurrent(owner)) return result
+    } catch (error) {
+      if (sessionIsCurrent(owner)) throw error
+    }
+    throw new DOMException('Session changed', 'AbortError')
+  }
+
+  async function loadCheckout(currency, signal) {
+    const owner = sessionToken()
+    const isCurrent = () => !signal.aborted && sessionIsCurrent(owner)
+
+    try {
+      const snapshot = await fetchCheckout(currency, signal)
+      if (!isCurrent()) return
+
+      const intent = purchaseForUser(snapshot.user.id)
       const selection = draft.value
-      if (!intent && selection && selection.total?.currency !== code) {
-        await repriceDraft(selection, code, signal, owner)
-        if (signal.aborted || owner !== sessionToken()) return
+      if (!intent && selection && selection.total?.currency !== currency) {
+        const updated = await quoteDraft(selection, currency, signal)
+        if (!isCurrent()) return
+        if (draft.value === selection) {
+          saveCheckoutDraft(updated)
+          draft.value = updated
+        }
       }
-      cart.value = basket
-      balance.value = funds.balance
-      account.user = user
-      account.balance = funds.balance
-      account.balanceState = 'ready'
-      userId.value = user.id
-      pending.value = intent
-      state.value = 'ready'
+
+      showCheckout(snapshot, intent)
     } catch {
-      if (!signal.aborted && owner === sessionToken()) state.value = 'error'
+      if (isCurrent()) state.value = 'error'
     }
   }
 
-  async function repriceDraft(selection, code, signal, owner) {
+  async function fetchCheckout(currency, signal) {
+    const [basket, funds, user] = await Promise.all([
+      request('/cart', { currency, signal }),
+      fetchBalance(currency, signal),
+      request('/me', { currency, signal }),
+    ])
+    return { basket, balance: funds.balance, user }
+  }
+
+  function showCheckout(snapshot, intent) {
+    cart.value = snapshot.basket
+    balance.value = snapshot.balance
+    userId.value = snapshot.user.id
+    pending.value = intent
+    account.user = snapshot.user
+    account.balance = snapshot.balance
+    account.balanceState = 'ready'
+    state.value = 'ready'
+  }
+
+  async function quoteDraft(selection, currency, signal) {
     const quote = await api('/catalog/quote', {
       method: 'POST',
       body: {
         ...selection.config,
         ...(selection.promoCode ? { promo_code: selection.promoCode } : {}),
       },
-      currency: code,
+      currency,
       signal,
     })
-    if (signal.aborted || owner !== sessionToken() || draft.value !== selection)
-      return
-    draft.value = { ...selection, total: quote.total, currency: code }
-    sessionStorage.setItem('tunnel.checkout', JSON.stringify(draft.value))
+    return { ...selection, total: quote.total, currency }
+  }
+
+  function acceptCart(basket, currency) {
+    if (currency === currencyStore.selectedCode) cart.value = basket
+    else reload()
+  }
+
+  function discardDraft() {
+    clearCheckoutDraft()
+    draft.value = null
   }
 
   function reload() {
     if (currencyStore.status === 'error') return currencyStore.loadCurrencies()
     revision.value++
   }
+
+  onScopeDispose(() => {
+    disposed = true
+  })
 
   return {
     cart,
@@ -118,6 +144,8 @@ export function useCheckoutResources(currencyStore) {
     pending,
     shortfall,
     request,
+    acceptCart,
+    discardDraft,
     reload,
   }
 }

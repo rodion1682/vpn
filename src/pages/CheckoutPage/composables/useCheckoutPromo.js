@@ -1,26 +1,25 @@
 import { computed, ref, watch } from 'vue'
-import { api } from '@/api/client'
 import { quoteItems } from '@/features/subscription/orderItems'
 
-export function useCheckoutPromo(cart, currencyStore, initialCode = '') {
-  const promoCode = ref(initialCode)
+export function useCheckoutPromo(checkout, currencyStore) {
+  const promoCode = ref(checkout.draft.value?.promoCode ?? '')
   const invalidPromo = ref(false)
   const promoQuote = ref(null)
   const promoState = ref('idle')
-  const promoRevision = ref(0)
+  const revision = ref(0)
+
+  const price = computed(() =>
+    promoCode.value ? promoQuote.value : checkout.cart.value?.price,
+  )
 
   watch(
-    () => [
-      cart.value,
-      promoCode.value,
-      currencyStore.selectedCode,
-      promoRevision.value,
-    ],
+    [checkout.cart, promoCode, () => currencyStore.selectedCode, revision],
     ([basket, code, currency], _, onCleanup) => {
-      invalidPromo.value = false
       promoQuote.value = null
+      invalidPromo.value = false
       promoState.value = 'idle'
       if (!basket?.items.length || !code) return
+
       const controller = new AbortController()
       onCleanup(() => controller.abort())
       return loadPromoQuote(basket.items, code, currency, controller.signal)
@@ -28,36 +27,41 @@ export function useCheckoutPromo(cart, currencyStore, initialCode = '') {
     { flush: 'sync' },
   )
 
-  async function loadPromoQuote(rows, code, currency, signal) {
+  function requestQuote(items, code, currency, signal) {
+    return checkout.request('/orders/quote', {
+      method: 'POST',
+      currency,
+      body: { items: quoteItems(items), promo_code: code },
+      signal,
+    })
+  }
+
+  async function loadPromoQuote(items, code, currency, signal) {
     promoState.value = 'loading'
     try {
-      const result = await api('/orders/quote', {
-        privateRequest: true,
-        method: 'POST',
-        currency,
-        body: { items: quoteItems(rows), promo_code: code },
-        signal,
-      })
+      const quote = await requestQuote(items, code, currency, signal)
       if (signal.aborted) return
-      if (!result?.total) throw new Error('Invalid quote')
-      promoQuote.value = result
+      if (!quote?.total) throw new Error('Invalid quote')
+
+      promoQuote.value = quote
       promoState.value = 'ready'
     } catch (error) {
-      if (signal.aborted) return
-      promoState.value = 'error'
+      if (signal.aborted || error.name === 'AbortError') return
       invalidPromo.value = error.fields?.includes('promo_code') ?? false
+      promoState.value = 'error'
     }
   }
 
-  const price = computed(() =>
-    promoCode.value ? promoQuote.value : cart.value?.price,
-  )
+  function retryPromo() {
+    revision.value++
+  }
 
   return {
     promoCode,
     promoState,
     invalidPromo,
     price,
-    retryPromo: () => promoRevision.value++,
+    requestQuote,
+    retryPromo,
   }
 }
