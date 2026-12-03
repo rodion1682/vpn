@@ -1,65 +1,77 @@
 import { webUrl } from '@/api/publicContent'
 
-export function policyBlocks(source) {
-  const template = document.createElement('template')
+const ignoredElements = 'script,style,svg,iframe,object,template,noscript'
+const containers = new Set(['P', 'DIV', 'ARTICLE', 'SECTION', 'BLOCKQUOTE'])
 
-  template.innerHTML = source
-  template.content
-    .querySelectorAll('script,style,svg,iframe,object,template,noscript')
-    .forEach(node => node.remove())
+function inlineParts(node) {
+  if (node.nodeType === Node.TEXT_NODE) return [{ text: node.textContent }]
+  if (node.nodeName === 'BR') return [{ text: '\n' }]
+  if (node.nodeName === 'A') {
+    return [{ text: node.textContent, href: webUrl(node.getAttribute('href')) }]
+  }
+  return Array.from(node.childNodes).flatMap(inlineParts)
+}
 
+function plainParagraphs(text) {
+  return text
+    .split(/\n+/)
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map(line => ({ tag: 'p', parts: [{ text: line }] }))
+}
+
+function listItems(list) {
+  return Array.from(list.children)
+    .filter(child => child.nodeName === 'LI')
+    .map(inlineParts)
+}
+
+function htmlBlocks(root) {
   const blocks = []
   let headingCount = 0
 
-  function inline(node) {
-    if (node.nodeType === Node.TEXT_NODE) return [{ text: node.textContent }]
-    if (node.nodeName === 'BR') return [{ text: '\n' }]
-    if (node.nodeName === 'A') {
-      const href = webUrl(node.getAttribute('href'))
-      return [{ text: node.textContent, href }]
-    }
-    return [...node.childNodes].flatMap(inline)
-  }
+  function appendChildren(parent) {
+    let paragraph = []
 
-  function visit(parent) {
-    let line = []
-
-    function flush() {
-      if (line.some(part => part.text.trim()))
-        blocks.push({ tag: 'p', parts: line })
-      line = []
+    function endParagraph() {
+      if (paragraph.some(part => part.text.trim())) {
+        blocks.push({ tag: 'p', parts: paragraph })
+      }
+      paragraph = []
     }
 
     for (const node of parent.childNodes) {
-      if (/^H[1-6]$/.test(node.nodeName)) {
-        flush()
+      const tag = node.nodeName
+      if (/^H[1-6]$/.test(tag)) {
+        endParagraph()
         const text = node.textContent.trim()
         if (text)
           blocks.push({ tag: 'h2', id: 'section-' + ++headingCount, text })
-      } else if (['OL', 'UL'].includes(node.nodeName)) {
-        flush()
-        const items = [...node.children]
-          .filter(child => child.nodeName === 'LI')
-          .map(inline)
-        if (items.length)
-          blocks.push({ tag: node.nodeName.toLowerCase(), items })
-      } else if (
-        ['P', 'DIV', 'ARTICLE', 'SECTION', 'BLOCKQUOTE'].includes(node.nodeName)
-      ) {
-        flush()
-        visit(node)
-      } else if (node.nodeType === Node.TEXT_NODE && !source.includes('<')) {
-        flush()
-        for (const text of node.textContent
-          .split(/\n+/)
-          .map(s => s.trim())
-          .filter(Boolean))
-          blocks.push({ tag: 'p', parts: [{ text }] })
-      } else line.push(...inline(node))
+      } else if (tag === 'OL' || tag === 'UL') {
+        endParagraph()
+        const items = listItems(node)
+        if (items.length) blocks.push({ tag: tag.toLowerCase(), items })
+      } else if (containers.has(tag)) {
+        endParagraph()
+        appendChildren(node)
+      } else {
+        paragraph.push(...inlineParts(node))
+      }
     }
-    flush()
+    endParagraph()
   }
 
-  visit(template.content)
+  appendChildren(root)
   return blocks
+}
+
+export function policyBlocks(source) {
+  const template = document.createElement('template')
+  template.innerHTML = source
+
+  const content = template.content
+  if (!source.includes('<')) return plainParagraphs(content.textContent)
+
+  content.querySelectorAll(ignoredElements).forEach(node => node.remove())
+  return htmlBlocks(content)
 }

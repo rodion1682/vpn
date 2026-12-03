@@ -3,20 +3,21 @@ import { api } from '@/api/client'
 import { useCurrencyStore } from '@/stores/preferences/currency'
 
 export function useAccountResource(endpoint) {
+  const currency = useCurrencyStore()
   const data = ref(null)
   const state = ref('loading')
   const revision = ref(0)
-  const currency = useCurrencyStore()
 
   watch(
-    () => [endpoint(), currency.selectedCode, currency.status, revision.value],
-    ([path, code, status], _, onCleanup) => {
+    [endpoint, () => currency.selectedCode, () => currency.status, revision],
+    ([path, currencyCode, currencyStatus], _, onCleanup) => {
       data.value = null
-      state.value = status === 'error' ? 'error' : 'loading'
-      if (status !== 'ready' || !path) return
+      state.value = currencyStatus === 'error' ? 'error' : 'loading'
+      if (!path || currencyStatus !== 'ready') return
+
       const controller = new AbortController()
       onCleanup(() => controller.abort())
-      return loadResource(path, code, controller.signal)
+      return loadResource(path, currencyCode, controller.signal)
     },
     { immediate: true },
   )
@@ -32,15 +33,14 @@ export function useAccountResource(endpoint) {
       data.value = result
       state.value = 'ready'
     } catch (error) {
-      if (!signal.aborted)
-        state.value =
-          error.code === 'subscription_not_found' ? 'empty' : 'error'
+      if (signal.aborted) return
+      state.value = error.code === 'subscription_not_found' ? 'empty' : 'error'
     }
   }
 
   function retry() {
-    if (currency.status === 'error') currency.loadCurrencies()
-    else revision.value++
+    if (currency.status === 'error') return currency.loadCurrencies()
+    revision.value++
   }
 
   return { data, state, retry }
