@@ -1,0 +1,216 @@
+<script setup>
+import { trafficLabel } from '@/features/subscription/catalog'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import {
+  InfoIcon,
+  MailIcon,
+  LinkIcon,
+  UserIcon,
+  LogoutIcon,
+} from '@/components/icons'
+import CabinetLogout from './CabinetLogout.vue'
+import HeaderPreferences from '@/components/layout/HeaderPreferences.vue'
+import { cabinetNav } from '../cabinetNav'
+import { useAccountStore } from '@/stores/account/overview'
+import { useAuth } from '@/stores/auth/session'
+
+const { t } = useI18n()
+const account = useAccountStore()
+const auth = useAuth()
+const user = computed(() => account.user || auth.user)
+const name = computed(
+  () =>
+    [user.value?.first_name, user.value?.last_name].filter(Boolean).join(' ') ||
+    user.value?.name,
+)
+const sections = [
+  'subscription',
+  'countries',
+  'devices',
+  'traffic',
+  'cart',
+  'referrals',
+  'profile',
+].map(key => cabinetNav.find(item => item.key === key))
+const publicLinks = [
+  { path: '/faq', label: 'FAQ', icon: InfoIcon },
+  { path: '/how-it-works', label: 'Как это работает', icon: LinkIcon },
+  { path: '/contacts', label: 'Свяжись с нами', icon: MailIcon },
+]
+const details = computed(() => {
+  const sub = account.subscription
+  return {
+    subscription: sub
+      ? [
+          sub.tier,
+          sub.expires_at &&
+            'до ' +
+              new Date(sub.expires_at).toLocaleDateString('ru', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              }),
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : '',
+    countries:
+      sub?.locations &&
+      t(
+        'v2.countryCount',
+        new Set(sub.locations.map(row => row.country_code)).size,
+      ),
+    traffic:
+      sub?.traffic?.remaining_bytes != null
+        ? 'Осталось ' + trafficLabel(sub.traffic.remaining_bytes / 1024 ** 3)
+        : '',
+
+    devices:
+      sub?.devices_count != null && sub.device_limit != null
+        ? t('countOf', { current: sub.devices_count, total: sub.device_limit })
+        : '',
+    cart:
+      account.cartCount == null
+        ? ''
+        : t('cab.cartPositions', account.cartCount),
+    profile: 'Имя, почта, пароль',
+  }
+})
+</script>
+<template>
+  <header v-enter-view class="cabinet-title">
+    <h1>{{ t('cab.more') }}</h1>
+  </header>
+  <RouterLink
+    v-enter-view
+    v-if="user"
+    to="/account/profile"
+    class="glass more-user"
+  >
+    <span class="avatar"
+      ><template v-if="name">{{ name.slice(0, 1) }}</template
+      ><SvgIcon v-else :icon="UserIcon"
+    /></span>
+    <div>
+      <strong>{{ name || t('cab.profile') }}</strong><small v-if="user.email">{{
+        user.email
+      }}</small>
+    </div>
+  </RouterLink>
+  <nav
+    v-enter-view
+    class="glass cabinet-more-list"
+    aria-label="Разделы кабинета"
+  >
+    <RouterLink v-for="item in sections" :key="item.key" :to="item.path">
+      <span class="more-icon"><SvgIcon :icon="item.icon" /></span
+      ><span class="more-label"
+        >{{ t('cab.' + item.key)
+        }}<small v-if="details[item.key]">{{ details[item.key] }}</small></span
+      ><i aria-hidden="true">›</i>
+    </RouterLink>
+  </nav>
+  <nav v-enter-view class="glass cabinet-more-list" aria-label="Сайт">
+    <h2>Сайт</h2>
+    <RouterLink v-for="item in publicLinks" :key="item.path" :to="item.path"
+      ><span class="more-icon"><SvgIcon :icon="item.icon" /></span
+      >{{ item.label }}<i aria-hidden="true">›</i></RouterLink
+    >
+    <HeaderPreferences class="more-prefs" />
+  </nav>
+  <CabinetLogout class="more-logout" wide
+    ><SvgIcon :icon="LogoutIcon" />{{ t('signOut') }}</CabinetLogout
+  >
+</template>
+<style scoped>
+.more-user,
+.cabinet-more-list {
+  margin-bottom: 16px;
+}
+.more-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: linear-gradient(125deg, #17437699, #0a1435);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 1.35rem;
+  background: linear-gradient(135deg, #4589ff, #1bbec1);
+}
+.more-user div,
+.more-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+small {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.cabinet-more-list {
+  gap: 0;
+  padding: 6px 18px;
+}
+.cabinet-more-list a {
+  padding: 11px 0;
+  min-height: 64px;
+  border-radius: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+.cabinet-more-list a + a {
+  border-top: 1px solid var(--line);
+}
+.cabinet-more-list .more-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: #ffffff0b;
+}
+.cabinet-more-list i {
+  margin-inline-start: auto;
+  font-size: 1.3rem;
+  font-style: normal;
+  color: var(--muted);
+}
+.cabinet-more-list h2 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.more-prefs:has(.base-select) {
+  padding: 10px 0;
+}
+.more-logout {
+  justify-content: center;
+  color: #ffa3b6;
+  border-color: #87415a;
+}
+@media (max-width: 820px) {
+  .more-user {
+    background: #091029 url('/art/v2/more-profile.webp') center/100% 100%;
+  }
+  .cabinet-more-list[aria-label='Разделы кабинета'] {
+    background: #070c1e url('/art/v2/more-sections.webp') center/100% 100%;
+  }
+  .cabinet-more-list[aria-label='Сайт'] {
+    background: #070c1e url('/art/v2/more-links.webp') center/100% 100%;
+  }
+}
+</style>

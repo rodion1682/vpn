@@ -1,0 +1,57 @@
+<script setup>
+import { computed } from 'vue'
+import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
+import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import { LockIcon } from '@/components/icons/index.js'
+import { useDisplay } from '@/composables/useDisplay'
+import { useBuilder } from '@/features/subscription/builder'
+
+const props = defineProps({ row: { type: Object, required: true } })
+const store = useBuilder()
+const { t, money, country } = useDisplay()
+const locked = computed(
+  () =>
+    !props.row.is_included &&
+    !props.row.available_tiers.includes(store.choice.tier),
+)
+const tierNames = computed(() =>
+  props.row.available_tiers
+    .map(
+      code =>
+        store.options.tiers.find(tier => tier.tier === code)?.name ?? code,
+    )
+    .join(', '),
+)
+</script>
+<template>
+  <BaseCheckbox
+    class="location"
+    :class="{ included: row.is_included, locked }"
+    :model-value="row.is_included || store.choice.location_ids.includes(row.id)"
+    :disabled="row.is_included || locked"
+    @update:model-value="store.toggleLocation(row)"
+  >
+    <BaseCountryFlag :code="row.country_code" />
+    <span class="location-name">
+      <strong>{{ country(row) }}</strong>
+      <span class="location-meta">
+        <small>{{ row.city }}</small>
+        <span v-if="!row.is_included" class="location-price">{{
+          t('monthlySurcharge', { price: money(row.price_per_month) })
+        }}</span>
+      </span>
+      <small v-if="locked" class="location-tier"
+        ><SvgIcon :icon="LockIcon" />
+        {{
+          tierNames
+            ? t('locationTiers', { tiers: tierNames })
+            : t('locationUnavailable')
+        }}</small
+      >
+    </span>
+    <span v-if="row.is_included" class="location-price">{{
+      t('locationIncluded')
+    }}</span>
+  </BaseCheckbox>
+</template>

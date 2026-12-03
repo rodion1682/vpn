@@ -1,0 +1,117 @@
+<script setup>
+import { useFaqStore } from '@/stores/content/faq'
+import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
+import { computed } from 'vue'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import { ChevronDownIcon } from '@/components/icons/index.js'
+
+const props = defineProps({
+  compact: Boolean,
+  query: { type: String, default: '' },
+  category: { type: String, default: 'all' },
+})
+
+const faq = useFaqStore()
+faq.load()
+const filtered = computed(() =>
+  faq.questions
+    .filter(
+      row =>
+        (props.category === 'all' || props.category === row.category) &&
+        (row.question + ' ' + row.answer)
+          .toLocaleLowerCase('ru')
+          .includes(props.query.trim().toLocaleLowerCase('ru')),
+    )
+    .slice(0, props.compact ? 5 : undefined),
+)
+</script>
+<template>
+  <div class="help-list" :class="{ compact }">
+    <BaseAsyncNotice
+      v-if="faq.status !== 'ready'"
+      :state="faq.status"
+      @retry="faq.load"
+    />
+    <details
+      v-disclosure
+      v-enter-view
+      v-for="(row, index) in faq.status === 'ready' ? filtered : []"
+      :key="row.id || row.question"
+      :open="index === 0"
+    >
+      <summary>{{ row.question }}<SvgIcon :icon="ChevronDownIcon" /></summary>
+      <div>
+        <p>{{ row.answer }}</p>
+      </div>
+    </details>
+    <p
+      class="faq-empty"
+      role="status"
+      v-if="faq.status === 'ready' && !filtered.length"
+    >
+      {{
+        faq.questions.length
+          ? 'По вашему запросу вопросов не найдено.'
+          : 'Пока нет опубликованных вопросов.'
+      }}
+    </p>
+  </div>
+</template>
+<style scoped>
+.help-list {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+details {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 4%);
+  overflow: hidden;
+}
+details[open] {
+  border-color: #425785;
+  background: linear-gradient(120deg, #101d3c, #101321);
+}
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 56px;
+  padding: 13px 20px;
+  font-weight: 650;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary svg {
+  flex: none;
+  padding: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #ffffff0d;
+  transition: transform 0.5s;
+}
+summary[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.faq-empty {
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+details p {
+  padding: 0 20px 20px;
+  font-size: 0.94rem;
+}
+</style>
+<style scoped>
+@media (max-width: 760px) {
+  .compact details:nth-child(n + 5) {
+    display: none;
+  }
+}
+</style>

@@ -1,0 +1,15 @@
+<script setup>
+import BaseLoadError from './BaseLoadError.vue'
+import { useI18n } from 'vue-i18n'
+defineProps({ state: { type: String, required: true } })
+defineEmits(['retry'])
+const { t } = useI18n()
+</script>
+<template>
+  <div v-if="state === 'loading'" class="skeleton" role="status">
+    <span class="sr-only">{{ t('loading') }}</span><i aria-hidden="true"></i
+    ><i aria-hidden="true"></i>
+  </div>
+  <BaseLoadError v-else-if="state === 'error'" @retry="$emit('retry')" />
+  <p v-else class="muted">{{ t('noOffers') }}</p>
+</template>

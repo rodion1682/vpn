@@ -1,0 +1,195 @@
+<script setup>
+import { computed, ref, useAttrs, useId } from 'vue'
+import SvgIcon from '../icons/SvgIcon.vue'
+import {
+  EyeIcon,
+  EyeOffIcon,
+  MailIcon,
+  UserIcon,
+  SearchIcon,
+  LockIcon,
+  LinkIcon,
+  GiftIcon,
+  TagIcon,
+  PhoneIcon,
+} from '../icons'
+
+defineOptions({ inheritAttrs: false })
+const props = defineProps({
+  icon: String,
+  success: Boolean,
+  id: String,
+  label: String,
+  hint: String,
+  error: String,
+  type: { type: String, default: 'text' },
+})
+const value = defineModel({ type: [String, Number] })
+const input = ref(null)
+const generatedId = useId()
+const attrs = useAttrs()
+const visible = ref(false)
+const types = {
+  email: MailIcon,
+  search: SearchIcon,
+  password: LockIcon,
+  url: LinkIcon,
+  tel: PhoneIcon,
+}
+const names = {
+  given_name: UserIcon,
+  first_name: UserIcon,
+  last_name: UserIcon,
+  referral_code: GiftIcon,
+  promo_code: TagIcon,
+}
+const icon = computed(
+  () =>
+    props.icon ||
+    types[props.type] ||
+    names[attrs.name] ||
+    (['given-name', 'family-name', 'name'].includes(attrs.autocomplete)
+      ? UserIcon
+      : null),
+)
+defineExpose({
+  focus: options => input.value?.focus(options),
+  select: () => input.value?.select(),
+})
+</script>
+
+<template>
+  <div class="base-field">
+    <div v-if="label" class="field-heading">
+      <label :for="id || generatedId">{{ label }}</label><slot
+        name="label-action"
+      />
+    </div>
+    <div
+      class="field-control"
+      :class="{ leading: icon, secret: type === 'password' }"
+    >
+      <SvgIcon v-if="icon" class="leading-icon" :icon="icon" />
+      <input
+        ref="input"
+        v-model="value"
+        v-bind="$attrs"
+        :id="id || generatedId"
+        :type="type === 'password' && visible ? 'text' : type"
+        class="base-input"
+        :class="{ success }"
+        :aria-invalid="error ? true : $attrs['aria-invalid']"
+        :aria-describedby="
+          [
+            $attrs['aria-describedby'],
+            hint && !value && (id || generatedId) + '-hint',
+            error && (id || generatedId) + '-error',
+          ]
+            .filter(Boolean)
+            .join(' ') || undefined
+        "
+      />
+      <button
+        v-if="type === 'password'"
+        type="button"
+        class="eye"
+        :disabled="$attrs.disabled"
+        :aria-label="visible ? 'Скрыть пароль' : 'Показать пароль'"
+        :aria-controls="id || generatedId"
+        @click="visible = !visible"
+      >
+        <SvgIcon :icon="visible ? EyeOffIcon : EyeIcon" />
+      </button>
+    </div>
+    <small v-if="hint && !value" :id="(id || generatedId) + '-hint'">{{
+      hint
+    }}</small>
+    <small
+      v-if="error"
+      :id="(id || generatedId) + '-error'"
+      class="field-error"
+      >{{ error }}</small
+    >
+  </div>
+</template>
+<style scoped>
+.base-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+.base-input {
+  width: 100%;
+  min-height: 45px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--field-fill, #0c1525);
+  padding: 12px 15px;
+}
+.base-input[aria-invalid='true'] {
+  border-color: #ff688e;
+  background-color: #241424;
+}
+.base-input.success {
+  border-color: #159e99;
+}
+.field-error {
+  color: #ff95ae;
+}
+.field-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.field-control {
+  position: relative;
+  min-width: 0;
+}
+.field-control.leading input {
+  padding-inline-start: 44px;
+}
+.field-control.secret input {
+  padding-inline-end: 46px;
+}
+.leading-icon,
+.eye {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.leading-icon {
+  inset-inline-start: 15px;
+  pointer-events: none;
+}
+.eye {
+  inset-inline-end: 3px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: none;
+  border-radius: 10px;
+}
+.eye:hover {
+  color: var(--text);
+  background: #ffffff0b;
+}
+.base-input::placeholder {
+  color: #91a2c6;
+  opacity: 1;
+}
+.base-input:focus-visible {
+  outline: 2px solid #6f9cff;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .leading-icon,
+  .eye {
+    color: ButtonText;
+  }
+}
+</style>

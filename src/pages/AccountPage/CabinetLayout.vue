@@ -1,0 +1,108 @@
+<script setup>
+import { computed, watch, onScopeDispose } from 'vue'
+import { useRoute } from 'vue-router'
+import { useDisplay } from '@/composables/useDisplay'
+import { useCurrencyStore } from '@/stores/preferences/currency'
+import { useAccountStore } from '@/stores/account/overview'
+import { lastBalance } from '@/api/balance'
+import { cabinetNav, mobileNav } from './cabinetNav'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import CabinetLogout from './components/CabinetLogout.vue'
+import { useSiteSettings } from '@/stores/content/siteSettings'
+import { InfoIcon, LogoutIcon } from '@/components/icons'
+import BaseLoadError from '@/components/base/BaseLoadError.vue'
+const site = useSiteSettings()
+const account = useAccountStore(),
+  currency = useCurrencyStore()
+const { t } = useDisplay(),
+  route = useRoute()
+const moreSection = computed(
+  () =>
+    cabinetNav.some(item => item.path === route.path) &&
+    !mobileNav.some(item => item.path === route.path),
+)
+let controller
+watch(
+  () => [currency.status, currency.selectedCode, route.name === 'checkout'],
+  ([status, code, checkout], _, cleanup) => {
+    if (status !== 'ready') {
+      account.state = account.balanceState =
+        status === 'error' ? 'error' : 'loading'
+      account.balance = lastBalance(code)
+      return
+    }
+    if (checkout) {
+      account.state = account.balanceState = 'loading'
+      account.balance = lastBalance(code)
+      return
+    }
+    controller = new AbortController()
+    const { signal } = controller
+    cleanup(() => controller.abort())
+    account.loadCartCount(code, signal)
+    account.load(code, signal)
+    account.loadBalance(code, signal)
+  },
+  { immediate: true },
+)
+function retry() {
+  if (currency.status === 'error') return currency.loadCurrencies()
+  if (currency.status !== 'ready') return
+  if (account.state === 'error')
+    account.load(currency.selectedCode, controller.signal)
+  if (account.balanceState === 'error')
+    account.loadBalance(currency.selectedCode, controller.signal)
+}
+onScopeDispose(() => account.$reset())
+</script>
+<template>
+  <div class="cabinet-layout">
+    <div class="cabinet-shell">
+      <aside class="glass cabinet-side">
+        <nav :aria-label="t('account')">
+          <RouterLink v-for="item in cabinetNav" :key="item.key" :to="item.path"
+            ><SvgIcon :icon="item.icon" />{{ t('cab.' + item.key)
+            }}<small
+              v-if="
+                item.key === 'cart' &&
+                account.cartCount &&
+                route.path === '/checkout'
+              "
+              class="nav-count"
+              >{{ account.cartCount }}</small
+            ></RouterLink
+          >
+        </nav>
+        <div class="side-foot">
+          <RouterLink to="/contacts" class="side-support"
+            ><SvgIcon :icon="InfoIcon" /><span
+              >Поддержка<small v-if="site.supportEmail">{{
+                site.supportEmail
+              }}</small></span
+            ></RouterLink
+          >
+          <CabinetLogout variant="text"
+            ><SvgIcon :icon="LogoutIcon" />{{ t('signOut') }}</CabinetLogout
+          >
+        </div>
+      </aside>
+      <main class="cabinet-main">
+        <BaseLoadError
+          v-if="account.state === 'error' || account.balanceState === 'error'"
+          @retry="retry"
+        /><RouterView :key="route.path" />
+      </main>
+    </div>
+    <nav class="glass cabinet-tabs" :aria-label="t('account')">
+      <RouterLink
+        v-for="item in mobileNav"
+        :key="item.key"
+        :to="item.path"
+        :class="{ 'section-current': item.key === 'more' && moreSection }"
+        ><SvgIcon :icon="item.icon" /><span>{{
+          item.key === 'topups' ? t('balance') : t('cab.' + item.key)
+        }}</span></RouterLink
+      >
+    </nav>
+  </div>
+</template>

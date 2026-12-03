@@ -1,0 +1,369 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
+import BaseButton from '@/components/base/BaseButton.vue'
+import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
+import ClientDownloads from '@/components/clients/ClientDownloads.vue'
+import ConnectionSteps from '@/components/clients/ConnectionSteps.vue'
+import { platforms } from '@/components/clients/platforms'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import { useClientCatalog } from '@/pages/HomePage/composables/useClientCatalog'
+
+const { t } = useI18n()
+const route = useRoute()
+const { apps, appState, loadApps } = useClientCatalog()
+const available = computed(() => [
+  ...new Set(
+    apps.value.flatMap(app => app.downloads.map(link => link.platform)),
+  ),
+])
+const choice = ref('')
+const platform = computed(() =>
+  available.value.includes(choice.value) ? choice.value : available.value[0],
+)
+const stages = ['buy', 'install', 'connect', 'devices']
+const actions = ['register', 'fund', 'configure', 'pay']
+</script>
+<template>
+  <main class="public-page guide-page">
+    <div class="shell">
+      <header v-enter-view class="public-heading">
+        <span class="eyebrow"><i></i>{{ t('v2.guide') }}</span>
+        <h1>{{ t('v2.guide') }}</h1>
+        <p>{{ t('v2.guideIntro') }}</p>
+      </header>
+      <nav class="filter-links guide-nav" aria-label="Разделы инструкции">
+        <RouterLink
+          v-for="(key, i) in stages"
+          :key="key"
+          class="pill"
+          :to="'/how-it-works#guide-' + key"
+          :aria-current="route.hash === '#guide-' + key ? 'location' : 'false'"
+          ><b>0{{ i + 1 }}</b
+          >{{ t('guide.' + key + '.tab') }}</RouterLink
+        >
+      </nav>
+      <section
+        v-for="(key, i) in stages"
+        :id="'guide-' + key"
+        :key="key"
+        class="guide-section"
+        tabindex="-1"
+      >
+        <header v-enter-view class="public-heading">
+          <span class="guide-step-label">ШАГ 0{{ i + 1 }}</span>
+          <h2>{{ t('guide.' + key + '.title') }}</h2>
+          <p>{{ t('guide.' + key + '.intro') }}</p>
+        </header>
+        <ol v-if="key === 'buy'" v-enter-view class="guide-grid purchase-steps">
+          <li v-for="(action, index) in actions" :key="action" class="glass">
+            <img
+              :src="'/art/v2/guide-' + action + '.webp'"
+              width="84"
+              height="84"
+              alt=""
+            /><b aria-hidden="true">{{ index + 1 }}</b>
+            <h3>{{ t('guide.' + action + '.title') }}</h3>
+            <p>{{ t('guide.' + action + '.body') }}</p>
+          </li>
+        </ol>
+        <div
+          v-else-if="key === 'connect'"
+          v-enter-view
+          class="glass guide-connect"
+        >
+          <ConnectionSteps :platform="platform" />
+          <aside class="guide-qr">
+            <img
+              src="/art/connection-qr-example.svg"
+              width="220"
+              height="220"
+              :alt="t('exampleQr')"
+            />
+            <p>
+              Ваш QR-код и ссылка находятся в кабинете, в разделе «Подключение».
+            </p>
+            <BaseButton to="/account/connect"
+              >Перейти к подключению →</BaseButton
+            >
+          </aside>
+        </div>
+        <BaseAsyncNotice
+          v-else-if="appState !== 'ready'"
+          :state="appState"
+          @retry="loadApps"
+        />
+        <p v-else-if="!available.length">{{ t('appsMissing') }}</p>
+        <div
+          v-else-if="key === 'install'"
+          v-enter-view
+          class="glass guide-install"
+        >
+          <div>
+            <h3>{{ apps.map(app => app.name).join(' или ') }}</h3>
+            <p>
+              Выберите операционную систему и скачайте приложение для своего
+              устройства.
+            </p>
+            <p class="download-note">
+              Скачивайте приложения только из официальных магазинов и с сайтов
+              разработчиков.
+            </p>
+          </div>
+          <div>
+            <div class="filter-links" aria-label="Платформа">
+              <BaseButton
+                v-for="os in available"
+                :key="os"
+                variant="pill"
+                :aria-pressed="os === platform"
+                @click="choice = os"
+              >
+                <SvgIcon v-if="platforms[os]" :icon="platforms[os].icon" />{{
+                  platforms[os]?.name || os
+                }}
+              </BaseButton>
+            </div>
+            <template v-for="app in apps" :key="app.client">
+              <div
+                v-if="app.downloads.some(link => link.platform === platform)"
+                class="guide-download"
+              >
+                <b class="app-initial">{{ app.name.slice(0, 1) }}</b><strong>{{
+                  app.name
+                }}</strong>
+                <ClientDownloads
+                  :downloads="
+                    app.downloads.filter(link => link.platform === platform)
+                  "
+                  show-store
+                />
+              </div>
+            </template>
+          </div>
+        </div>
+        <div v-else v-enter-view class="guide-grid guide-devices">
+          <article v-for="os in available" :key="os" class="glass">
+            <span v-if="platforms[os]" class="device-icon"
+              ><SvgIcon :icon="platforms[os].icon"
+            /></span>
+            <h3>{{ platforms[os]?.name || os }}</h3>
+            <p>{{ platforms[os]?.devices }}</p>
+            <div class="client-tags">
+              <span
+                v-for="app in apps.filter(app =>
+                  app.downloads.some(link => link.platform === os),
+                )"
+                :key="app.client"
+                >{{ app.name }}</span
+              >
+            </div>
+          </article>
+        </div>
+      </section>
+      <div v-enter-view class="glass guide-end">
+        <img src="/art/v2/guide-pay.webp" width="150" height="150" alt="" />
+        <div>
+          <h2>{{ t('v2.ready') }}</h2>
+          <p>Соберите подписку в кабинете и подключитесь после оплаты.</p>
+        </div>
+        <BaseButton to="/account/buy" variant="primary"
+          >{{ t('v2.buy') }} →</BaseButton
+        >
+      </div>
+    </div>
+  </main>
+</template>
+<style scoped>
+.guide-page {
+  --page-art: url('/art/v2/guide.webp');
+}
+.guide-nav {
+  gap: 10px;
+}
+.guide-nav .pill {
+  min-height: 48px;
+  gap: 12px;
+  padding-inline: 18px;
+  border-radius: 16px;
+}
+.guide-nav b,
+.guide-step-label {
+  color: #49e4d7;
+}
+.guide-nav [aria-current='location'] {
+  border-color: #607ab3;
+  background: #142244;
+}
+.guide-section {
+  padding-top: clamp(44px, 4vw, 70px);
+  scroll-margin-top: 12px;
+}
+.guide-section .public-heading {
+  margin-bottom: 32px;
+}
+.guide-step-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.guide-section h2 {
+  font-size: clamp(1.7rem, 2.4vw, 2.4rem);
+  margin: 10px 0 12px;
+}
+.guide-section h3 {
+  font-size: 1.2rem;
+}
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+}
+.guide-grid > * {
+  position: relative;
+  padding: clamp(18px, 2vw, 26px);
+}
+.purchase-steps li {
+  min-height: 232px;
+  background: #080d1e url('/art/v2/guide-step.webp') center/100% 100%;
+}
+.purchase-steps img {
+  width: 84px;
+  height: 84px;
+  margin: -14px 0 0 -14px;
+  object-fit: contain;
+}
+.purchase-steps b {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  color: #ffffff20;
+  font-size: 2.6rem;
+}
+.guide-grid p,
+.guide-install p,
+.guide-end p {
+  margin-top: 10px;
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+.guide-connect,
+.guide-install {
+  display: grid;
+  grid-template-columns: minmax(0, 1.66fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 3vw, 48px);
+  padding: clamp(20px, 3vw, 36px);
+}
+.guide-connect {
+  background: #091126 url('/art/v2/guide-connect.webp') center/100% 100%;
+}
+.guide-qr {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: clamp(20px, 2vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #ffffff08;
+}
+.guide-qr img {
+  width: min(220px, 100%);
+  background: white;
+  border-radius: 18px;
+  padding: 12px;
+}
+.guide-install {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  background: #091126 url('/art/v2/guide-install.webp') center/100% 100%;
+}
+.guide-install h3 {
+  font-size: 1.65rem;
+}
+.download-note,
+.guide-download {
+  padding: 14px;
+  border-radius: 14px;
+  background: #ffffff0b;
+}
+.guide-download,
+.client-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guide-download {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+}
+.guide-download .download-list {
+  margin-left: auto;
+}
+.app-initial,
+.device-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #293e70;
+  width: 44px;
+  height: 44px;
+}
+.guide-devices article {
+  min-height: 210px;
+  background: #091126 url('/art/v2/guide-device.webp') center/100% 100%;
+}
+.device-icon {
+  margin-bottom: 18px;
+  width: 54px;
+  height: 54px;
+}
+.device-icon :deep(svg) {
+  width: 28px;
+  height: 28px;
+}
+.client-tags {
+  margin-top: 14px;
+}
+.client-tags span {
+  padding: 4px 9px;
+  font-size: 0.76rem;
+  background: #ffffff10;
+  border-radius: 8px;
+}
+.guide-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding: clamp(20px, 2.5vw, 36px);
+  margin-top: clamp(32px, 4vw, 72px);
+  background: #091126 url('/art/v2/guide-cta.webp') center/100% 100%;
+}
+.guide-end img {
+  width: clamp(70px, 8vw, 130px);
+}
+.guide-end .button {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .guide-connect,
+  .guide-install {
+    grid-template-columns: 1fr;
+  }
+  .guide-end .button {
+    margin: 0;
+  }
+  .guide-devices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .purchase-steps li {
+    min-height: 0;
+  }
+}
+</style>

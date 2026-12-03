@@ -1,0 +1,165 @@
+<script setup>
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import {
+  DocumentIcon,
+  GlobeIcon,
+  MailIcon,
+  PhoneIcon,
+  InfoIcon,
+} from '@/components/icons'
+import ContactForm from './components/ContactForm.vue'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useSiteSettings } from '@/stores/content/siteSettings'
+import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
+const { t } = useI18n(),
+  site = useSiteSettings()
+const captchaKey = computed(
+  () =>
+    site.settings?.recaptcha_site_key ||
+    import.meta.env.VITE_RECAPTCHA_SITE_KEY ||
+    '',
+)
+const icons = {
+  company: DocumentIcon,
+  reg: DocumentIcon,
+  address: GlobeIcon,
+  email: MailIcon,
+  phone: PhoneIcon,
+}
+const details = computed(() =>
+  [
+    ['company', site.settings?.company_name],
+    ['reg', site.settings?.company_reg_number],
+    ['address', site.settings?.company_address],
+    ['email', site.supportEmail],
+    ['phone', site.settings?.company_phone],
+  ].filter(([, v]) => v),
+)
+</script>
+<template>
+  <main class="public-page contacts-page">
+    <div class="shell">
+      <header v-enter-view class="public-heading">
+        <span class="eyebrow"><i></i>{{ t('v2.contacts') }}</span>
+        <h1>{{ t('v2.contactTitle') }}</h1>
+        <p>{{ t('v2.contactIntro') }}</p>
+      </header>
+      <BaseAsyncNotice
+        v-if="site.status !== 'ready'"
+        :state="site.status"
+        @retry="site.retry"
+      />
+      <div v-else class="contact-grid">
+        <section v-enter-view class="glass">
+          <ContactForm
+            :site-key="captchaKey"
+            :support-email="site.supportEmail"
+          />
+        </section>
+        <aside>
+          <section v-enter-view v-if="details.length" class="glass">
+            <h2>{{ t('v2.companyDetails') }}</h2>
+            <dl>
+              <div v-for="[key, value] in details" :key="key">
+                <dt>
+                  <SvgIcon :icon="icons[key]" />{{
+                    key === 'phone' ? 'Телефон' : t('v2.' + key)
+                  }}
+                </dt>
+                <dd>
+                  <a v-if="key === 'email'" :href="'mailto:' + value">{{
+                    value
+                  }}</a><template v-else>{{ value }}</template>
+                </dd>
+              </div>
+            </dl>
+          </section>
+          <section v-enter-view class="glass">
+            <h2><SvgIcon :icon="InfoIcon" /> Быстрее всего</h2>
+            <p>
+              Если вопрос о платеже, укажите его номер из истории пополнений.
+              Это поможет найти операцию.
+            </p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</template>
+<style scoped>
+.contacts-page {
+  --page-art: url('/art/v2/contacts.webp');
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.76fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.contact-grid section {
+  padding: clamp(20px, 2.5vw, 36px);
+}
+.contact-grid > section {
+  background: #091127 url('/art/v2/contact-form.webp') center/100% 100%;
+}
+.contact-grid aside section:first-child {
+  background: #091127 url('/art/v2/contact-details.webp') center/100% 100%;
+}
+.contact-grid h2 {
+  font-size: 1.5rem;
+  margin-bottom: 22px;
+}
+form,
+aside,
+dl {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+aside {
+  align-self: start;
+}
+dl > div {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+dl > div:last-child {
+  padding-bottom: 0;
+  border: 0;
+}
+dl > div > svg {
+  color: var(--muted);
+}
+.contact-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  resize: vertical;
+  background: var(--field-fill, #0c1525);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  font: inherit;
+}
+dt {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+dd {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .contact-grid,
+  .contact-fields {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

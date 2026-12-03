@@ -1,0 +1,128 @@
+.landing {
+  --bg: #040816;
+  --ink: #f2f5ff;
+  --muted: #aab6d3;
+  --line: rgb(255 255 255 / 15%);
+  --cyan: #9db8ff;
+  --teal: #22d3c5;
+  --field-fill: rgb(255 255 255 / 5%);
+  --checkbox-fill: #fff;
+  --checkbox-check: #2350e0;
+  --skeleton-fill: #334365;
+  --glass: linear-gradient(140deg, #0c1020, #05091a 75%);
+  --option-fill: rgb(255 255 255 / 4.3%);
+  --option-line: rgb(255 255 255 / 10%);
+  --selected-fill: linear-gradient(
+    135deg,
+    rgb(47 107 255 / 38%),
+    rgb(34 211 197 / 10%)
+  );
+  --selected-line: rgb(140 175 255 / 75%);
+  --selected-shadow:
+    inset 0 1px rgb(255 255 255 / 28%), 0 14px 40px rgb(47 107 255 / 38%);
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.landing .glass {
+  background: #070b1c var(--desktop-fill, var(--glass)) center / 100% 100%
+    no-repeat;
+  box-shadow: var(--glass-shadow);
+}
+
+.landing #period {
+  --desktop-fill: url('/art/glass/period-desktop.webp');
+  --mobile-fill: url('/art/glass/period-mobile.webp');
+}
+.landing #tier {
+  --desktop-fill: url('/art/glass/tier-desktop.webp');
+  --mobile-fill: url('/art/glass/tier-mobile.webp');
+}
+.landing #locations {
+  --desktop-fill: url('/art/glass/locations-desktop.webp');
+  --mobile-fill: url('/art/glass/locations-mobile.webp');
+}
+.landing #devices {
+  --desktop-fill: url('/art/glass/devices-desktop.webp');
+  --mobile-fill: url('/art/glass/devices-mobile.webp');
+}
+.landing #traffic {
+  --desktop-fill: url('/art/glass/traffic-desktop.webp');
+  --mobile-fill: url('/art/glass/traffic-mobile.webp');
+}
+.landing .order-summary {
+  --desktop-fill: url('/art/glass/summary-desktop.webp');
+  --mobile-fill: url('/art/glass/summary-mobile.webp');
+}
+.landing .apps-panel {
+  --desktop-fill: url('/art/glass/apps-desktop.webp');
+  --mobile-fill: url('/art/glass/apps-mobile.webp');
+}
+.landing .hero-ticket {
+  --desktop-fill: url('/art/glass/ticket-desktop.webp');
+  --mobile-fill: url('/art/glass/ticket-mobile.webp');
+}
+
+.landing .button {
+  background: var(--glass);
+  color: #fff;
+  border-radius: 17px;
+}
+.landing .button.primary {
+  background: var(--brand-blue);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: var(--brand-highlight);
+}
+.landing .button.primary:disabled {
+  box-shadow: none;
+}
+.landing .button.primary:hover:enabled,
+.landing a.button.primary:hover {
+  color: #fff;
+  filter: brightness(1.05);
+}
+.landing .hero-buttons .button,
+.landing .order-summary .primary {
+  min-height: 56px;
+}
+.landing .order-summary .primary {
+  justify-content: center;
+}
+.landing .order-summary {
+  border-color: rgb(170 195 255 / 18%);
+}
+.landing .download-list a {
+  background: rgb(255 255 255 / 6%);
+  border-radius: 12px;
+}
+@media (max-width: 760px) {
+  .landing .glass {
+    background-image: var(--mobile-fill, var(--glass));
+  }
+}
+
+@media (forced-colors: active) {
+  .landing .glass,
+  .landing .builder-section,
+  .landing .apps-section {
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+  .landing .hero-art,
+  .landing .apps-art {
+    display: none;
+  }
+  .landing .hero {
+    min-height: 0;
+  }
+  .landing .button {
+    border: 1px solid ButtonText;
+  }
+  .landing .choice-card.chosen,
+  .landing .segmented .chosen,
+  .landing .location:not(.included):has(input:checked) {
+    border: 2px solid Highlight;
+  }
+}

@@ -1,0 +1,216 @@
+<script setup>
+import { computed } from 'vue'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import { CartIcon, UserIcon } from '@/components/icons'
+import { useI18n } from 'vue-i18n'
+import BaseButton from '@/components/base/BaseButton.vue'
+import { useAuth } from '@/stores/auth/session'
+import { useAccountStore } from '@/stores/account/overview'
+import { useDisplay } from '@/composables/useDisplay'
+
+const { t } = useI18n()
+const auth = useAuth()
+const account = useAccountStore()
+const { money } = useDisplay()
+const displayName = computed(() => {
+  const user = account.user || auth.user
+  return user?.first_name || user?.name?.split(' ')[0] || ''
+})
+</script>
+
+<template>
+  <div class="account-links">
+    <div v-if="$route.meta.cabinet && account.balance" class="header-balance">
+      <RouterLink to="/account/top-ups" class="balance-amount"
+        ><small>{{
+          t(account.balanceState === 'ready' ? 'balance' : 'lastKnownBalance')
+        }}</small
+        ><b>{{ money(account.balance) }}</b></RouterLink
+      ><RouterLink
+        to="/account/top-ups?fund=1"
+        class="balance-plus"
+        :aria-label="t('cab.addFunds')"
+        >+</RouterLink
+      >
+    </div>
+    <template v-if="$route.meta.cabinet && auth.loggedIn">
+      <RouterLink
+        class="header-cart"
+        to="/checkout"
+        :aria-label="
+          [t('cab.cart'), account.cartCount].filter(Boolean).join(' · ')
+        "
+        ><SvgIcon :icon="CartIcon" /><small
+          v-if="account.cartCount"
+          class="nav-count"
+          >{{ account.cartCount }}</small
+        ></RouterLink
+      >
+      <RouterLink
+        class="header-profile"
+        to="/account/profile"
+        :aria-label="
+          [displayName, t('cab.profile')].filter(Boolean).join(' · ')
+        "
+        ><span
+          aria-hidden="true"
+          class="avatar"
+          :data-initial="displayName.slice(0, 1)"
+          ><SvgIcon v-if="!displayName" :icon="UserIcon" /></span
+        >{{ displayName || t('cab.profile') }}</RouterLink
+      >
+    </template>
+    <BaseButton
+      v-else-if="auth.loggedIn"
+      variant="plain"
+      class="account-action register"
+      to="/account"
+    >
+      {{ t('account') }}
+    </BaseButton>
+    <template v-else>
+      <BaseButton variant="plain" class="account-action" to="/login">
+        {{ t('signIn') }}
+      </BaseButton>
+      <BaseButton
+        variant="plain"
+        class="account-action register"
+        to="/register"
+      >
+        {{ t('register') }}
+      </BaseButton>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.header-balance {
+  display: grid;
+  line-height: 1.15;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff0b;
+}
+.header-balance small {
+  font-size: 0.68rem;
+}
+.account-links {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+.account-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 18px;
+  background: transparent;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.account-action:hover {
+  background-color: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+.register {
+  min-height: 46px;
+  padding-inline: 20px;
+  background: var(--brand-blue);
+  box-shadow: var(--brand-highlight);
+}
+.register:hover {
+  background: linear-gradient(135deg, #3974f2, #1d46ce);
+}
+.header-balance {
+  position: relative;
+  padding-right: 48px;
+}
+.balance-plus {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 1.35rem;
+  background: var(--brand-blue);
+  border-radius: 10px;
+}
+.header-cart,
+.header-profile,
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.header-cart {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  background: #ffffff0b;
+  border-radius: 14px;
+}
+.header-profile {
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.avatar[data-initial]:not([data-initial=''])::before {
+  content: attr(data-initial);
+}
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b80fa, #20c9c6);
+  color: #fff;
+}
+@media (max-width: 820px) {
+  .header-profile {
+    display: none;
+  }
+  .header-balance {
+    min-height: 40px;
+    align-content: center;
+  }
+  .header-balance small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .header-cart {
+    width: 40px;
+    height: 40px;
+  }
+}
+.header-cart {
+  position: relative;
+}
+.header-cart .nav-count {
+  position: absolute;
+  right: -5px;
+  top: -6px;
+}
+.balance-amount {
+  display: grid;
+  align-content: center;
+  min-height: 32px;
+}
+.header-balance {
+  padding-left: 14px;
+}
+.balance-plus {
+  color: white;
+  min-width: 34px;
+  height: 34px;
+}
+</style>

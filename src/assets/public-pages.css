@@ -1,0 +1,94 @@
+.public-page {
+  padding: calc(
+      var(--header-inset) + var(--header-height) + clamp(32px, 3vw, 56px)
+    )
+    0 clamp(56px, 6.25vw, 120px);
+  min-height: 75vh;
+  background: #040816 var(--page-art, none) top center/cover no-repeat;
+}
+.public-heading {
+  margin-bottom: clamp(24px, 2.5vw, 46px);
+}
+.public-heading h1,
+.public-heading h2 {
+  margin: 18px 0 12px;
+  line-height: 1.04;
+}
+.public-heading h1 {
+  font-size: clamp(2.4rem, 4vw, 3.8rem);
+  font-weight: 730;
+}
+.public-heading h2 {
+  font-size: clamp(2rem, 3vw, 3.25rem);
+}
+.public-heading p {
+  max-width: 660px;
+  font-size: clamp(0.95rem, 1.3vw, 1.13rem);
+}
+.filter-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.filter-links .pill[aria-pressed='true'] {
+  background: #e8efff;
+  color: #112042;
+}
+.public-page .glass,
+.cabinet-frame .glass {
+  --glass: linear-gradient(130deg, rgb(17 33 67 / 92%), rgb(7 14 35 / 95%));
+}
+.app-frame:has(.auth-screen) {
+  background: #040816 url('/art/v2/login.webp') center/cover no-repeat;
+}
+.app-frame:has(.auth-screen.register) {
+  background-image: url('/art/v2/register.webp');
+}
+.auth-screen.inner {
+  background: none;
+  min-height: calc(100svh - 64px);
+  padding: calc(var(--header-inset) + var(--header-height) + 32px) 0 36px;
+  display: grid;
+  align-content: center;
+}
+.auth-screen .form-panel {
+  width: min(480px, calc(100% - 32px));
+  background: #0b1531 url('/art/v2/auth-panel.webp') center/100% 100%;
+}
+.auth-screen {
+  grid-template-columns: minmax(0, 1fr);
+}
+.auth-screen .form-panel {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.auth-screen .form-panel h1 {
+  font-size: clamp(1.7rem, 2.2vw, 1.9rem);
+  font-weight: 720;
+}
+.auth-screen .form-panel .primary {
+  min-height: 56px;
+}
+.auth-screen .base-input {
+  background: #ffffff09;
+  min-height: 50px;
+}
+.app-frame:has(.auth-screen) .site-footer {
+  background: transparent;
+}
+@media (forced-colors: active) {
+  .public-page,
+  .app-frame:has(.auth-screen) {
+    background: Canvas;
+  }
+}
+
+.verify-email .form-panel {
+  background-image: url('/art/v2/verify-panel.webp');
+}
+.payment-screen .form-panel {
+  width: min(520px, calc(100% - 32px));
+  background-image: url('/art/v2/payment-panel.webp');
+}

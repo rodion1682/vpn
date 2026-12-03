@@ -1,0 +1,343 @@
+<script setup>
+import { useRoute, useRouter } from 'vue-router'
+import { computed, ref, shallowRef, watch } from 'vue'
+import OrderHistory from './OrderHistory.vue'
+import { useSiteSettings } from '@/stores/content/siteSettings'
+import { useAccountStore } from '@/stores/account/overview'
+import { useDisplay } from '@/composables/useDisplay'
+import BaseButton from '@/components/base/BaseButton.vue'
+import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
+import BalanceHistory from './BalanceHistory.vue'
+import DepositHistory from './DepositHistory.vue'
+import TopUpDialog from '../../../features/billing/TopUpDialog.vue'
+const route = useRoute()
+const router = useRouter()
+function clearFundingQuery() {
+  if (!('fund' in route.query || 'amount' in route.query)) return
+  const { fund, amount, currency, ...query } = route.query
+  router.replace({ path: route.path, query, hash: route.hash })
+}
+const { t, money } = useDisplay(),
+  site = useSiteSettings(),
+  account = useAccountStore()
+const dialog = ref(null)
+const histories = [
+  { id: 'statement', title: 'Выписка', component: BalanceHistory },
+  { id: 'deposits', title: 'Пополнения', component: DepositHistory },
+  { id: 'orders', title: 'Заказы', component: OrderHistory },
+]
+const activeHistory = shallowRef(
+  histories.find(tab => tab.id === route.query.view) || histories[1],
+)
+const historyTabs = ref(null)
+function navigateHistory(event, index) {
+  const last = histories.length - 1
+  const destination = {
+    ArrowLeft: (index + last) % histories.length,
+    ArrowRight: (index + 1) % histories.length,
+    Home: 0,
+    End: last,
+  }[event.key]
+  if (destination == null) return
+  event.preventDefault()
+  activeHistory.value = histories[destination]
+  historyTabs.value.querySelectorAll('[role=tab]')[destination].focus()
+}
+const methods = computed(() =>
+  (site.settings?.payment_methods || []).filter(m => m.available !== false),
+)
+const unavailable = computed(() =>
+  (site.settings?.all_payment_methods || []).filter(
+    row => row.available === false,
+  ),
+)
+watch(
+  () => [
+    dialog.value,
+    route.query.amount,
+    route.query.currency,
+    route.query.fund,
+  ],
+  ([modal]) => {
+    if (modal && route.query.amount && route.query.currency)
+      modal.showModal(
+        {
+          amount: Number(route.query.amount),
+          currency: route.query.currency,
+        },
+        true,
+      )
+    else if (modal && route.query.fund === '1') modal.showModal()
+  },
+  { flush: 'post' },
+)
+</script>
+<template>
+  <div class="account-grid">
+    <section v-enter-view class="glass account-panel wallet-panel">
+      <img src="/art/v2/wallet.webp" alt="" width="230" height="230" />
+      <p class="funds-label">На балансе</p>
+      <p class="amount" v-if="account.balance">{{ money(account.balance) }}</p>
+      <BaseAsyncValue v-else :state="account.balanceState" /><small
+        v-if="account.balance && account.balanceState !== 'ready'"
+        >{{ t('lastKnownBalance') }}</small
+      >
+      <p>Подписка и докупки оплачиваются с баланса.</p>
+      <div class="topup-actions">
+        <BaseButton
+          v-if="methods.length && site.settings?.custom_top_up"
+          variant="primary"
+          @click="dialog.showModal()"
+          >{{ t('cab.addFunds') }}</BaseButton
+        >
+        <template v-if="methods.length"
+          ><BaseButton
+            v-for="preset in site.settings?.custom_top_up?.presets || []"
+            :key="preset.amount"
+            @click="dialog.showModal(preset)"
+            >{{ money(preset) }}</BaseButton
+          ></template
+        >
+      </div>
+      <p v-if="site.status === 'ready' && !methods.length">
+        {{ t('cab.noMethods') }}
+      </p>
+      <p v-for="row in unavailable" :key="row.code" class="muted">
+        {{ row.title }} · недоступен в этой валюте
+      </p>
+    </section>
+    <section
+      v-if="account.nextCharge || account.subscription"
+      v-enter-view
+      class="glass account-panel next-charge"
+    >
+      <h2 class="charge-heading">
+        <img src="/art/period.webp" alt="" width="50" height="50" />Ближайшее
+        списание
+      </h2>
+      <template v-if="account.nextCharge"
+        ><p>
+          {{
+            new Date(account.nextCharge.at).toLocaleDateString('ru', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })
+          }}
+        </p>
+        <strong class="amount">{{ money(account.nextCharge.amount) }}</strong>
+        <p v-if="account.nextCharge.covered" class="covered">
+          ✓ Баланса хватает<template
+            v-if="
+              account.balance?.currency ===
+                account.nextCharge.amount.currency &&
+              account.balance.amount >= account.nextCharge.amount.amount
+            "
+          >
+            · останется
+            {{
+              money({
+                ...account.balance,
+                amount:
+                  account.balance.amount - account.nextCharge.amount.amount,
+              })
+            }}</template
+          >
+        </p>
+        <p v-else-if="account.nextCharge.shortfall">
+          Не хватает {{ money(account.nextCharge.shortfall) }}
+        </p>
+      </template>
+      <p v-else>
+        {{
+          account.subscription.auto_renew
+            ? 'Автопродление включено.'
+            : 'Автопродление выключено.'
+        }}
+      </p>
+      <RouterLink to="/account/subscription"
+        >Настроить автопродление →</RouterLink
+      >
+    </section>
+  </div>
+  <section v-enter-view class="glass account-panel funds-history">
+    <div class="history-heading">
+      <h2>История</h2>
+      <div
+        ref="historyTabs"
+        role="tablist"
+        aria-label="История операций"
+        class="history-tabs"
+      >
+        <button
+          v-for="(tab, index) in histories"
+          :key="tab.id"
+          type="button"
+          role="tab"
+          :id="'history-tab-' + tab.id"
+          aria-controls="funds-history-content"
+          :aria-selected="activeHistory.id === tab.id"
+          :tabindex="activeHistory.id === tab.id ? 0 : -1"
+          @click="activeHistory = tab"
+          @keydown="navigateHistory($event, index)"
+        >
+          {{ tab.title }}
+        </button>
+      </div>
+    </div>
+    <div
+      id="funds-history-content"
+      role="tabpanel"
+      :aria-labelledby="'history-tab-' + activeHistory.id"
+      tabindex="0"
+    >
+      <KeepAlive><component :is="activeHistory.component" /></KeepAlive>
+    </div>
+  </section>
+  <TopUpDialog
+    ref="dialog"
+    @closed="clearFundingQuery"
+    :methods="methods"
+    :limits="site.settings?.custom_top_up"
+  />
+</template>
+<style scoped>
+.cabinet-main .wallet-panel {
+  background: #09152e url('/art/v2/funds-panel.webp') center/100% 100%;
+}
+.cabinet-main .next-charge {
+  background: #09152e url('/art/v2/next-charge.webp') center/100% 100%;
+}
+.wallet-panel img {
+  width: min(35%, 190px);
+  float: right;
+}
+.wallet-panel {
+  min-height: clamp(180px, 16vw, 270px);
+}
+.wallet-panel .amount {
+  font-size: clamp(2.4rem, 3.8vw, 3.8rem);
+  margin-block: 12px;
+}
+.topup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.next-charge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.next-charge a {
+  margin-top: auto;
+  padding-top: 18px;
+}
+.covered {
+  color: var(--cyan);
+}
+.history-heading,
+.history-tabs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.history-heading {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.history-heading h2 {
+  margin: 0;
+}
+.history-tabs button {
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: #151b2d;
+  border-radius: 12px;
+  min-height: 40px;
+  padding: 8px 14px;
+}
+.history-tabs button[aria-selected='true'] {
+  color: #0a1430;
+  background: #fff;
+}
+.funds-history :deep(#funds-history-content > section) {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+.funds-history :deep(#funds-history-content > section > h2),
+.funds-history :deep(#funds-history-content .balance-heading) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 480px) {
+  .history-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .history-tabs {
+    gap: 4px;
+  }
+  .history-tabs button {
+    font-size: 0.77rem;
+    padding-inline: 9px;
+  }
+}
+.charge-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wallet-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.wallet-panel img {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  top: -10px;
+  width: min(34%, 230px);
+  float: none;
+}
+.wallet-panel :is(p, .amount) {
+  max-width: 65%;
+}
+.wallet-panel .funds-label {
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+.wallet-panel .amount {
+  font-weight: 720;
+  line-height: 1.1;
+}
+.topup-actions {
+  margin-top: 22px;
+}
+.topup-actions .button {
+  margin: 0;
+}
+.cabinet-main .next-charge .covered {
+  color: #49ddcf;
+}
+.cabinet-main .next-charge .amount {
+  font-size: 1.9rem;
+}
+@media (min-width: 821px) {
+  .wallet-panel {
+    min-height: 297px;
+  }
+}
+</style>

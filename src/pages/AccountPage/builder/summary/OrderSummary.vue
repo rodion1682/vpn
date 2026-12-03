@@ -1,0 +1,138 @@
+<script setup>
+import PromoCodeField from '@/features/subscription/PromoCodeField.vue'
+import { apiFeatures } from '@/api/features'
+import { periodLabel } from '@/features/subscription/catalog'
+import BaseButton from '@/components/base/BaseButton.vue'
+import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
+import BaseLoadError from '@/components/base/BaseLoadError.vue'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import {
+  ArrowUpIcon,
+  ArrowUpRightIcon,
+  ArrowRightIcon,
+} from '@/components/icons/index.js'
+import { computed } from 'vue'
+import SubscriptionBreakdown from '@/features/subscription/SubscriptionBreakdown.vue'
+import { useDisplay } from '@/composables/useDisplay'
+import { useBuilder } from '@/features/subscription/builder'
+import { useCurrencyStore } from '@/stores/preferences/currency'
+import { scrollToSection } from '@/utils/sectionScroll'
+import { useAccountStore } from '@/stores/account/overview'
+import { useRouter } from 'vue-router'
+
+const { t, money, country } = useDisplay()
+const store = useBuilder()
+const currencyStore = useCurrencyStore()
+const router = useRouter()
+const account = useAccountStore()
+const balanceAfter = computed(() => {
+  const total = store.quote?.total
+  const funds = account.balance
+  return account.balanceState === 'ready' &&
+    total &&
+    funds?.currency === total.currency &&
+    funds.amount >= total.amount
+    ? money({ currency: total.currency, amount: funds.amount - total.amount })
+    : ''
+})
+const term = computed(() =>
+  store.sections.plans === 'ready' && store.plan ? periodLabel(store.plan) : '',
+)
+function edit(id) {
+  scrollToSection(document.getElementById(id), { center: true })
+}
+function checkout() {
+  if (!store.quote || !store.valid) return
+  sessionStorage.setItem(
+    'tunnel.checkout',
+    JSON.stringify({
+      config: store.config,
+      promoCode: store.promoCode,
+      currency: currencyStore.selectedCode,
+      total: store.quote.total,
+    }),
+  )
+  router.push('/checkout')
+}
+</script>
+<template>
+  <section
+    v-enter-view
+    id="summary"
+    aria-labelledby="summary-title"
+    class="glass order-summary"
+    tabindex="-1"
+  >
+    <div class="summary-heading">
+      <h3 id="summary-title">{{ t('sub') }}</h3>
+      <span v-if="term && currencyStore.selectedCode" class="summary-badge"
+        >{{ term }} · {{ currencyStore.selectedCode }}</span
+      >
+    </div>
+    <SubscriptionBreakdown @edit="edit" /><PromoCodeField
+      v-if="apiFeatures.promoCodes"
+      v-model="store.promoCode"
+      :invalid="store.invalidPromo"
+      :currency="currencyStore.selectedCode"
+    />
+    <p v-if="store.removed.length" class="notice" role="status">
+      {{ t('removed') }}: {{ store.removed.map(country).join(', ') }}
+    </p>
+    <div
+      class="order-total"
+      aria-live="polite"
+      :aria-busy="store.quoteState === 'loading'"
+    >
+      <span>{{ t('summaryTotal') }}</span>
+      <BaseLoadError
+        v-if="store.quoteState === 'error'"
+        @retry="store.retryQuote"
+      />
+      <strong v-else
+        ><BaseAsyncValue
+          :state="store.quoteState"
+          :value="store.quote && money(store.quote.total)"
+          width="5ch"
+      /></strong>
+    </div>
+    <BaseButton
+      variant="primary"
+      wide
+      :disabled="!store.quote"
+      @click="checkout"
+    >
+      {{
+        store.quote
+          ? t('buyFor', { price: money(store.quote.total) })
+          : t('buy')
+      }}
+      <SvgIcon :icon="ArrowRightIcon" />
+    </BaseButton>
+    <p class="fine">
+      {{
+        balanceAfter
+          ? 'С баланса · останется ' + balanceAfter
+          : t('balanceNote')
+      }}
+    </p>
+  </section>
+  <div class="mobile-total glass">
+    <BaseButton variant="plain" class="summary-link" @click="edit('summary')">
+      <small>{{ t('openSummary') }} <SvgIcon :icon="ArrowUpIcon" /></small
+      ><strong
+        ><BaseAsyncValue
+          :state="store.quoteState"
+          :value="store.quote && money(store.quote.total)"
+          width="5ch"
+      /></strong>
+    </BaseButton>
+    <BaseButton
+      variant="primary"
+      small
+      :disabled="!store.quote"
+      @click="checkout"
+    >
+      {{ t('buy') }} <SvgIcon :icon="ArrowUpRightIcon" />
+    </BaseButton>
+  </div>
+</template>

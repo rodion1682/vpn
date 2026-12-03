@@ -1,0 +1,76 @@
+import { defineStore } from 'pinia'
+import { api } from '@/api/client'
+import { fetchBalance, lastBalance } from '@/api/balance'
+
+export const useAccountStore = defineStore('account-overview', {
+  state: () => ({
+    user: null,
+    cartCount: null,
+    subscription: null,
+    balance: null,
+    balanceCurrency: '',
+    nextCharge: null,
+    balanceState: 'loading',
+    state: 'loading',
+  }),
+  actions: {
+    async loadCartCount(currency, signal) {
+      this.cartCount = null
+      try {
+        const cart = await api('/cart', {
+          currency,
+          signal,
+          privateRequest: true,
+        })
+        if (!signal.aborted) this.cartCount = cart.items?.length ?? null
+      } catch {
+        if (!signal.aborted) this.cartCount = null
+      }
+    },
+    async loadBalance(currency, signal) {
+      this.balanceCurrency = currency
+      this.balance = lastBalance(currency)
+      this.nextCharge = null
+      this.balanceState = 'loading'
+      try {
+        const funds = await fetchBalance(currency, signal)
+        if (signal.aborted || this.balanceCurrency !== currency) return
+        this.balance = funds.balance
+        this.nextCharge = funds.next_charge
+        this.balanceState = 'ready'
+      } catch {
+        if (!signal.aborted && this.balanceCurrency === currency)
+          this.balanceState = 'error'
+      }
+    },
+    async load(currency, signal) {
+      this.state = 'loading'
+      const opts = {
+        privateRequest: true,
+        currency,
+        signal,
+      }
+      try {
+        const [user, subscription] = await Promise.all([
+          api('/me', opts),
+          api('/subscription', opts).catch(error => {
+            if (error.code === 'subscription_not_found') return null
+            throw error
+          }),
+        ])
+        if (signal.aborted) return
+        this.user = user
+        this.subscription =
+          subscription?.traffic_package_mb != null
+            ? {
+                ...subscription,
+                traffic_package_gb: subscription.traffic_package_mb / 1024,
+              }
+            : subscription
+        this.state = 'ready'
+      } catch {
+        if (!signal.aborted) this.state = 'error'
+      }
+    },
+  },
+})

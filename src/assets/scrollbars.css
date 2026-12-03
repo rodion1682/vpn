@@ -1,0 +1,33 @@
+/* Use native scrollbars so wheel, touch and keyboard input keep their platform behavior. */
+:root {
+  --scrollbar-track: #0e1929;
+  --scrollbar-thumb: #6386a1;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+* {
+  scrollbar-width: thin;
+}
+@supports not ((scrollbar-width: thin) and (scrollbar-color: red blue)) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 6px;
+    background: var(--scrollbar-thumb);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #8ab3c9;
+  }
+}
+@media (forced-colors: active) {
+  :root {
+    scrollbar-color: auto;
+  }
+  * {
+    scrollbar-width: auto;
+  }
+}
