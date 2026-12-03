@@ -1,5 +1,5 @@
 import { catalogOptions, trafficPayload } from './catalog'
-import { api } from '@/api/client'
+import { useBuilderQuote } from './useBuilderQuote'
 import { referenceData } from '@/api/referenceData'
 import { useCurrencyStore } from '@/stores/preferences/currency'
 import { defineStore } from 'pinia'
@@ -40,17 +40,12 @@ export const useBuilder = defineStore('builder', () => {
     traffic_gb: draft.traffic_gb ?? null,
     location_ids: Array.isArray(draft.location_ids) ? draft.location_ids : [],
   })
-  const promoCode = ref('')
   const config = computed(() => {
     const { traffic_gb, ...rest } = choice
     return { ...rest, ...trafficPayload(traffic_gb, options.value) }
   })
   const removed = ref([])
-  const quote = ref(null)
-  const quoteState = ref('loading')
-  const invalidPromo = ref(false)
   const revision = ref(0)
-  const quoteRevision = ref(0)
   const ready = computed(() =>
     Object.values(sections).every(value => value === 'ready'),
   )
@@ -76,6 +71,14 @@ export const useBuilder = defineStore('builder', () => {
       choice.device_limit &&
       choice.traffic_gb,
   )
+
+  const selection = computed(() => JSON.stringify(choice))
+  const quoteAvailability = computed(() => {
+    if (valid.value) return 'ready'
+    return Object.values(sections).includes('loading')
+      ? 'loading'
+      : 'unavailable'
+  })
 
   function reconcileLocations() {
     const allowed = locations.value.filter(
@@ -169,53 +172,15 @@ export const useBuilder = defineStore('builder', () => {
   }
 
   watch(
-    () => [
-      JSON.stringify(choice),
-      currencyStore.selectedCode,
-      valid.value,
-      Object.values(sections).includes('loading'),
-      quoteRevision.value,
-      promoCode.value,
-    ],
-    ([selection, currency, enabled, loadingCatalog], _, onCleanup) => {
-      quote.value = null
-      invalidPromo.value = false
-      quoteState.value = enabled || loadingCatalog ? 'loading' : 'unavailable'
-      if (!enabled) return
-      sessionStorage.setItem('tunnel.selection', selection)
-      const controller = new AbortController()
-      const timer = setTimeout(
-        () => loadSubscriptionQuote(currency, controller.signal),
-        240,
-      )
-      onCleanup(() => {
-        clearTimeout(timer)
-        controller.abort()
-      })
+    [selection, valid],
+    ([serialized, isValid]) => {
+      if (isValid) sessionStorage.setItem('tunnel.selection', serialized)
     },
     { immediate: true, flush: 'sync' },
   )
 
-  async function loadSubscriptionQuote(currency, signal) {
-    try {
-      const result = await api('/catalog/quote', {
-        method: 'POST',
-        body: {
-          ...config.value,
-          ...(promoCode.value ? { promo_code: promoCode.value } : {}),
-        },
-        currency,
-        signal,
-      })
-      if (signal.aborted) return
-      quote.value = result
-      quoteState.value = 'ready'
-    } catch (error) {
-      if (signal.aborted) return
-      quoteState.value = 'error'
-      invalidPromo.value = error.fields?.includes('promo_code') ?? false
-    }
-  }
+  const { promoCode, quote, quoteState, invalidPromo, retryQuote } =
+    useBuilderQuote({ selection, config, availability: quoteAvailability })
 
   return {
     promoCode,
@@ -239,6 +204,6 @@ export const useBuilder = defineStore('builder', () => {
       if (currencyStore.status === 'error') currencyStore.loadCurrencies()
       else if (Object.values(sections).includes('error')) revision.value++
     },
-    retryQuote: () => quoteRevision.value++,
+    retryQuote,
   }
 })
