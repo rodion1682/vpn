@@ -10,9 +10,9 @@ import {
   UserIcon,
   LogoutIcon,
 } from '@/components/icons'
-import CabinetLogout from './CabinetLogout.vue'
+import CabinetLogout from './components/CabinetLogout.vue'
 import HeaderPreferences from '@/components/layout/HeaderPreferences.vue'
-import { cabinetNav } from '../cabinetNav'
+import { cabinetNav } from './cabinetNav'
 import { useAccountStore } from '@/stores/account/overview'
 import { useAuth } from '@/stores/auth/session'
 

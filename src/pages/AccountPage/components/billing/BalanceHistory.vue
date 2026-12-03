@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useAccountResource } from '../composables/useAccountResource'
+import { useAccountResource } from '../../composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BasePagination from '@/components/base/BasePagination.vue'

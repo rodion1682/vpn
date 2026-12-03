@@ -49,8 +49,7 @@ export const router = createRouter({
         {
           path: 'buy',
           name: 'buy',
-          component: () =>
-            import('./pages/AccountPage/builder/PlanBuilder.vue'),
+          component: () => import('./pages/AccountPage/PlanBuilder.vue'),
         },
         {
           path: '/checkout',
@@ -60,8 +59,7 @@ export const router = createRouter({
         {
           path: 'more',
           name: 'more',
-          component: () =>
-            import('./pages/AccountPage/components/CabinetMore.vue'),
+          component: () => import('./pages/AccountPage/CabinetMore.vue'),
         },
         ...[
           'connect',

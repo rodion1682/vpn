@@ -2,13 +2,13 @@
 import { useDisplay } from '@/composables/useDisplay'
 import { useBuilder } from '@/features/subscription/builder'
 import CustomTrafficInput from '@/features/subscription/CustomTrafficInput.vue'
-import PeriodOptions from './PeriodOptions.vue'
-import TierOptions from './TierOptions.vue'
-import LimitOptions from './LimitOptions.vue'
-import LocationsBlock from './locations/LocationsBlock.vue'
+import PeriodOptions from './components/builder/PeriodOptions.vue'
+import TierOptions from './components/builder/TierOptions.vue'
+import LimitOptions from './components/builder/LimitOptions.vue'
+import LocationsBlock from './components/builder/locations/LocationsBlock.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { InfoIcon } from '@/components/icons'
-import OrderSummary from './summary/OrderSummary.vue'
+import OrderSummary from './components/builder/summary/OrderSummary.vue'
 
 const { t } = useDisplay()
 const store = useBuilder()

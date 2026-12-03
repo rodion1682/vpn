@@ -9,7 +9,7 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
 import BalanceHistory from './BalanceHistory.vue'
 import DepositHistory from './DepositHistory.vue'
-import TopUpDialog from '../../../features/billing/TopUpDialog.vue'
+import TopUpDialog from '../../../../features/billing/TopUpDialog.vue'
 
 const route = useRoute()
 const router = useRouter()

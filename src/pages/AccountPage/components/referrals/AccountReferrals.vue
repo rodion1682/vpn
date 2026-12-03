@@ -6,7 +6,7 @@ import { useDisplay } from '@/composables/useDisplay'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CopyIcon, LinkIcon, TagIcon } from '@/components/icons'
 import { ref } from 'vue'
-import { useAccountResource } from '../composables/useAccountResource'
+import { useAccountResource } from '../../composables/useAccountResource'
 
 function displayDate(value) {
   return new Date(value).toLocaleDateString('ru', {

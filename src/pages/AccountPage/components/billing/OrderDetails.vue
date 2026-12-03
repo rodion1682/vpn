@@ -1,5 +1,5 @@
 <script setup>
-import { useAccountResource } from '../composables/useAccountResource'
+import { useAccountResource } from '../../composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import { trafficLabel } from '@/features/subscription/catalog'

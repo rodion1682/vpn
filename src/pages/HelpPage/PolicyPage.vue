@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import MissingPage from '@/pages/MissingPage/MissingPage.vue'
-import { policyBlocks } from './policyBlocks'
+import { policyBlocks } from './utils/policyBlocks'
 import PolicyText from './components/PolicyText.vue'
 import { usePagesStore } from '@/stores/content/pages'
 
