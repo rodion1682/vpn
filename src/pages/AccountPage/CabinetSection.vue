@@ -4,7 +4,6 @@ import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/account/overview'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
-import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 import CabinetLogout from './components/CabinetLogout.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { LogoutIcon } from '@/components/icons'
@@ -15,59 +14,61 @@ import AccountReferrals from './components/referrals/AccountReferrals.vue'
 import AccountProfile from './components/profile/AccountProfile.vue'
 import AccountTopUps from './components/billing/AccountTopUps.vue'
 import AccountSubscription from './components/subscription/AccountSubscription.vue'
-import AddOnCard from './components/subscription/AddOnCard.vue'
+import AccountCountries from './components/subscription/AccountCountries.vue'
 
 const props = defineProps({ section: { type: String, required: true } })
 
-const { t, country } = useDisplay()
+const { t } = useDisplay()
 const account = useAccountStore()
 
 const key = computed(() =>
   props.section === 'top-ups' ? 'topups' : props.section,
 )
 const subtitle = computed(() => {
-  const sub = account.subscription
-  if (props.section === 'connect' && sub?.device_limit)
-    return (
-      t('cabinetPage.deviceLink') +
-      ' ' +
-      sub.device_limit +
-      (' ' + t('cabinetPage.simultaneous'))
-    )
-  if (props.section === 'subscription' && sub?.expires_at) {
-    const end = new Date(sub.expires_at).toLocaleDateString('ru', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    })
-    return [
-      sub.tier && sub.tier[0].toUpperCase() + sub.tier.slice(1),
-      t(sub.status) + (' ' + t('topUp.to') + ' ') + end,
-      sub.days_left != null &&
-        t('cabinetPage.remaining') + ' ' + t('cab.days', sub.days_left),
-    ]
-      .filter(Boolean)
-      .join(' · ')
+  const { subscription, user } = account
+  if (props.section === 'connect' && subscription?.device_limit) {
+    return t('cabinetPage.deviceLink', { limit: subscription.device_limit })
   }
-  if (props.section === 'profile' && account.user) {
-    const user = account.user
-    const name =
-      [user.first_name, user.last_name].filter(Boolean).join(' ') || user.name
-    const joined =
-      user.created_at &&
-      t('cabinetPage.memberSince') +
-        ' ' +
-        new Date(user.created_at).toLocaleDateString('ru', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        })
-    return [name, user.email, joined].filter(Boolean).join(' · ')
+  if (props.section === 'subscription' && subscription?.expires_at) {
+    return subscriptionSubtitle(subscription)
   }
+  if (props.section === 'profile' && user) return profileSubtitle(user)
   return t('cab.' + key.value + 'Hint')
 })
 
 const purchaseCompleted = window.history.state?.purchaseCompleted === true
+
+function formatDate(value) {
+  return new Date(value).toLocaleDateString('ru', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
+function subscriptionSubtitle(subscription) {
+  const { tier, status, expires_at, days_left } = subscription
+  const plan = tier && tier[0].toUpperCase() + tier.slice(1)
+  const expiry = t('cabinetPage.subscriptionEnds', {
+    status: t(status),
+    date: formatDate(expires_at),
+  })
+  const remaining =
+    days_left != null &&
+    t('cabinetPage.remaining', {
+      days: t('cab.days', days_left),
+    })
+  return [plan, expiry, remaining].filter(Boolean).join(' · ')
+}
+
+function profileSubtitle(user) {
+  const name =
+    [user.first_name, user.last_name].filter(Boolean).join(' ') || user.name
+  const joined =
+    user.created_at &&
+    t('cabinetPage.memberSince', { date: formatDate(user.created_at) })
+  return [name, user.email, joined].filter(Boolean).join(' · ')
+}
 </script>
 <template>
   <p
@@ -114,38 +115,7 @@ const purchaseCompleted = window.history.state?.purchaseCompleted === true
     <ClientConnection v-if="account.subscription.status === 'active'" open />
     <p v-else>{{ t(account.subscription.status) }}</p>
   </div>
-  <AddOnCard
-    v-else-if="section === 'countries'"
-    kind="add_locations"
-    class="country-management"
-  >
-    <section v-enter-view class="glass account-panel">
-      <h2>
-        <img src="/art/v2/countries-icon.webp" alt="" width="42" height="42" />
-        {{ t('cabinetPage.myCountries') }}
-        {{ account.subscription.locations?.length ?? 0 }}
-      </h2>
-      <div class="account-locations">
-        <div
-          v-for="row in account.subscription.locations"
-          :key="row.id"
-          class="glass"
-        >
-          <BaseCountryFlag :code="row.country_code" />
-          <div>
-            <b>{{ country(row) }}</b>
-            <small>{{ row.city }}</small>
-          </div>
-          <small class="country-origin">{{
-            row.is_included ? t('prices.included') : t('cabinetPage.purchased')
-          }}</small>
-        </div>
-      </div>
-      <p v-if="!account.subscription.locations?.length">
-        {{ t('noSelection') }}
-      </p>
-    </section>
-  </AddOnCard>
+  <AccountCountries v-else-if="section === 'countries'" />
 </template>
 
 <style scoped>

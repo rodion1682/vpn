@@ -640,10 +640,10 @@
     "activation": "После оплаты ссылка и QR-код появятся в разделе «Подключение»."
   },
   "cabinetPage": {
-    "deviceLink": "Одна ссылка для всех устройств — до",
-    "simultaneous": "одновременно.",
-    "remaining": "осталось",
-    "memberSince": "аккаунт с",
+    "deviceLink": "Одна ссылка для всех устройств — до {limit} одновременно.",
+    "subscriptionEnds": "{status} до {date}",
+    "remaining": "осталось {days}",
+    "memberSince": "аккаунт с {date}",
     "purchaseSuccess": "Покупка прошла успешно. Ниже доступны ссылка и QR-код для подключения.",
     "logout": "Выйти из аккаунта",
     "myCountries": "Мои страны ·",
