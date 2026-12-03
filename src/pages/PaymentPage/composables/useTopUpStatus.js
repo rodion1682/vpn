@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { ref, watch, onWatcherCleanup } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
 import { fetchBalance } from '@/api/balance'
@@ -23,38 +23,40 @@ export function useTopUpStatus() {
     pending: 'pending',
   }
 
-  watch(
-    () => [
-      route.query.top_up_id,
-      route.query.type,
-      currencyStore.status,
-      currencyStore.selectedCode,
-      revision.value,
-    ],
-    ([id, type, currencyStatus, currency], _, onCleanup) => {
-      resetPayment(currencyStatus)
-      if (currencyStatus !== 'ready') return
-      if (
-        type !== 'topup' ||
-        typeof id !== 'string' ||
-        !/^[a-f0-9-]{36}$/i.test(id)
-      ) {
-        state.value = 'invalid'
-        return
-      }
-      return startPaymentPolling(id, currency, onCleanup)
-    },
-    { immediate: true },
-  )
+  watch(paymentRequest, refreshPayment, { immediate: true })
 
-  function startPaymentPolling(id, currency, onCleanup) {
+  function paymentRequest() {
+    return {
+      id: route.query.top_up_id,
+      type: route.query.type,
+      currencyStatus: currencyStore.status,
+      currency: currencyStore.selectedCode,
+      revision: revision.value,
+    }
+  }
+
+  function refreshPayment({ id, type, currencyStatus, currency }) {
+    resetPayment(currencyStatus)
+    if (currencyStatus !== 'ready') return
+    if (
+      type !== 'topup' ||
+      typeof id !== 'string' ||
+      !/^[a-f0-9-]{36}$/i.test(id)
+    ) {
+      state.value = 'invalid'
+      return
+    }
+    return startPaymentPolling(id, currency)
+  }
+
+  function startPaymentPolling(id, currency) {
     const controller = new AbortController()
     const poll = {
       timer: null,
       deadline: Date.now() + pollDuration,
       signal: controller.signal,
     }
-    onCleanup(() => {
+    onWatcherCleanup(() => {
       clearTimeout(poll.timer)
       controller.abort()
     })

@@ -1,4 +1,5 @@
-import { ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { ref, watch, onWatcherCleanup } from 'vue'
 import { api } from '@/api/client'
 import { useCurrencyStore } from '@/stores/preferences/currency'
 
@@ -12,7 +13,7 @@ function isPayableTotal(total, currency) {
 }
 
 export function useBuilderQuote({ selection, config, availability }) {
-  const currencyStore = useCurrencyStore()
+  const { selectedCode } = storeToRefs(useCurrencyStore())
   const promoCode = ref('')
   const quote = ref(null)
   const quoteState = ref('loading')
@@ -20,31 +21,30 @@ export function useBuilderQuote({ selection, config, availability }) {
   const revision = ref(0)
 
   watch(
-    [
-      availability,
-      () => currencyStore.selectedCode,
-      promoCode,
-      selection,
-      revision,
-    ],
-    ([status, currency, code], _, onCleanup) => {
-      quote.value = null
-      invalidPromo.value = false
-      quoteState.value = status === 'unavailable' ? 'unavailable' : 'loading'
-      if (status !== 'ready') return
-
-      const controller = new AbortController()
-      const timer = setTimeout(
-        () => loadQuote(currency, code, controller.signal),
-        240,
-      )
-      onCleanup(() => {
-        clearTimeout(timer)
-        controller.abort()
-      })
-    },
+    [availability, selectedCode, promoCode, selection, revision],
+    scheduleQuote,
     { immediate: true, flush: 'sync' },
   )
+
+  function scheduleQuote() {
+    quote.value = null
+    invalidPromo.value = false
+    quoteState.value =
+      availability.value === 'unavailable' ? 'unavailable' : 'loading'
+    if (availability.value !== 'ready') return
+
+    const currency = selectedCode.value
+    const code = promoCode.value
+    const controller = new AbortController()
+    const timer = setTimeout(
+      () => loadQuote(currency, code, controller.signal),
+      240,
+    )
+    onWatcherCleanup(() => {
+      clearTimeout(timer)
+      controller.abort()
+    })
+  }
 
   async function loadQuote(currency, code, signal) {
     try {

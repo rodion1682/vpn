@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { ref, watch, onWatcherCleanup, toValue } from 'vue'
 import { api } from '@/api/client'
 
 export function useOrderQuote(item, currency) {
@@ -6,24 +6,29 @@ export function useOrderQuote(item, currency) {
   const state = ref('idle')
   const revision = ref(0)
 
-  watch(
-    [item, currency, revision],
-    ([selection, code], _, onCleanup) => {
-      quote.value = null
-      state.value = selection && code ? 'loading' : 'idle'
-      if (!selection || !code) return
-      const controller = new AbortController()
-      const timer = setTimeout(
-        () => loadOrderQuote(selection, code, controller.signal),
-        240,
-      )
-      onCleanup(() => {
-        clearTimeout(timer)
-        controller.abort()
-      })
-    },
-    { immediate: true, deep: true, flush: 'sync' },
-  )
+  watch([item, currency, revision], scheduleOrderQuote, {
+    immediate: true,
+    deep: true,
+    flush: 'sync',
+  })
+
+  function scheduleOrderQuote() {
+    const selection = toValue(item)
+    const code = toValue(currency)
+    quote.value = null
+    state.value = selection && code ? 'loading' : 'idle'
+    if (!selection || !code) return
+
+    const controller = new AbortController()
+    const timer = setTimeout(
+      () => loadOrderQuote(selection, code, controller.signal),
+      240,
+    )
+    onWatcherCleanup(() => {
+      clearTimeout(timer)
+      controller.abort()
+    })
+  }
 
   async function loadOrderQuote(selection, code, signal) {
     try {

@@ -3,7 +3,7 @@ import { useBuilderQuote } from './useBuilderQuote'
 import { referenceData } from '@/api/referenceData'
 import { useCurrencyStore } from '@/stores/preferences/currency'
 import { defineStore } from 'pinia'
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch, onWatcherCleanup } from 'vue'
 
 function savedSelection() {
   try {
@@ -108,23 +108,29 @@ export const useBuilder = defineStore('builder', () => {
       : [...choice.location_ids, row.id]
   }
 
-  watch(
-    () => [currencyStore.selectedCode, currencyStore.status, revision.value],
-    ([currency, currencyStatus], _, onCleanup) => {
-      const sectionNames = Object.keys(sections)
-      for (const section of sectionNames)
-        sections[section] = currencyStatus === 'error' ? 'error' : 'loading'
-      if (currencyStatus !== 'ready') return
-      const controller = new AbortController()
-      onCleanup(() => controller.abort())
-      return Promise.all(
-        sectionNames.map(section =>
-          loadCatalogSection(section, currency, controller.signal),
-        ),
-      )
-    },
-    { immediate: true, flush: 'sync' },
-  )
+  watch(catalogRequest, refreshCatalog, { immediate: true, flush: 'sync' })
+
+  function catalogRequest() {
+    return {
+      currency: currencyStore.selectedCode,
+      status: currencyStore.status,
+      revision: revision.value,
+    }
+  }
+
+  function refreshCatalog({ currency, status }) {
+    const sectionNames = Object.keys(sections)
+    for (const section of sectionNames)
+      sections[section] = status === 'error' ? 'error' : 'loading'
+    if (status !== 'ready') return
+    const controller = new AbortController()
+    onWatcherCleanup(() => controller.abort())
+    return Promise.all(
+      sectionNames.map(section =>
+        loadCatalogSection(section, currency, controller.signal),
+      ),
+    )
+  }
 
   async function loadCatalogSection(section, currency, signal) {
     try {
@@ -171,13 +177,14 @@ export const useBuilder = defineStore('builder', () => {
     )
   }
 
-  watch(
-    [selection, valid],
-    ([serialized, isValid]) => {
-      if (isValid) sessionStorage.setItem('tunnel.selection', serialized)
-    },
-    { immediate: true, flush: 'sync' },
-  )
+  watch([selection, valid], saveValidSelection, {
+    immediate: true,
+    flush: 'sync',
+  })
+
+  function saveValidSelection() {
+    if (valid.value) sessionStorage.setItem('tunnel.selection', selection.value)
+  }
 
   const { promoCode, quote, quoteState, invalidPromo, retryQuote } =
     useBuilderQuote({ selection, config, availability: quoteAvailability })

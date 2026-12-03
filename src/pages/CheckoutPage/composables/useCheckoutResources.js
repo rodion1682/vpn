@@ -1,4 +1,5 @@
-import { onScopeDispose, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { onScopeDispose, ref, watch, onWatcherCleanup } from 'vue'
 import { api, sessionToken } from '@/api/client'
 import { fetchBalance } from '@/api/balance'
 import { useAccountStore } from '@/stores/account/overview'
@@ -11,6 +12,7 @@ import {
 
 export function useCheckoutResources(currencyStore) {
   const account = useAccountStore()
+  const { selectedCode, status: currencyStatus } = storeToRefs(currencyStore)
   const cart = ref(null)
   const balance = ref(null)
   const userId = ref('')
@@ -21,23 +23,25 @@ export function useCheckoutResources(currencyStore) {
   const revision = ref(0)
   let disposed = false
 
-  watch(cart, basket => {
+  watch(cart, updateCartCount)
+
+  function updateCartCount(basket) {
     account.cartCount = basket?.items?.length ?? null
+  }
+
+  watch([currencyStatus, selectedCode, revision], refreshCheckout, {
+    immediate: true,
   })
 
-  watch(
-    [() => currencyStore.status, () => currencyStore.selectedCode, revision],
-    ([currencyStatus, currency], _, onCleanup) => {
-      state.value = currencyStatus === 'error' ? 'error' : 'loading'
-      shortfall.value = null
-      if (currencyStatus !== 'ready') return
+  function refreshCheckout() {
+    state.value = currencyStatus.value === 'error' ? 'error' : 'loading'
+    shortfall.value = null
+    if (currencyStatus.value !== 'ready') return
 
-      const controller = new AbortController()
-      onCleanup(() => controller.abort())
-      return loadCheckout(currency, controller.signal)
-    },
-    { immediate: true },
-  )
+    const controller = new AbortController()
+    onWatcherCleanup(() => controller.abort())
+    return loadCheckout(selectedCode.value, controller.signal)
+  }
 
   function sessionIsCurrent(owner) {
     return !disposed && owner === sessionToken()
