@@ -17,7 +17,7 @@ import {
 
 const { t, locale } = useDisplay()
 const account = useAccountStore()
-const { data, state, retry } = useAccountResource(() => '/subscription/devices')
+const { data, state, retry } = useAccountResource('/subscription/devices')
 
 const used = computed(() =>
   state.value === 'ready'

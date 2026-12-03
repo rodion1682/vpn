@@ -8,7 +8,7 @@ import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CopyIcon } from '@/components/icons'
 
 const { money } = useDisplay()
-const { data, state, retry } = useAccountResource(() => '/referral')
+const { data, state, retry } = useAccountResource('/referral')
 const code = ref(null)
 const copied = ref(false)
 

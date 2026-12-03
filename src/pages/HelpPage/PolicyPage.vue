@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onWatcherCleanup } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api/client'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
@@ -21,17 +21,16 @@ const page = ref(null)
 const state = ref('loading')
 const revision = ref(0)
 
-watch(
-  () => [route.params.slug, revision.value],
-  ([slug], _, onCleanup) => {
-    const controller = new AbortController()
-    onCleanup(() => controller.abort())
-    return loadPolicy(slug, controller.signal)
-  },
-  { immediate: true },
-)
+watch(policyRequest, loadPolicy, { immediate: true })
 
-async function loadPolicy(slug, signal) {
+function policyRequest() {
+  return { slug: route.params.slug, revision: revision.value }
+}
+
+async function loadPolicy({ slug }) {
+  const controller = new AbortController()
+  onWatcherCleanup(() => controller.abort())
+  const { signal } = controller
   state.value = 'loading'
   try {
     const response = await api('/static-pages/' + encodeURIComponent(slug), {

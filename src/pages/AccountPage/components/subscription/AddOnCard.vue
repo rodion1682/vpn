@@ -10,7 +10,14 @@ import { regionName } from '@/features/subscription/regions'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CheckIcon, LockIcon } from '@/components/icons'
 import RenewalOptions from './RenewalOptions.vue'
-import { computed, ref, watch, onScopeDispose, nextTick } from 'vue'
+import {
+  computed,
+  ref,
+  watch,
+  onScopeDispose,
+  nextTick,
+  onWatcherCleanup,
+} from 'vue'
 import { useRouter } from 'vue-router'
 import { api, sessionToken } from '@/api/client'
 import { referenceData } from '@/api/referenceData'
@@ -83,23 +90,25 @@ const endpoint = computed(() =>
       : 'options',
 )
 
-watch(
-  () => [
-    currency.selectedCode,
-    currency.status,
-    endpoint.value,
-    revision.value,
-  ],
-  ([code, currencyStatus, section], _, onCleanup) => {
-    resetSelection()
-    status.value = currencyStatus === 'error' ? 'error' : 'loading'
-    if (currencyStatus !== 'ready') return
-    const controller = new AbortController()
-    onCleanup(() => controller.abort())
-    return loadCatalog(section, code, controller.signal)
-  },
-  { immediate: true },
-)
+watch(catalogRequest, refreshCatalog, { immediate: true })
+
+function catalogRequest() {
+  return {
+    code: currency.selectedCode,
+    currencyStatus: currency.status,
+    section: endpoint.value,
+    revision: revision.value,
+  }
+}
+
+function refreshCatalog({ code, currencyStatus, section }) {
+  resetSelection()
+  status.value = currencyStatus === 'error' ? 'error' : 'loading'
+  if (currencyStatus !== 'ready') return
+  const controller = new AbortController()
+  onWatcherCleanup(() => controller.abort())
+  return loadCatalog(section, code, controller.signal)
+}
 
 function resetSelection() {
   choice.value = null
@@ -134,15 +143,14 @@ const options = computed(() =>
   }),
 )
 
-watch(
-  options,
-  rows =>
-    emit(
-      'available',
-      rows.some(o => !o.locked),
-    ),
-  { immediate: true },
-)
+watch(options, reportAvailability, { immediate: true })
+
+function reportAvailability(rows) {
+  emit(
+    'available',
+    rows.some(row => !row.locked),
+  )
+}
 
 const visible = computed(() =>
   options.value.filter(

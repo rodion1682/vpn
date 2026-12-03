@@ -70,12 +70,11 @@ const slots = computed(() => {
 
 const selectedDay = ref('')
 
-watch(
-  () => data.value?.daily,
-  () => {
-    selectedDay.value = ''
-  },
-)
+watch(() => data.value?.daily, clearSelectedDay)
+
+function clearSelectedDay() {
+  selectedDay.value = ''
+}
 
 function dayAmount(bytes) {
   return bytes >= 1024 ** 3

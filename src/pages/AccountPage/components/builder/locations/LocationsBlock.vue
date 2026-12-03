@@ -18,9 +18,11 @@ const query = ref('')
 const region = ref('')
 const expanded = ref(false)
 
-watch([region, query], () => {
+watch([region, query], collapseLocations)
+
+function collapseLocations() {
   expanded.value = false
-})
+}
 
 const regions = computed(() => [
   ...new Set(store.locations.map(locationRegion).filter(Boolean)),

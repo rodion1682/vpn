@@ -12,16 +12,15 @@ const busy = ref(false)
 const failed = ref(false)
 let controller
 
-watch(
-  () => props.currency,
-  () => {
-    controller?.abort()
-    busy.value = false
-    active.value = ''
-    input.value = ''
-    failed.value = false
-  },
-)
+watch(() => props.currency, resetPromoCode)
+
+function resetPromoCode() {
+  controller?.abort()
+  busy.value = false
+  active.value = ''
+  input.value = ''
+  failed.value = false
+}
 
 onScopeDispose(() => controller?.abort())
 

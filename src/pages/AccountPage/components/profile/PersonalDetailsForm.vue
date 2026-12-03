@@ -1,4 +1,5 @@
 <script setup>
+import { storeToRefs } from 'pinia'
 import { ref, watch } from 'vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -13,21 +14,18 @@ const props = defineProps({
 })
 
 const { t } = useDisplay()
-const account = useAccountStore()
+const { user } = storeToRefs(useAccountStore())
 const firstName = ref('')
 const lastName = ref('')
 
-watch(
-  () => account.user,
-  user => {
-    if (user) {
-      const [given, ...rest] = (user.name || '').trim().split(/\s+/)
-      firstName.value = user.first_name ?? given
-      lastName.value = user.last_name ?? rest.join(' ')
-    }
-  },
-  { immediate: true },
-)
+watch(user, fillNameFields, { immediate: true })
+
+function fillNameFields(profile) {
+  if (!profile) return
+  const [given, ...rest] = (profile.name || '').trim().split(/\s+/)
+  firstName.value = profile.first_name ?? given
+  lastName.value = profile.last_name ?? rest.join(' ')
+}
 
 function submit() {
   return props.save('profile', {

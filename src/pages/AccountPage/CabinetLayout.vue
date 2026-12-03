@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch, onScopeDispose } from 'vue'
+import { computed, watch, onScopeDispose, onWatcherCleanup } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDisplay } from '@/composables/useDisplay'
 import { useCurrencyStore } from '@/stores/preferences/currency'
@@ -26,20 +26,26 @@ const moreSection = computed(
 
 let requestSignal
 
-watch(
-  () => [currency.status, currency.selectedCode, route.name === 'checkout'],
-  ([status, code, checkout], _, onCleanup) => {
-    if (status !== 'ready' || checkout) {
-      showCachedBalance(code, status)
-      return
-    }
-    const controller = new AbortController()
-    requestSignal = controller.signal
-    onCleanup(() => controller.abort())
-    return loadOverview(code, controller.signal)
-  },
-  { immediate: true },
-)
+watch(overviewRequest, refreshOverview, { immediate: true })
+
+function overviewRequest() {
+  return {
+    currencyStatus: currency.status,
+    currencyCode: currency.selectedCode,
+    routeName: route.name,
+  }
+}
+
+function refreshOverview({ currencyStatus, currencyCode, routeName }) {
+  if (currencyStatus !== 'ready' || routeName === 'checkout') {
+    showCachedBalance(currencyCode, currencyStatus)
+    return
+  }
+  const controller = new AbortController()
+  requestSignal = controller.signal
+  onWatcherCleanup(() => controller.abort())
+  return loadOverview(currencyCode, controller.signal)
+}
 
 function showCachedBalance(code, currencyStatus) {
   const status = currencyStatus === 'error' ? 'error' : 'loading'

@@ -2,7 +2,7 @@
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import { referenceData } from '@/api/referenceData'
 import { periodLabel } from '@/features/subscription/catalog'
-import { computed, ref, watch, onScopeDispose } from 'vue'
+import { computed, ref, watch, onScopeDispose, onWatcherCleanup } from 'vue'
 import { api, sessionToken } from '@/api/client'
 import { useAccountStore } from '@/stores/account/overview'
 import { useCurrencyStore } from '@/stores/preferences/currency'
@@ -27,17 +27,19 @@ const sub = computed(() => account.subscription)
 const plans = ref([])
 const period = ref('')
 
-watch(
-  () => [currency.selectedCode, sub.value?.id],
-  ([code, id], _, onCleanup) => {
-    plans.value = []
-    if (!id || !code) return
-    const controller = new AbortController()
-    onCleanup(() => controller.abort())
-    return loadRenewalPlans(code, controller.signal)
-  },
-  { immediate: true },
-)
+watch(renewalRequest, refreshRenewalPlans, { immediate: true })
+
+function renewalRequest() {
+  return { currencyCode: currency.selectedCode, subscriptionId: sub.value?.id }
+}
+
+function refreshRenewalPlans({ currencyCode, subscriptionId }) {
+  plans.value = []
+  if (!subscriptionId || !currencyCode) return
+  const controller = new AbortController()
+  onWatcherCleanup(() => controller.abort())
+  return loadRenewalPlans(currencyCode, controller.signal)
+}
 
 async function loadRenewalPlans(code, signal) {
   try {

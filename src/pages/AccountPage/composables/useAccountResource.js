@@ -1,21 +1,24 @@
 import { storeToRefs } from 'pinia'
-import { ref, watch, onWatcherCleanup, toValue } from 'vue'
+import { ref, watch, onWatcherCleanup, toRef } from 'vue'
 import { api } from '@/api/client'
 import { useCurrencyStore } from '@/stores/preferences/currency'
 
 export function useAccountResource(endpoint) {
   const currency = useCurrencyStore()
   const { selectedCode, status: currencyStatus } = storeToRefs(currency)
+  const resourcePath = toRef(endpoint)
   const data = ref(null)
   const state = ref('loading')
-  const revision = ref(0)
+  const retryCount = ref(0)
 
-  watch([endpoint, selectedCode, currencyStatus, revision], refreshResource, {
-    immediate: true,
-  })
+  watch(
+    [resourcePath, selectedCode, currencyStatus, retryCount],
+    refreshResource,
+    { immediate: true },
+  )
 
   function refreshResource() {
-    const path = toValue(endpoint)
+    const path = resourcePath.value
     data.value = null
     state.value = currencyStatus.value === 'error' ? 'error' : 'loading'
     if (!path || currencyStatus.value !== 'ready') return
@@ -43,7 +46,7 @@ export function useAccountResource(endpoint) {
 
   function retry() {
     if (currency.status === 'error') return currency.loadCurrencies()
-    revision.value++
+    retryCount.value++
   }
 
   return { data, state, retry }

@@ -58,21 +58,23 @@ onScopeDispose(() => {
   live = false
 })
 
-watch(
-  () => [
-    currency.value,
-    props.limits?.min_amount?.amount,
-    props.limits?.max_amount?.amount,
-    props.methods,
-  ],
-  () => {
-    amount.value = suggestedAmount()
-    method.value = props.methods[0]?.code || ''
-    message.value = ''
-    invalid.value = []
-  },
-  { immediate: true },
-)
+watch(paymentOptions, resetPaymentFields, { immediate: true })
+
+function paymentOptions() {
+  return {
+    currency: currency.value,
+    minimum: props.limits?.min_amount?.amount,
+    maximum: props.limits?.max_amount?.amount,
+    methods: props.methods,
+  }
+}
+
+function resetPaymentFields() {
+  amount.value = suggestedAmount()
+  method.value = props.methods[0]?.code || ''
+  message.value = ''
+  invalid.value = []
+}
 
 function showModal(initial = null, isShortfall = false) {
   suggested.value = initial

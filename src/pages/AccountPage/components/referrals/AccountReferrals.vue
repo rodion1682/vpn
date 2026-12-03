@@ -19,7 +19,7 @@ const { t, money } = useDisplay()
 const copied = ref('')
 const codeInput = ref(null)
 const linkInput = ref(null)
-const { data, state, retry } = useAccountResource(() => '/referral')
+const { data, state, retry } = useAccountResource('/referral')
 const rewardLabels = {
   pending: t('referralsPage.pending'),
   credited: t('referralsPage.credited'),

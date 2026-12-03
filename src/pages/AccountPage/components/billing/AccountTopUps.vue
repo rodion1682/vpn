@@ -60,26 +60,19 @@ const unavailable = computed(() =>
   ),
 )
 
-watch(
-  () => [
-    dialog.value,
-    route.query.amount,
-    route.query.currency,
-    route.query.fund,
-  ],
-  ([modal]) => {
-    if (modal && route.query.amount && route.query.currency)
-      modal.showModal(
-        {
-          amount: Number(route.query.amount),
-          currency: route.query.currency,
-        },
-        true,
-      )
-    else if (modal && route.query.fund === '1') modal.showModal()
-  },
-  { flush: 'post' },
-)
+watch(fundingRequest, openRequestedTopUp, { flush: 'post' })
+
+function fundingRequest() {
+  const { amount, currency, fund } = route.query
+  return { modal: dialog.value, amount, currency, fund }
+}
+
+function openRequestedTopUp({ modal, amount, currency, fund }) {
+  if (!modal) return
+  if (amount && currency)
+    modal.showModal({ amount: Number(amount), currency }, true)
+  else if (fund === '1') modal.showModal()
+}
 </script>
 <template>
   <div class="account-grid">

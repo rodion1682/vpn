@@ -64,19 +64,18 @@ const canTopUp = computed(() =>
   Boolean(site.settings?.custom_top_up && methods.value.length),
 )
 
-watch(
-  [shortfall, topUp, canTopUp],
-  ([missing, dialog, available]) => {
-    if (!missing) {
-      shownShortfall = null
-      return
-    }
-    if (!dialog || !available || shownShortfall === missing) return
-    dialog.showModal(missing, true)
-    shownShortfall = missing
-  },
-  { flush: 'post' },
-)
+watch([shortfall, topUp, canTopUp], showShortfallDialog, { flush: 'post' })
+
+function showShortfallDialog() {
+  const missing = shortfall.value
+  if (!missing) {
+    shownShortfall = null
+    return
+  }
+  if (!topUp.value || !canTopUp.value || shownShortfall === missing) return
+  topUp.value.showModal(missing, true)
+  shownShortfall = missing
+}
 </script>
 
 <template>

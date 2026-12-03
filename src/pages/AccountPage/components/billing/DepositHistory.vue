@@ -59,7 +59,7 @@ const endpoint = computed(() =>
     : '/balance/transactions?page=' + page.value + '&type=top_up',
 )
 
-const { state, data, retry } = useAccountResource(() => endpoint.value)
+const { state, data, retry } = useAccountResource(endpoint)
 </script>
 <template>
   <section v-enter-view class="glass account-panel">

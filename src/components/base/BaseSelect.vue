@@ -101,12 +101,11 @@ function handleKey(event) {
   else choose(active.value)
 }
 
-watch(
-  () => props.options,
-  () => {
-    open.value = false
-  },
-)
+watch(() => props.options, closeList)
+
+function closeList() {
+  open.value = false
+}
 </script>
 <template>
   <div class="base-select">

@@ -3,7 +3,7 @@ import OrderDetails from './OrderDetails.vue'
 import { apiFeatures } from '@/api/features'
 import InvoiceDownload from '@/features/billing/InvoiceDownload.vue'
 import BasePagination from '@/components/base/BasePagination.vue'
-import { ref, watch } from 'vue'
+import { ref, watch, onWatcherCleanup } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { api } from '@/api/client'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
@@ -15,17 +15,16 @@ const revision = ref(0)
 const orders = ref(null)
 const orderState = ref('loading')
 
-watch(
-  () => [page.value, revision.value],
-  ([pageNumber], _, onCleanup) => {
-    const controller = new AbortController()
-    onCleanup(() => controller.abort())
-    return loadOrders(pageNumber, controller.signal)
-  },
-  { immediate: true },
-)
+watch(orderHistoryRequest, loadOrders, { immediate: true })
 
-async function loadOrders(pageNumber, signal) {
+function orderHistoryRequest() {
+  return { pageNumber: page.value, revision: revision.value }
+}
+
+async function loadOrders({ pageNumber }) {
+  const controller = new AbortController()
+  onWatcherCleanup(() => controller.abort())
+  const { signal } = controller
   orderState.value = 'loading'
   try {
     const result = await api('/orders?page=' + pageNumber, {

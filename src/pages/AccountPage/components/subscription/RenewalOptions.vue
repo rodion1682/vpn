@@ -1,10 +1,11 @@
 <script setup>
+import { storeToRefs } from 'pinia'
 import {
   catalogOptions,
   trafficPayload,
   trafficLabel,
 } from '@/features/subscription/catalog'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onWatcherCleanup } from 'vue'
 import { referenceData } from '@/api/referenceData'
 import { useDisplay } from '@/composables/useDisplay'
 import { useCurrencyStore } from '@/stores/preferences/currency'
@@ -18,7 +19,7 @@ import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 const emit = defineEmits(['change'])
 
 const account = useAccountStore()
-const currency = useCurrencyStore()
+const { selectedCode } = storeToRefs(useCurrencyStore())
 const { t, country, money } = useDisplay()
 const catalog = ref(null)
 const status = ref('loading')
@@ -70,31 +71,27 @@ const packages = computed(() =>
     })),
 )
 
-watch(
-  sub,
-  value => {
-    if (!value) return
-    tier.value = value.tier
-    devices.value = value.device_limit
-    traffic.value = value.traffic_package_gb
-    selected.value = extras.value.map(row => row.id)
-  },
-  { immediate: true },
-)
-watch(
-  [() => currency.selectedCode, revision],
-  ([code], _, onCleanup) => {
-    const controller = new AbortController()
-    onCleanup(() => controller.abort())
-    return loadRenewalOptions(code, controller.signal)
-  },
-  { immediate: true },
-)
+watch(sub, restoreSubscriptionOptions, { immediate: true })
+watch([selectedCode, revision], loadRenewalOptions, { immediate: true })
+watch([tier, devices, traffic, selected, allowed], reportRenewalChanges, {
+  immediate: true,
+})
 
-async function loadRenewalOptions(code, signal) {
+function restoreSubscriptionOptions(subscription) {
+  if (!subscription) return
+  tier.value = subscription.tier
+  devices.value = subscription.device_limit
+  traffic.value = subscription.traffic_package_gb
+  selected.value = extras.value.map(row => row.id)
+}
+
+async function loadRenewalOptions() {
+  const controller = new AbortController()
+  onWatcherCleanup(() => controller.abort())
+  const { signal } = controller
   status.value = 'loading'
   try {
-    const result = await referenceData('/catalog/options', code)
+    const result = await referenceData('/catalog/options', selectedCode.value)
     if (signal.aborted) return
     catalog.value = catalogOptions(result)
     status.value = 'ready'
@@ -102,13 +99,10 @@ async function loadRenewalOptions(code, signal) {
     if (!signal.aborted) status.value = 'error'
   }
 }
-watch(
-  [tier, devices, traffic, selected, allowed],
-  () => {
-    if (sub.value) emit('change', renewalChanges(sub.value))
-  },
-  { immediate: true },
-)
+
+function reportRenewalChanges() {
+  if (sub.value) emit('change', renewalChanges(sub.value))
+}
 
 function renewalChanges(subscription) {
   const changes = {}
