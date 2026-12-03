@@ -9,15 +9,9 @@ import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseAmountInput from '@/components/base/BaseAmountInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 
-import BaseRadio from '@/components/base/BaseRadio.vue'
+import PaymentMethodOptions from './PaymentMethodOptions.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
-import {
-  BoltIcon,
-  CloseIcon,
-  CreditCardIcon,
-  InfoIcon,
-  LockIcon,
-} from '@/components/icons'
+import { CloseIcon, InfoIcon, LockIcon } from '@/components/icons'
 const emit = defineEmits(['closed'])
 const props = defineProps({
   methods: { type: Array, required: true },
@@ -257,30 +251,11 @@ async function submit() {
           </p>
         </div>
         <template v-if="limits && methods.length">
-          <fieldset class="method-list">
-            <legend>Способ оплаты</legend>
-            <BaseRadio
-              v-for="m in methods"
-              :key="m.code"
-              v-model="method"
-              name="topup-method"
-              :value="m.code"
-              class="method-option"
-              :disabled="busy"
-            >
-              <span class="radio-marker" aria-hidden="true"></span
-              ><span class="method-icon"
-                ><SvgIcon :icon="m.code === 'sbp' ? BoltIcon : CreditCardIcon"
-              /></span>
-              <span
-                ><b>{{ m.code === 'card' ? 'Банковская карта' : m.title }}</b
-                ><small v-if="m.code === 'sbp'">Через приложение банка</small
-                ><small v-else-if="m.code === 'card'"
-                  >На странице платёжной системы</small
-                ></span
-              >
-            </BaseRadio>
-          </fieldset>
+          <PaymentMethodOptions
+            v-model="method"
+            :methods="methods"
+            :busy="busy"
+          />
           <p v-if="message" role="status">{{ t(message) }}</p>
           <BaseButton type="submit" variant="primary" wide :disabled="busy"
             >{{ t(busy ? 'loading' : 'cab.toPayment')
@@ -328,8 +303,7 @@ dialog::backdrop {
   line-height: 1.15;
   letter-spacing: -0.04em;
 }
-.close-topup,
-.method-icon {
+.close-topup {
   display: grid;
   place-items: center;
   flex: none;
@@ -395,8 +369,7 @@ fieldset {
 .topup-presets button[aria-pressed='true'] {
   border-color: #759bf2;
 }
-.currency-field,
-.method-list {
+.currency-field {
   display: grid;
   gap: 8px;
   font-size: 0.875rem;
@@ -407,44 +380,6 @@ fieldset {
   border: 1px solid var(--line);
   border-radius: 14px;
   text-transform: capitalize;
-}
-.method-list legend {
-  margin-bottom: 8px;
-}
-.method-option {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 16px;
-  min-height: 64px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #ffffff0b;
-  cursor: pointer;
-}
-.method-option.chosen {
-  border-color: #577fc1;
-  background: linear-gradient(115deg, #182e56, #0a1f2c);
-}
-.method-option:focus-within {
-  outline: 2px solid #82aaff;
-  outline-offset: 2px;
-}
-.radio-marker {
-  width: 22px;
-  height: 22px;
-  border: 2px solid #7d89a4;
-  border-radius: 50%;
-  flex: none;
-}
-.chosen .radio-marker {
-  border-color: #8faeff;
-  background: radial-gradient(circle, #82a6ff 0 42%, transparent 46%);
-}
-.method-option small {
-  display: block;
-  color: #a3b2ce;
-  font-size: 0.76rem;
 }
 .payment-note {
   display: flex;

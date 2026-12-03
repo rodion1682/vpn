@@ -1,91 +1,56 @@
 <script setup>
-import SvgIcon from '@/components/icons/SvgIcon.vue'
-import { InfoIcon } from '@/components/icons'
-import DeleteAccount from './DeleteAccount.vue'
-import { ref, watch } from 'vue'
-import { useAccountStore } from '@/stores/account/overview'
+import { ref } from 'vue'
 import { api, sessionToken } from '@/api/client'
-import { useDisplay } from '@/composables/useDisplay'
-import BaseInput from '@/components/base/BaseInput.vue'
-import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
-const { t, money } = useDisplay(),
-  account = useAccountStore()
-const firstName = ref(''),
-  lastName = ref(''),
-  newEmail = ref(''),
-  emailPassword = ref(''),
-  current = ref(''),
-  password = ref(''),
-  repeat = ref('')
-const checkPassword = ref(false)
-const busy = ref(''),
-  feedback = ref(''),
-  activeForm = ref(''),
-  fields = ref([])
-watch(
-  () => account.user,
-  user => {
-    if (user) {
-      const [given, ...rest] = (user.name || '').trim().split(/\s+/)
-      firstName.value = user.first_name ?? given
-      lastName.value = user.last_name ?? rest.join(' ')
-    }
-  },
-  { immediate: true },
-)
-async function save(form) {
-  if (busy.value) return
+import BaseButton from '@/components/base/BaseButton.vue'
+import { useDisplay } from '@/composables/useDisplay'
+import { useAccountStore } from '@/stores/account/overview'
+import PersonalDetailsForm from './PersonalDetailsForm.vue'
+import ChangeEmailForm from './ChangeEmailForm.vue'
+import ChangePasswordForm from './ChangePasswordForm.vue'
+import DeleteAccount from './DeleteAccount.vue'
+
+const account = useAccountStore()
+const { t, money } = useDisplay()
+const activeForm = ref('')
+const busy = ref(false)
+const feedback = ref('')
+const fields = ref([])
+
+function showMismatch() {
+  activeForm.value = 'password'
+  feedback.value = 'mismatch'
+  fields.value = ['password_confirmation']
+}
+
+async function save(form, body) {
+  if (busy.value) return false
+  const owner = sessionToken()
   activeForm.value = form
+  busy.value = true
   fields.value = []
   feedback.value = ''
-  if (form === 'password' && password.value !== repeat.value) {
-    feedback.value = 'mismatch'
-    fields.value = ['password_confirmation']
-    return
-  }
-  const owner = sessionToken()
-  busy.value = form
-  const path = form === 'profile' ? '/me' : '/me/' + form
-  const body =
-    form === 'profile'
-      ? {
-          name: [firstName.value, lastName.value].join(' '),
-          first_name: firstName.value,
-          last_name: lastName.value,
-          locale: 'ru',
-        }
-      : form === 'email'
-        ? { email: newEmail.value, password: emailPassword.value }
-        : {
-            current_password: current.value,
-            password: password.value,
-            password_confirmation: repeat.value,
-          }
   try {
+    const path = form === 'profile' ? '/me' : '/me/' + form
     const result = await api(path, {
       method: 'PATCH',
       privateRequest: true,
       body,
     })
-    if (owner !== sessionToken()) return
-    if (form === 'profile') account.user = result
-    if (form === 'email') {
-      emailPassword.value = ''
-      newEmail.value = ''
-      if (result?.email) account.user = result
-    }
-    if (form === 'password') {
-      current.value = password.value = repeat.value = ''
-      checkPassword.value = false
-    }
+    if (owner !== sessionToken()) return false
+    if (form === 'profile' || (form === 'email' && result?.email))
+      account.user = result
     feedback.value = 'cab.saved'
+    return true
   } catch (error) {
-    fields.value = error.fields || []
-    feedback.value =
-      error.code === 'validation_failed' ? 'validation_failed' : 'error'
+    if (owner === sessionToken()) {
+      fields.value = error.fields || []
+      feedback.value =
+        error.code === 'validation_failed' ? 'validation_failed' : 'error'
+    }
+    return false
   } finally {
-    busy.value = ''
+    busy.value = false
   }
 }
 </script>
@@ -94,39 +59,12 @@ async function save(form) {
     <BaseAsyncValue :state="account.state" />
   </section>
   <div v-else class="profile-grid">
-    <form
-      v-enter-view
-      class="glass account-panel"
-      @submit.prevent="save('profile')"
-    >
-      <h2 class="personal-heading">
-        <img src="/art/v2/person-icon.webp" width="48" height="48" alt="" />{{
-          t('cab.personal')
-        }}
-      </h2>
-      <div class="profile-names">
-        <BaseInput
-          v-model.trim="firstName"
-          required
-          :label="t('payer.first_name')"
-          autocomplete="given-name"
-          :maxlength="Math.max(0, 63 - lastName.length)"
-        />
-        <BaseInput
-          v-model.trim="lastName"
-          required
-          :label="t('payer.last_name')"
-          autocomplete="family-name"
-          :maxlength="Math.max(0, 63 - firstName.length)"
-        />
-      </div>
-      <BaseButton type="submit" variant="primary" :disabled="!!busy">{{
-        t('save')
-      }}</BaseButton>
-      <p v-if="activeForm === 'profile' && feedback" role="status">
-        {{ t(feedback) }}
-      </p>
-    </form>
+    <PersonalDetailsForm
+      :busy="busy"
+      :save="save"
+      :feedback="activeForm === 'profile' ? feedback : undefined"
+      :fields="activeForm === 'profile' ? fields : undefined"
+    />
     <section v-enter-view class="glass account-panel profile-funds">
       <img src="/art/v2/profile-art.webp" width="160" height="160" alt="" />
       <h2>{{ t('balance') }}</h2>
@@ -145,93 +83,19 @@ async function save(form) {
         >История операций →</RouterLink
       >
     </section>
-    <form
-      v-enter-view
-      class="glass account-panel"
-      @submit.prevent="save('email')"
-    >
-      <h2>Email</h2>
-      <div class="email-summary">
-        <b>{{ account.user.email }}</b><small
-          v-if="account.user.is_email_verified"
-          class="verified-email"
-          >Подтверждён</small
-        ><RouterLink
-          v-else-if="account.user.is_email_verified === false"
-          to="/verify-email"
-          >Подтвердить</RouterLink
-        >
-      </div>
-      <BaseInput
-        v-model.trim="newEmail"
-        type="email"
-        required
-        maxlength="255"
-        placeholder="name@example.com"
-        label="Новый email"
-        :aria-invalid="activeForm === 'email' && fields.includes('email')"
-        autocomplete="email"
-      /><BaseInput
-        v-model="emailPassword"
-        required
-        type="password"
-        label="Пароль от аккаунта"
-        placeholder="Для подтверждения"
-        autocomplete="current-password"
-      /><small class="email-hint"
-        ><SvgIcon :icon="InfoIcon" /> Пока новый адрес не подтверждён, покупки и
-        пополнение будут недоступны.</small
-      ><BaseButton variant="primary" type="submit" :disabled="!!busy"
-        >Сменить email</BaseButton
-      >
-      <p v-if="activeForm === 'email' && feedback" role="status">
-        {{ t(feedback) }}
-      </p>
-    </form>
-    <form
-      v-enter-view
-      class="glass account-panel"
-      @submit.prevent="save('password')"
-    >
-      <h2>Пароль</h2>
-      <BaseInput
-        v-model="current"
-        required
-        type="password"
-        :label="t('cab.currentPassword')"
-        autocomplete="current-password"
-      /><BaseInput
-        v-model="password"
-        required
-        type="password"
-        :label="t('cab.newPassword')"
-        autocomplete="new-password"
-        pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])\S{8,64}"
-        :hint="t('passwordHint')"
-        @blur="checkPassword = true"
-        @invalid="checkPassword = true"
-        :error="
-          checkPassword && password && password.length < 8
-            ? 'Минимум 8 символов'
-            : undefined
-        "
-      /><BaseInput
-        v-model="repeat"
-        required
-        type="password"
-        :label="t('repeat')"
-        placeholder="Ещё раз новый пароль"
-        autocomplete="new-password"
-        :aria-invalid="
-          activeForm === 'password' && fields.includes('password_confirmation')
-        "
-      /><BaseButton variant="primary" type="submit" :disabled="!!busy"
-        >Сменить пароль</BaseButton
-      >
-      <p v-if="activeForm === 'password' && feedback" role="status">
-        {{ t(feedback) }}
-      </p>
-    </form>
+    <ChangeEmailForm
+      :busy="busy"
+      :save="save"
+      :feedback="activeForm === 'email' ? feedback : undefined"
+      :fields="activeForm === 'email' ? fields : undefined"
+    />
+    <ChangePasswordForm
+      :busy="busy"
+      :save="save"
+      :feedback="activeForm === 'password' ? feedback : undefined"
+      :fields="activeForm === 'password' ? fields : undefined"
+      @mismatch="showMismatch"
+    />
   </div>
   <DeleteAccount v-if="account.user" />
 </template>
@@ -261,56 +125,11 @@ async function save(form) {
   }
 }
 
-.email-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 14px;
-  border-radius: 14px;
-  background: #ffffff0b;
-  overflow-wrap: anywhere;
-}
-.verified-email {
-  color: #49e0cb;
-  background: #103b43;
-  padding: 4px 8px;
-  border-radius: 12px;
-}
-
 .profile-grid > form:first-child {
   background: #09152e url('/art/v2/personal-panel.webp') center/100% 100%;
 }
 .profile-grid .profile-funds {
   background: #09152e url('/art/v2/profile-balance.webp') center/100% 100%;
-}
-.profile-names {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.profile-grid form .button {
-  justify-self: start;
-}
-@media (max-width: 500px) {
-  .profile-names {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.personal-heading,
-.email-hint {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.email-hint {
-  align-items: flex-start;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-.email-hint svg {
-  margin-top: 3px;
 }
 .profile-grid :deep(.base-input) {
   min-height: 52px;
@@ -327,13 +146,13 @@ async function save(form) {
 .profile-grid form {
   align-content: start;
 }
-.profile-grid form .button {
+.profile-grid form :deep(.button) {
   margin-top: 4px;
 }
-.profile-grid form:first-child .button {
+.profile-grid form:first-child :deep(.button) {
   margin-top: 16px;
 }
-.profile-grid h2 {
+.profile-grid :deep(h2) {
   margin-bottom: 0;
 }
 .profile-funds .amount {

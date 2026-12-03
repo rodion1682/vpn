@@ -1,0 +1,103 @@
+<script setup>
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { api } from '@/api/client'
+import { afterAuth } from '@/router'
+import { useAuth } from '@/stores/auth/session'
+import BaseButton from '@/components/base/BaseButton.vue'
+import BaseInput from '@/components/base/BaseInput.vue'
+import AuthFeedback from './AuthFeedback.vue'
+import AuthEmailField from './AuthEmailField.vue'
+import { useAuthSubmission } from '../composables/useAuthSubmission'
+import NewPasswordFields from './NewPasswordFields.vue'
+import TermsConsent from '@/components/help/TermsConsent.vue'
+
+const route = useRoute()
+const router = useRouter()
+const auth = useAuth()
+const email = ref(String(route.query.email || ''))
+const password = ref('')
+const confirmation = ref('')
+const firstName = ref('')
+const lastName = ref('')
+const termsAccepted = ref(false)
+const referralCode = ref(sessionStorage.getItem('tunnel.referral') || '')
+const { busy, invalid, message, reject, submit } = useAuthSubmission()
+
+function signup() {
+  return submit(async () => {
+    if (password.value !== confirmation.value)
+      return reject('mismatch', ['password_confirmation'])
+    if (!firstName.value || !lastName.value || !termsAccepted.value)
+      return reject('validation_failed')
+    const body = {
+      email: email.value,
+      password: password.value,
+      password_confirmation: confirmation.value,
+      first_name: firstName.value,
+      last_name: lastName.value,
+      name: [firstName.value, lastName.value].join(' '),
+      locale: 'ru',
+      terms_accepted: termsAccepted.value,
+    }
+    if (referralCode.value) body.referral_code = referralCode.value
+    const session = await api('/auth/register', { method: 'POST', body })
+    auth.accept(session)
+    sessionStorage.removeItem('tunnel.referral')
+    await router.replace(afterAuth(route.query.next))
+  })
+}
+</script>
+<template>
+  <form @submit.prevent="signup">
+    <div class="name-fields">
+      <BaseInput
+        v-model.trim="firstName"
+        required
+        name="first_name"
+        :aria-invalid="invalid.includes('first_name')"
+        autocomplete="given-name"
+        :maxlength="Math.max(0, 63 - lastName.length)"
+        :label="$t('payer.first_name')"
+      />
+      <BaseInput
+        v-model.trim="lastName"
+        required
+        name="last_name"
+        :aria-invalid="invalid.includes('last_name')"
+        autocomplete="family-name"
+        :maxlength="Math.max(0, 63 - firstName.length)"
+        :label="$t('payer.last_name')"
+      />
+    </div>
+    <AuthEmailField v-model="email" :invalid="invalid.includes('email')" />
+    <NewPasswordFields
+      v-model:password="password"
+      v-model:confirmation="confirmation"
+      :invalid="invalid"
+    />
+    <BaseInput
+      v-model.trim="referralCode"
+      name="referral_code"
+      maxlength="32"
+      :label="$t('v2.referral')"
+    />
+    <TermsConsent v-model="termsAccepted" />
+    <BaseButton variant="primary" type="submit" wide :disabled="busy">{{
+      $t(busy ? 'loading' : 'create')
+    }}</BaseButton>
+  </form>
+  <AuthFeedback :message="message" />
+</template>
+<style scoped>
+.name-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 370px) {
+  .name-fields {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

@@ -1,0 +1,93 @@
+<script setup>
+import { ref } from 'vue'
+import BaseInput from '@/components/base/BaseInput.vue'
+import BaseButton from '@/components/base/BaseButton.vue'
+import { useDisplay } from '@/composables/useDisplay'
+
+const props = defineProps({
+  busy: Boolean,
+  save: { type: Function, required: true },
+  feedback: String,
+  fields: { type: Array, default: () => [] },
+})
+const { t } = useDisplay()
+const current = ref('')
+const password = ref('')
+const repeat = ref('')
+const checkPassword = ref(false)
+const emit = defineEmits(['mismatch'])
+
+async function submit() {
+  if (password.value !== repeat.value) {
+    emit('mismatch')
+    return
+  }
+  if (
+    await props.save('password', {
+      current_password: current.value,
+      password: password.value,
+      password_confirmation: repeat.value,
+    })
+  ) {
+    current.value = ''
+    password.value = ''
+    repeat.value = ''
+    checkPassword.value = false
+  }
+}
+</script>
+<template>
+  <form v-enter-view class="glass account-panel" @submit.prevent="submit">
+    <h2>Пароль</h2>
+    <BaseInput
+      v-model="current"
+      :aria-describedby="
+        fields.includes('current_password')
+          ? 'profile-password-feedback'
+          : undefined
+      "
+      :aria-invalid="fields.includes('current_password')"
+      required
+      type="password"
+      :label="t('cab.currentPassword')"
+      autocomplete="current-password"
+    /><BaseInput
+      v-model="password"
+      :aria-describedby="
+        fields.includes('password') ? 'profile-password-feedback' : undefined
+      "
+      :aria-invalid="fields.includes('password')"
+      required
+      type="password"
+      :label="t('cab.newPassword')"
+      autocomplete="new-password"
+      pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])\S{8,64}"
+      :hint="t('passwordHint')"
+      @blur="checkPassword = true"
+      @invalid="checkPassword = true"
+      :error="
+        checkPassword && password && password.length < 8
+          ? 'Минимум 8 символов'
+          : undefined
+      "
+    /><BaseInput
+      v-model="repeat"
+      :aria-describedby="
+        fields.includes('password_confirmation')
+          ? 'profile-password-feedback'
+          : undefined
+      "
+      required
+      type="password"
+      :label="t('repeat')"
+      placeholder="Ещё раз новый пароль"
+      autocomplete="new-password"
+      :aria-invalid="fields.includes('password_confirmation')"
+    /><BaseButton variant="primary" type="submit" :disabled="busy"
+      >Сменить пароль</BaseButton
+    >
+    <p v-if="feedback" id="profile-password-feedback" role="status">
+      {{ t(feedback) }}
+    </p>
+  </form>
+</template>
