@@ -73,6 +73,15 @@ async function copyCode() {
   align-items: center;
   gap: 12px;
 }
+.invite-card h2 {
+  font-size: 1.24rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.invite-card h2 img {
+  width: 60px;
+  margin: -10px 0 -8px -8px;
+}
 .invite-code {
   padding: 5px 5px 5px 14px;
   border: 1px solid var(--line);

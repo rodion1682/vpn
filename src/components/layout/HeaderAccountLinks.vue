@@ -176,9 +176,17 @@ const displayName = computed(() => {
   .header-profile {
     display: none;
   }
-  .header-balance {
+  .account-links .header-balance {
+    padding: 3px 44px 3px 12px;
     min-height: 40px;
     align-content: center;
+    font-size: 0.875rem;
+    background: linear-gradient(115deg, #162e4f, #15294cba);
+    box-shadow: inset 0 1px #ffffff18;
+  }
+  .header-balance .balance-plus {
+    min-width: 32px;
+    height: 32px;
   }
   .header-balance small {
     position: absolute;
@@ -190,6 +198,7 @@ const displayName = computed(() => {
   .header-cart {
     width: 40px;
     height: 40px;
+    background: linear-gradient(120deg, #182f4b, #0d1a31ce);
   }
 }
 .header-cart {

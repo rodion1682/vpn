@@ -1,5 +1,5 @@
 import {
-  OverviewIcon,
+  CabinetGridIcon,
   CartIcon,
   ShoppingBagIcon,
   LinkIcon,
@@ -10,11 +10,11 @@ import {
   WalletIcon,
   GiftIcon,
   UserIcon,
-  MenuIcon,
+  MoreIcon,
 } from '@/components/icons'
 
 export const cabinetNav = [
-  { path: '/account', key: 'overview', icon: OverviewIcon },
+  { path: '/account', key: 'overview', icon: CabinetGridIcon },
   { path: '/account/buy', key: 'buy', icon: ShoppingBagIcon },
   { path: '/account/connect', key: 'connect', icon: LinkIcon },
   { path: '/account/countries', key: 'countries', icon: GlobeIcon },
@@ -29,5 +29,5 @@ export const cabinetNav = [
 export const mobileNav = [
   ...cabinetNav.slice(0, 3),
   cabinetNav[8],
-  { path: '/account/more', key: 'more', icon: MenuIcon },
+  { path: '/account/more', key: 'more', icon: MoreIcon },
 ]

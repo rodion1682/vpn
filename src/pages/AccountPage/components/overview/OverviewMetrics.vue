@@ -60,7 +60,13 @@ const availableTraffic = computed(() =>
             :code="row.country_code"
           />
         </div>
-        <small class="metric-note"
+        <small class="metric-note compact-detail">{{
+          t('overviewCounts.countrySummary', {
+            included,
+            extra: (sub.locations?.length ?? 0) - included,
+          })
+        }}</small>
+        <small class="metric-note full-detail"
           >{{ t('overviewCounts.base') }} {{ included }}<br />{{
             t('overviewCounts.purchased')
           }}
@@ -91,12 +97,27 @@ const availableTraffic = computed(() =>
         <small
           v-if="sub.devices_count != null && sub.device_limit != null"
           class="metric-note"
-          >{{ t('overviewCounts.freeSlots') }}
-          {{ Math.max(0, sub.device_limit - sub.devices_count) }}</small
         >
+          <span class="full-detail"
+            >{{
+              t('overviewCounts.deviceOccupancy', {
+                used: sub.devices_count,
+                total: sub.device_limit,
+              })
+            }}<br
+          /></span>
+          {{
+            t('overviewCounts.slotsAvailable', {
+              count: Math.max(0, sub.device_limit - sub.devices_count),
+            })
+          }}
+        </small>
       </template>
       <template v-else-if="key === 'traffic'">
-        <b>{{
+        <b v-if="used !== null" class="compact-detail"
+          >{{ used }} / {{ trafficLabel(sub.traffic_package_gb) }}</b
+        >
+        <b :class="{ 'full-detail': used !== null }">{{
           used === null
             ? trafficLabel(sub.traffic_package_gb)
             : used +
@@ -110,13 +131,24 @@ const availableTraffic = computed(() =>
           :aria-label="t('traffic')"
         />
         <small v-if="availableTraffic" class="metric-note"
-          >{{ t('cab.available') }} {{ availableTraffic }}</small
+          >{{ t('cab.available') }} {{ availableTraffic
+          }}<span v-if="sub.traffic?.resets_at" class="full-detail"
+            ><br />{{
+              t('overviewCounts.trafficReset', {
+                date: new Date(sub.traffic.resets_at).toLocaleDateString(
+                  locale,
+                  { day: 'numeric', month: 'long' },
+                ),
+              })
+            }}</span
+          ></small
         >
       </template>
       <template v-else>
-        <b>{{
+        <b class="full-detail">{{
           sub.status === 'active' ? t('cab.linkActive') : t(sub.status)
         }}</b>
+        <b class="compact-detail">{{ t(sub.status) }}</b>
         <div v-if="sub.status === 'active'" class="client-tags">
           <span>Happ</span>
           <span>Hiddify</span>
@@ -134,82 +166,56 @@ const availableTraffic = computed(() =>
   margin: 24px 0;
 }
 .overview-tiles a {
-  padding: clamp(12px, 1.2vw, 20px);
-  min-height: clamp(135px, 11vw, 214px);
-  background: linear-gradient(140deg, #132647dd, #080d21);
+  min-width: 0;
+  min-height: 224px;
+  padding: clamp(14px, 1.15vw, 22px);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #0b1120ed, #04091cef);
 }
 .overview-tiles a > div:first-child {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
+  font-size: 0.9375rem;
   font-weight: 600;
+  color: #c1cde3;
 }
-.overview-tiles img {
-  width: clamp(28px, 3vw, 52px);
+.overview-tiles a > div:first-child > img {
+  flex: none;
+  width: 52px;
+  margin: -8px 0 -8px -8px;
 }
 .overview-tiles div small {
   margin-left: auto;
 }
 .overview-tiles b {
   display: block;
-  font-size: clamp(1.15rem, 1.4vw, 1.6rem);
-  margin: 10px 0;
+  font-size: clamp(1.15rem, 1.4vw, 1.675rem);
+  margin: 10px 0 14px;
+  line-height: 1.2;
 }
 .tile-flags {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
 }
-.tile-flags :deep(img) {
-  width: 23px;
-  border-radius: 50%;
-  height: 23px;
-  object-fit: cover;
+.tile-flags :deep(.country-flag) {
+  --flag-size: 30px;
+  border: 2px solid #131929;
 }
-.overview-tiles progress {
-  width: 100%;
-  height: 6px;
-  accent-color: #2ed2c3;
-}
-@media (max-width: 1050px) {
-  .overview-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 440px) {
-  .overview-tiles {
-    gap: 8px;
-  }
-  .overview-tiles a {
-    min-width: 0;
-    padding: 12px 10px;
-  }
-  .overview-tiles a > div:first-child {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    font-size: 0.85rem;
-  }
-  .overview-tiles a > div:first-child img {
-    grid-column: 1 / -1;
-  }
-  .overview-tiles span {
-    overflow-wrap: anywhere;
-  }
-}
-.overview-tiles a {
-  background: linear-gradient(145deg, #0b1120ed, #04091cef);
-  border-radius: 24px;
-  min-height: 224px;
+.tile-flags :deep(.country-flag + .country-flag) {
+  margin-left: -1px;
 }
 .overview-tiles .metric-note {
   display: block;
-  color: #a6b5d1;
-  font-size: 0.81rem;
   margin-top: 12px;
+  color: #a6b5d1;
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 .device-segments,
 .client-tags {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
 }
@@ -224,6 +230,7 @@ const availableTraffic = computed(() =>
 }
 .overview-tiles progress {
   display: block;
+  width: 100%;
   appearance: none;
   border: 0;
   height: 8px;
@@ -241,37 +248,59 @@ const availableTraffic = computed(() =>
   background: linear-gradient(90deg, #467fff, #1bcfc2);
 }
 .client-tags span {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   background: #ffffff0d;
   padding: 4px 8px;
   border-radius: 8px;
 }
+.overview-tiles .compact-detail {
+  display: none;
+}
+@media (max-width: 1050px) {
+  .overview-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 820px) {
-  .overview-tiles a {
-    min-height: 150px;
-    padding: 14px 12px;
-  }
-  .overview-tiles a > div:first-child {
-    display: flex;
-    gap: 4px;
-  }
-  .overview-tiles a > div:first-child img {
-    width: 32px;
-  }
-  .overview-tiles a > div:first-child small {
-    display: none;
-  }
-  .overview-tiles .metric-note {
-    font-size: 0.72rem;
-  }
   .overview-tiles {
     margin: 16px 0;
+    gap: 16px;
   }
-  .tile-flags {
-    gap: 2px;
+  .overview-tiles a {
+    min-height: 150px;
+    padding: 16px clamp(10px, 4.6vw, 18px);
+    border-radius: 20px;
+  }
+  .overview-tiles a > div:first-child {
+    gap: 6px;
+    font-size: clamp(0.7rem, 3.34vw, 0.8125rem);
+    line-height: 1.2;
+  }
+  .overview-tiles a > div:first-child > img {
+    width: clamp(28px, 10.25vw, 40px);
+    margin: -4px 0 -4px -6px;
+  }
+  .overview-tiles div small,
+  .overview-tiles .full-detail {
+    display: none;
+  }
+  .overview-tiles .compact-detail {
+    display: block;
+  }
+  .overview-tiles b {
+    margin: 6px 0 10px;
+    font-size: 1.22rem;
+  }
+  .overview-tiles .metric-note {
+    font-size: 0.75rem;
+    margin-top: 8px;
   }
   .tile-flags :deep(.country-flag) {
-    --flag-size: 18px;
+    --flag-size: clamp(15px, 5.1vw, 20px);
+    border-width: 1px;
+  }
+  .tile-flags :deep(.country-flag + .country-flag) {
+    margin-left: -2px;
   }
 }
 </style>

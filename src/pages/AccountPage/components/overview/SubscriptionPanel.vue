@@ -44,15 +44,16 @@ const totalDays = computed(() =>
       alt=""
     />
     <div class="subscription-copy">
-      <span class="eyebrow"><i></i>{{ t(sub.status) }}</span>
+      <span class="eyebrow" :data-status="sub.status"
+        ><i></i>{{ t(sub.status) }}</span
+      >
       <p class="tier-name">
         {{ sub.tier }}<template v-if="term"> · {{ term }}</template>
       </p>
       <h2>
-        {{
-          sub.status === 'active'
-            ? t('subscriptionHero.activeUntil')
-            : t('until')
+        <span v-if="sub.status === 'active'" class="active-word"
+          >{{ t('active') }} </span>{{
+          sub.status === 'active' ? t('topUp.to') : t('until')
         }}
         {{
           new Date(sub.expires_at)
@@ -66,7 +67,7 @@ const totalDays = computed(() =>
       </h2>
       <div v-if="sub.days_left != null" class="subscription-progress">
         <div>
-          <span>{{ t('cab.available') }} </span>
+          <span>{{ t('cab.available') }}</span>
           <b>{{ t('cab.days', sub.days_left) }}</b>
           <small v-if="totalDays > 0"
             >{{ t('overviewCounts.of') }} {{ totalDays }}</small
@@ -82,12 +83,16 @@ const totalDays = computed(() =>
       <div class="subscription-tags">
         <span>{{ t('v2.countryCount', sub.locations?.length ?? 0) }}</span>
         <span
-          >{{ t('topUp.to') }} {{ sub.device_limit }}
-          {{ t('subscriptionHero.devices') }}</span
+          ><span class="desktop-word">{{ t('topUp.to') }} </span
+          >{{ t('subscriptionHero.deviceLimit', sub.device_limit) }}</span
         >
         <span
           >{{ trafficLabel(sub.traffic_package_gb) }}
-          {{ t('subscriptionHero.perMonth') }}</span
+          <span class="desktop-word">{{
+            t('subscriptionHero.monthly')
+          }}</span><span class="mobile-word">{{
+            t('subscriptionHero.perMonth')
+          }}</span></span
         >
         <span class="tier-tag">{{ sub.tier }}</span>
       </div>
@@ -102,7 +107,7 @@ const totalDays = computed(() =>
     </div>
   </section>
   <section v-enter-view v-else class="glass account-panel no-subscription">
-    <span class="eyebrow"><i></i>{{ t('noSub') }}</span>
+    <span class="eyebrow"><i></i>{{ t('subscriptionHero.emptyStatus') }}</span>
     <h2>
       {{ t('subscriptionHero.create') }}<br /><em>{{
         t('subscriptionHero.yourSubscription')
@@ -128,33 +133,67 @@ const totalDays = computed(() =>
 .shield {
   position: absolute;
   z-index: -1;
-  right: 0;
-  top: 0;
+  right: -6px;
+  top: -4px;
   width: min(34%, 250px);
 }
-.subscription-copy {
-  max-width: 71%;
+.subscription-copy > .eyebrow,
+.no-subscription > .eyebrow {
+  min-height: 30px;
+  padding: 5px 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 18px;
+}
+.subscription-copy > .eyebrow[data-status='active'] {
+  background: #5da8b81c;
+}
+.no-subscription > .eyebrow i,
+.subscription-copy > .eyebrow:not([data-status='active']) i {
+  background: #96a4be;
+  box-shadow: none;
 }
 .subscription-copy .tier-name {
-  margin: 18px 0 4px;
-  color: #c0cce6;
+  margin: 23px 0 7px;
+  color: #b7c3db;
   text-transform: capitalize;
+  font-size: 0.9375rem;
+  line-height: 1.25;
 }
 .subscription-copy h2 {
+  max-width: 70%;
   font-size: clamp(1.7rem, 2.1vw, 2.45rem);
-  margin-bottom: 20px;
+  margin: 0 0 21px;
+  line-height: 1.14;
   letter-spacing: -0.04em;
+  text-wrap: initial;
 }
 .subscription-progress {
-  max-width: 420px;
-  font-size: 0.88rem;
+  max-width: 440px;
+  font-size: 0.875rem;
+  line-height: 1.25;
   color: #c4cde1;
+}
+.subscription-progress > div {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.subscription-progress b {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.subscription-progress small {
+  margin-left: auto;
+  font-size: inherit;
 }
 progress {
   width: 100%;
   height: 8px;
   display: block;
-  margin: 8px 0;
+  margin-top: 9px;
   appearance: none;
   border: 0;
   border-radius: 20px;
@@ -177,65 +216,28 @@ progress::-moz-progress-bar {
   gap: 8px;
 }
 .subscription-tags {
-  margin-top: 14px;
+  margin-top: 22px;
 }
-.subscription-tags span {
-  font-size: 0.76rem;
-  padding: 5px 9px;
-  border-radius: 8px;
+.subscription-tags > span {
+  font-size: 0.8125rem;
+  padding: 7px 12px;
+  border: 1px solid #ffffff0f;
+  border-radius: 10px;
   background: #ffffff0d;
-}
-.subscription-actions .button {
-  margin-top: 12px;
-}
-.cabinet-main .no-subscription {
-  min-height: 340px;
-  background: #0b1531 url('/art/v2/empty-sub.webp') right center / auto 100%
-    no-repeat;
-}
-.no-subscription h2,
-.no-subscription p {
-  max-width: 65%;
-}
-.no-subscription h2 {
-  font-size: clamp(2rem, 3vw, 3rem);
-  margin: 24px 0 12px;
-}
-@media (max-width: 820px) {
-  .cabinet-main .subscription-hero {
-    background-image: url('/art/v2/overview-mobile.webp');
-  }
-  .subscription-actions {
-    display: grid;
-    margin-top: 14px;
-  }
-  .subscription-actions .button {
-    margin: 0;
-    min-height: 50px;
-    justify-content: center;
-  }
-  .subscription-copy {
-    max-width: none;
-  }
-  .subscription-copy h2 {
-    max-width: 76%;
-  }
-  .shield {
-    width: 30%;
-    top: 12px;
-  }
-  .subscription-tags {
-    margin-top: 18px;
-  }
-}
-.subscription-progress small {
-  float: right;
-}
-.subscription-progress {
-  max-width: 440px;
+  color: #d3ddf2;
 }
 .tier-tag {
   text-transform: capitalize;
+}
+.mobile-word {
+  display: none;
+}
+.subscription-actions {
+  margin-top: 24px;
+}
+.subscription-actions .button {
+  margin: 0;
+  min-height: 50px;
 }
 .cabinet-main .no-subscription {
   min-height: 420px;
@@ -245,13 +247,15 @@ progress::-moz-progress-bar {
   align-items: flex-start;
   justify-content: center;
   background:
-    url('/art/v2/onboarding-ring.webp') right -250px center / auto 155%
-      no-repeat,
+    url('/art/v2/onboarding-ring.webp') right -279px top calc(50% - 52px) / auto
+      147% no-repeat,
     url('/art/v2/empty-sub.webp') center/100% 100%;
 }
 .no-subscription h2 {
-  line-height: 1.04;
+  font-size: clamp(2rem, 3vw, 3.06rem);
+  line-height: 1.06;
   letter-spacing: -0.04em;
+  margin: 18px 0;
 }
 .no-subscription em {
   color: #8acbff;
@@ -259,18 +263,64 @@ progress::-moz-progress-bar {
 }
 .no-subscription p {
   max-width: min(100%, 520px);
-  font-size: 1.05rem;
+  font-size: 1.0625rem;
+  margin: 0;
+}
+.no-subscription .button {
+  min-height: 56px;
+  margin-top: 20px;
 }
 @media (max-width: 820px) {
-  .tier-tag {
+  .cabinet-main .subscription-hero {
+    padding: 22px;
+    background-image: url('/art/v2/overview-mobile.webp');
+  }
+  .shield {
+    width: min(40%, 140px);
+    right: -16px;
+    top: -14px;
+  }
+  .active-word {
+    display: block;
+  }
+  .subscription-copy .tier-name {
+    font-size: 0.875rem;
+    margin-top: 18px;
+  }
+  .subscription-copy h2 {
+    max-width: 74%;
+    font-size: 1.74rem;
+    line-height: 1.15;
+    margin: 0 0 19px;
+    text-wrap: balance;
+  }
+  .subscription-tags {
+    margin-top: 18px;
+  }
+  .subscription-tags > span {
+    padding: 5px 10px;
+    font-size: 0.75rem;
+  }
+  .tier-tag,
+  .desktop-word {
     display: none;
   }
+  .mobile-word {
+    display: inline;
+  }
+  .subscription-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .subscription-actions .button {
+    min-height: 52px;
+  }
   .cabinet-main .no-subscription {
-    background-size: auto 78%;
-    background-position: 160% center;
-    background-image:
-      linear-gradient(90deg, #080d21f2, #080d21aa),
-      url('/art/v2/empty-sub.webp');
+    background:
+      linear-gradient(90deg, #080d21d9 35%, transparent),
+      url('/art/v2/onboarding-ring.webp') left 30% center / auto 88% no-repeat,
+      url('/art/v2/empty-sub.webp') center/100% 100%;
   }
 }
 </style>

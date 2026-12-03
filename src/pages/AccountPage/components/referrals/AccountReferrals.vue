@@ -285,6 +285,16 @@ async function copy(key) {
   font-size: 0.76rem;
   background: #ffffff0b;
 }
+.reward-status::before {
+  content: '';
+  display: inline-block;
+  vertical-align: 0.12em;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
 .reward-status.credited {
   background: #134039;
   color: #89f4dd;
@@ -304,6 +314,80 @@ async function copy(key) {
   .reward-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+}
+
+@media (min-width: 1101px) {
+  .invite-panel {
+    position: relative;
+  }
+  .cabinet-main .invite-panel > img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+    width: min(33%, 230px);
+  }
+  .invite-panel h2 {
+    max-width: 64%;
+  }
+  .invite-panel > p {
+    max-width: 58%;
+  }
+  .invite-panel .copy-field {
+    margin-top: 20px;
+  }
+  .copy-field .button {
+    min-height: 44px;
+  }
+  .cabinet-main .referral-statistics,
+  .cabinet-main .friends-panel {
+    padding: 28px;
+  }
+  .referral-statistics h2 {
+    margin-bottom: 12px;
+  }
+  .referral-statistics .key-row {
+    min-height: 69px;
+    margin: 0;
+  }
+  .reward-table {
+    padding-inline: 4px;
+  }
+  .reward-row {
+    grid-template-columns:
+      minmax(0, 2.4fr) minmax(100px, 0.77fr) minmax(140px, 1fr)
+      minmax(64px, 0.55fr);
+    min-height: 78px;
+  }
+  .reward-head {
+    min-height: auto;
+  }
+  .reward-head span:last-child {
+    text-align: end;
+  }
+}
+@media (max-width: 780px) {
+  .reward-row:not(.reward-head) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .reward-row time,
+  .reward-row > b {
+    justify-self: end;
+  }
+  .reward-friend {
+    gap: 8px;
+  }
+  .reward-friend i {
+    width: 30px;
+    height: 30px;
+  }
+  .invite-panel > img {
+    max-width: 30%;
+  }
+  .reward-row:has(.pending) > b {
+    color: #ead9b6;
   }
 }
 </style>

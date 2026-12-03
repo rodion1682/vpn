@@ -119,6 +119,11 @@ onScopeDispose(() => account.$reset())
         v-for="item in mobileNav"
         :key="item.key"
         :to="item.path"
+        v-bind="
+          item.key === 'more' && moreSection
+            ? { 'aria-current': 'location' }
+            : {}
+        "
         :class="{ 'section-current': item.key === 'more' && moreSection }"
       >
         <SvgIcon :icon="item.icon" />

@@ -189,6 +189,15 @@ const steps = [
 }
 .onboarding-steps a {
   position: relative;
+  padding: 26px;
+}
+.onboarding-steps img {
+  width: 72px;
+  margin: -12px 0 0 -12px;
+}
+.onboarding-steps h2 {
+  font-size: 1.22rem;
+  font-weight: 600;
 }
 .onboarding-steps span {
   position: absolute;
@@ -214,6 +223,59 @@ const steps = [
   }
   .verification-note .button {
     margin: 0;
+  }
+}
+
+.account-grid > :deep(.renewal-panel) {
+  padding: clamp(20px, 2vw, 28px);
+}
+.account-grid :deep(.renewal-head) {
+  gap: 8px;
+}
+.account-grid :deep(.renewal-head img) {
+  width: 60px;
+  margin: -10px 0 -8px -8px;
+}
+.account-grid :deep(.renewal-head h2) {
+  font-size: 1.24rem;
+  font-weight: 600;
+}
+.account-grid :deep(.renewal-panel > p) {
+  font-size: 0.9375rem;
+  margin-bottom: 0;
+}
+.account-grid :deep(.funds-row) {
+  padding: 14px 16px;
+  gap: 8px;
+  margin-top: 18px;
+}
+.account-grid :deep(.funds-row .covered)::before {
+  content: '✓';
+  margin-right: 8px;
+}
+@media (max-width: 820px) {
+  .account-grid > :deep(.renewal-panel) {
+    padding: 22px;
+    min-height: 293px;
+  }
+  .overview-history :deep(.balance-heading) {
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .overview-history :deep(.balance-heading h2),
+  .overview-history :deep(.key-row) {
+    margin: 0;
+  }
+  .overview-history :deep(.balance-heading h2) {
+    font-size: 1.125rem;
+  }
+  .overview-history :deep(.key-row) {
+    min-height: 60px;
+    padding-block: 9px;
+  }
+  .overview-history :deep(.operation-text small),
+  .overview-history :deep(.operation-amount small) {
+    display: none;
   }
 }
 </style>

@@ -201,20 +201,21 @@
     gap: 3px;
     width: min(440px, calc(100% - 20px));
     margin: auto;
-    padding: 6px;
-    background: #0a1531f5;
+    padding: 7px 8px;
+    background: linear-gradient(115deg, #141a2eeb, #060c1eef 72%);
     backdrop-filter: blur(16px);
     border-radius: 20px;
   }
   .cabinet-tabs a {
     min-width: 0;
-    flex: 1;
+    flex: 1 1 auto;
     display: grid;
     justify-items: center;
     align-content: center;
     gap: 4px;
     border-radius: 13px;
-    font-size: 0.66rem;
+    font-size: 0.6875rem;
+    line-height: 1.2;
     min-height: 52px;
   }
   .cabinet-tabs svg {
@@ -301,7 +302,7 @@
     margin: 0 0 16px;
   }
   .cabinet-title h1 {
-    font-size: clamp(1.75rem, 7.2vw, 2.1rem);
+    font-size: clamp(1.75rem, 7.72vw, 2.1rem);
     margin-bottom: 0;
   }
   .cabinet-title p {
@@ -406,7 +407,7 @@
   text-decoration: none;
 }
 .cabinet-side nav .router-link-exact-active,
-.cabinet-tabs .router-link-exact-active {
+.cabinet-tabs a:is(.router-link-exact-active, .section-current) {
   background: linear-gradient(110deg, #193769, #0b2936);
   box-shadow:
     inset 0 0 0 1px #5377af,
@@ -651,10 +652,11 @@
   color: #45d7c6;
 }
 .cabinet-main .more-logout {
+  min-height: 52px;
   justify-content: center;
   color: #ffb7c7;
   border-color: #783c55;
-  background: #271325;
+  background: #170c1980;
 }
 @media (min-width: 1101px) {
   .cabinet-main .builder-section .builder-grid {

@@ -659,7 +659,9 @@
     "openInstalled": "Если приложение уже установлено, откройте в нём подписку.",
     "downloadQr": "Скачать QR-код",
     "scanQr": "Отсканируйте QR-код камерой телефона",
-    "scanInstructions": "В Happ или Hiddify нажмите «+» и выберите «Сканировать QR-код». Подписка добавится со всеми вашими странами.",
+    "scanInstructions": "В Happ или Hiddify: «+» → «Сканировать QR-код». Подписка добавится со всеми вашими странами.",
+    "copyInstead": "Или скопируйте ссылку",
+    "instructionsFor": "Как подключиться на {platform}",
     "appLink": "Ссылка для приложения",
     "copy": "Копировать",
     "pasteHint": "Вставьте в приложении через «+» и «Из буфера обмена».",
@@ -668,6 +670,10 @@
     "downloadFor": "Скачать для"
   },
   "overviewCounts": {
+    "countrySummary": "{included} баз. + {extra} доп.",
+    "deviceOccupancy": "Занято {used} из {total}",
+    "slotsAvailable": "Свободно {count}",
+    "trafficReset": "Обнулится {date}",
     "base": "Базовые ·",
     "purchased": "Докупленные ·",
     "freeSlots": "Свободно мест ·",
@@ -682,6 +688,9 @@
     "details": "Подробнее →"
   },
   "subscriptionHero": {
+    "deviceLimit": "{count} устройство | {count} устройства | {count} устройств",
+    "monthly": "в месяц",
+    "emptyStatus": "Подписки нет",
     "week": "1 неделя",
     "month": "1 месяц",
     "threeMonths": "3 месяца",

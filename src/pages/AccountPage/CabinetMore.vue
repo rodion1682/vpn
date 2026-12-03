@@ -6,7 +6,7 @@ import SvgIcon from '@/components/icons/SvgIcon.vue'
 import {
   InfoIcon,
   MailIcon,
-  LinkIcon,
+  ChevronDownIcon,
   UserIcon,
   LogoutIcon,
 } from '@/components/icons'
@@ -38,7 +38,7 @@ const sections = [
 ].map(key => cabinetNav.find(item => item.key === key))
 const publicLinks = [
   { path: '/faq', label: t('footerCopy.faqLink'), icon: InfoIcon },
-  { path: '/how-it-works', label: t('v2.guide'), icon: LinkIcon },
+  { path: '/how-it-works', label: t('v2.guide'), icon: InfoIcon },
   { path: '/contacts', label: t('v2.contact'), icon: MailIcon },
 ]
 
@@ -115,7 +115,7 @@ const details = computed(() => {
         >{{ t('cab.' + item.key)
         }}<small v-if="details[item.key]">{{ details[item.key] }}</small></span
       >
-      <i aria-hidden="true">›</i>
+      <SvgIcon class="more-arrow" :icon="ChevronDownIcon" />
     </RouterLink>
   </nav>
   <nav
@@ -126,8 +126,8 @@ const details = computed(() => {
     <h2>{{ t('moreMenu.website') }}</h2>
     <RouterLink v-for="item in publicLinks" :key="item.path" :to="item.path"
       ><span class="more-icon"><SvgIcon :icon="item.icon" /></span
-      >{{ item.label }}<i aria-hidden="true">›</i></RouterLink
-    >
+      >{{ item.label }}<SvgIcon class="more-arrow" :icon="ChevronDownIcon"
+    /></RouterLink>
     <HeaderPreferences class="more-prefs" />
   </nav>
   <CabinetLogout class="more-logout" wide
@@ -170,16 +170,18 @@ small {
 }
 .cabinet-more-list {
   gap: 0;
-  padding: 6px 18px;
+  padding: 4px 18px;
 }
 .cabinet-more-list a {
   padding: 11px 0;
-  min-height: 64px;
+  gap: 14px;
+  min-height: 66px;
   border-radius: 0;
   font-size: 0.94rem;
   font-weight: 600;
 }
 .cabinet-more-list a + a {
+  min-height: 67px;
   border-top: 1px solid var(--line);
 }
 .cabinet-more-list .more-icon {
@@ -191,18 +193,22 @@ small {
   border-radius: 12px;
   background: #ffffff0b;
 }
-.cabinet-more-list i {
+.cabinet-more-list .more-arrow {
+  width: 18px;
+  height: 18px;
   margin-inline-start: auto;
-  font-size: 1.3rem;
-  font-style: normal;
   color: var(--muted);
+  transform: rotate(-90deg);
+}
+.more-label small::first-letter {
+  text-transform: uppercase;
 }
 .cabinet-more-list h2 {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
-  margin: 8px 0 0;
+  margin: 12px 0 4px;
 }
 .more-prefs:has(.base-select) {
   padding: 10px 0;

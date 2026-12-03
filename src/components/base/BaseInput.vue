@@ -134,6 +134,14 @@ defineExpose({
   background: var(--field-fill, #0c1525);
   padding: 12px 15px;
 }
+.base-input:enabled:where(:not([aria-invalid='true'], .success)):hover {
+  border-color: #617593;
+}
+.base-input:disabled {
+  color: var(--muted);
+  opacity: 0.56;
+  cursor: default;
+}
 .base-input[aria-invalid='true'] {
   border-color: #ff688e;
   background-color: #241424;
@@ -181,7 +189,7 @@ defineExpose({
   border: none;
   border-radius: 10px;
 }
-.eye:hover {
+.eye:enabled:hover {
   color: var(--text);
   background: #ffffff0b;
 }

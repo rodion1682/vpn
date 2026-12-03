@@ -7,7 +7,7 @@ import ClientDownloads from '@/components/clients/ClientDownloads.vue'
 import ConnectionSteps from '@/components/clients/ConnectionSteps.vue'
 import { platforms as platformInfo } from '@/components/clients/platforms'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
-import { LinkIcon, CopyIcon } from '@/components/icons'
+import { LinkIcon, CopyIcon, DownloadIcon } from '@/components/icons'
 import { api } from '@/api/client'
 import { useDisplay } from '@/composables/useDisplay'
 
@@ -146,7 +146,9 @@ onMounted(() => {
         wide
         variant="text"
         @click="copy"
-        >{{ t(copied ? 'copied' : 'copyLink') }}</BaseButton
+        ><SvgIcon :icon="CopyIcon" />{{
+          t(copied ? 'copied' : 'copyLink')
+        }}</BaseButton
       >
       <BaseInput
         v-if="manualFallback"
@@ -188,7 +190,9 @@ onMounted(() => {
               v-if="downloadableQr"
               :href="downloadableQr"
               download="TunnelVPN-QR"
-              >{{ t('connectionHelp.downloadQr') }}</BaseButton
+              ><SvgIcon :icon="DownloadIcon" />{{
+                t('connectionHelp.downloadQr')
+              }}</BaseButton
             >
           </div>
           <div class="link-details">
@@ -204,7 +208,7 @@ onMounted(() => {
               <BaseInput
                 ref="manual"
                 :icon="LinkIcon"
-                :label="t('linkManual')"
+                :label="t('connectionHelp.copyInstead')"
                 readonly
                 :model-value="connection.subscription_url"
                 @focus="$event.target.select()"
@@ -254,7 +258,9 @@ onMounted(() => {
             :href="downloadableQr"
             download="TunnelVPN-QR"
             wide
-            >{{ t('connectionHelp.downloadQr') }}</BaseButton
+            ><SvgIcon :icon="DownloadIcon" />{{
+              t('connectionHelp.downloadQr')
+            }}</BaseButton
           >
         </section>
         <section v-enter-view class="glass account-panel reset-link">
@@ -324,7 +330,18 @@ onMounted(() => {
                 />
               </article>
             </div>
-            <ConnectionSteps :platform="platform" />
+            <div class="platform-instructions">
+              <p v-if="platform" class="client-caption">
+                {{
+                  t('connectionHelp.instructionsFor', {
+                    platform: platformInfo[platform]
+                      ? t(platformInfo[platform].devicesKey)
+                      : platform,
+                  })
+                }}
+              </p>
+              <ConnectionSteps :platform="platform" />
+            </div>
           </div>
           <RouterLink to="/how-it-works#guide-connect"
             >{{ t('v2.fullGuide') }} →</RouterLink
@@ -433,6 +450,7 @@ onMounted(() => {
   }
   .open-on-phone h2 {
     font-size: 1.55rem;
+    line-height: 1.17;
     margin-block: 14px;
     max-width: 15ch;
   }
@@ -745,6 +763,110 @@ onMounted(() => {
     max-width: 142px;
     white-space: normal;
     text-align: center;
+  }
+}
+
+.link-details > p.desktop-link,
+.reset-link > p {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.link-details .eyebrow,
+.open-on-phone .eyebrow {
+  min-height: 30px;
+  padding: 5px 12px;
+  font-size: 0.8125rem;
+  line-height: 18px;
+  background: #5da8b81c;
+}
+.connection-apps :deep(.connection-steps li) {
+  align-items: flex-start;
+}
+.connection-apps :deep(.connection-steps p) {
+  font-size: 0.875rem;
+  margin-bottom: 0;
+}
+.platform-instructions > .client-caption {
+  margin-bottom: 12px;
+}
+.connection-apps .filter-links button {
+  min-height: 40px;
+  padding-inline: 14px;
+  font-size: 0.875rem;
+}
+.reset-link > .button {
+  min-height: 48px;
+}
+.reset-link > .button + .button {
+  background: #ffffff0a;
+  border-color: var(--line);
+  color: var(--ink);
+}
+@media (min-width: 821px) {
+  .cabinet-main .reset-link {
+    padding: 28px;
+  }
+  .reset-title img {
+    width: 60px;
+    margin: -10px 0 -8px -8px;
+  }
+  .connection-apps {
+    row-gap: 16px;
+  }
+  .connection-clients .client-row {
+    min-height: 84px;
+  }
+  .connection-apps :deep(.connection-steps) {
+    gap: 18px;
+  }
+}
+@media (max-width: 820px) {
+  .cabinet-main .open-on-phone {
+    padding: 22px;
+  }
+  .open-on-phone p {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+  .open-on-phone .button + .button {
+    margin-top: 12px;
+  }
+  .connection-layout .phone-link-title:not(.manual-hint),
+  .phone-qr h2,
+  .connection-apps > h2,
+  .quick-connect header h2,
+  .reset-title h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .connection-apps .filter-links button {
+    padding: 4px 1px;
+    min-height: 56px;
+    font-size: 0.6875rem;
+  }
+  .connection-apps :deep(.connection-steps li) {
+    gap: 14px;
+  }
+  .connection-apps :deep(.connection-steps h3) {
+    line-height: 1.35;
+  }
+  .quick-connect {
+    padding: 18px 20px;
+  }
+  .quick-connect header img {
+    width: 52px;
+    margin: -6px 0 -6px -6px;
+  }
+  .quick-connect .text-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    text-decoration: none;
+  }
+  .reset-link {
+    min-height: 256px;
   }
 }
 </style>

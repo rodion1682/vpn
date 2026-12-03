@@ -38,6 +38,19 @@ input {
   border-radius: 6px;
   cursor: pointer;
 }
+label:has(input:enabled):hover input {
+  outline: 1px solid #809bd2;
+}
+label:has(input:enabled):active .checkbox-mark {
+  filter: brightness(0.8);
+}
+label:has(input:disabled) {
+  cursor: default;
+  opacity: 0.55;
+}
+input:disabled {
+  cursor: default;
+}
 input:checked {
   background: var(--checkbox-fill, linear-gradient(135deg, #4082fc, #18cfca));
   border-color: var(--checkbox-fill, var(--cyan));
