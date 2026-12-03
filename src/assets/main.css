@@ -34,6 +34,9 @@
 body {
   margin: 0;
 }
+:root:has(.app-frame dialog:modal) {
+  overflow: hidden;
+}
 @media (width < 320px) {
   body {
     width: 320px;

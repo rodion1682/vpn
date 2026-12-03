@@ -165,5 +165,8 @@ dialog::backdrop {
   .remove-actions {
     display: grid;
   }
+  .remove-actions .remove-button {
+    grid-row: 1;
+  }
 }
 </style>

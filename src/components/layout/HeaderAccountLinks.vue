@@ -1,5 +1,7 @@
 <script setup>
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { useCurrencyStore } from '@/stores/preferences/currency'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CartIcon, UserIcon } from '@/components/icons'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -9,22 +11,53 @@ import { useDisplay } from '@/composables/useDisplay'
 
 const auth = useAuth()
 const account = useAccountStore()
+const currency = useCurrencyStore()
+const route = useRoute()
 const { t, money } = useDisplay()
 
 const displayName = computed(() => {
   const user = account.user || auth.user
   return user?.first_name || user?.name?.split(' ')[0] || ''
 })
+const currentUser = computed(() => {
+  const accountUser = account.state === 'ready' ? account.user : null
+  return auth.user || accountUser
+})
+
+const publicInitial = computed(() => {
+  const user = currentUser.value
+  return (user?.first_name || user?.name || '').slice(0, 1)
+})
+
+const headerBalance = computed(() => {
+  if (!auth.loggedIn) return null
+  if (route.meta.cabinet) return account.balance
+  if (
+    account.state !== 'ready' ||
+    account.user?.id == null ||
+    currentUser.value?.id !== account.user.id ||
+    account.balanceState !== 'ready' ||
+    currency.status !== 'ready' ||
+    account.balanceCurrency !== currency.selectedCode ||
+    account.balance?.currency !== currency.selectedCode
+  )
+    return null
+  return account.balance
+})
 </script>
 
 <template>
   <div class="account-links">
-    <div v-if="$route.meta.cabinet && account.balance" class="header-balance">
+    <div
+      v-if="headerBalance"
+      class="header-balance"
+      :class="{ 'public-balance': !route.meta.cabinet }"
+    >
       <RouterLink to="/account/top-ups" class="balance-amount">
         <small>{{
           t(account.balanceState === 'ready' ? 'balance' : 'lastKnownBalance')
         }}</small>
-        <b>{{ money(account.balance) }}</b>
+        <b>{{ money(headerBalance) }}</b>
       </RouterLink>
       <RouterLink
         to="/account/top-ups?fund=1"
@@ -63,9 +96,15 @@ const displayName = computed(() => {
     <BaseButton
       v-else-if="auth.loggedIn"
       variant="plain"
-      class="account-action register"
+      class="account-action register public-cabinet"
       to="/account"
     >
+      <span
+        v-if="publicInitial"
+        class="avatar"
+        aria-hidden="true"
+        :data-initial="publicInitial"
+      ></span>
       {{ t('account') }}
     </BaseButton>
     <template v-else>
@@ -116,6 +155,20 @@ const displayName = computed(() => {
 .account-action:hover {
   background-color: rgb(255 255 255 / 8%);
   color: #fff;
+}
+.public-cabinet:has(.avatar) {
+  padding-inline: 8px 18px;
+  gap: 10px;
+}
+.public-cabinet .avatar {
+  width: 32px;
+  height: 32px;
+  background: #ffffff38;
+}
+@media (max-width: 1023px) {
+  .menu-account .public-balance {
+    display: none;
+  }
 }
 .register {
   min-height: 46px;
