@@ -2,6 +2,15 @@ import { ref, watch } from 'vue'
 import { api } from '@/api/client'
 import { useCurrencyStore } from '@/stores/preferences/currency'
 
+function isPayableTotal(total, currency) {
+  return (
+    Number.isSafeInteger(total?.amount) &&
+    total.amount >= 0 &&
+    total.currency === currency &&
+    /^[A-Z]{3}$/.test(currency)
+  )
+}
+
 export function useBuilderQuote({ selection, config, availability }) {
   const currencyStore = useCurrencyStore()
   const promoCode = ref('')
@@ -46,6 +55,11 @@ export function useBuilderQuote({ selection, config, availability }) {
         signal,
       })
       if (signal.aborted) return
+      if (!isPayableTotal(result?.total, currency)) {
+        quoteState.value = 'error'
+        return
+      }
+
       quote.value = result
       quoteState.value = 'ready'
     } catch (error) {
