@@ -23,30 +23,32 @@ const revision = ref(0)
 
 watch(
   () => [route.params.slug, revision.value],
-  async ([slug], _, cleanup) => {
+  ([slug], _, onCleanup) => {
     const controller = new AbortController()
-    cleanup(() => controller.abort())
-    state.value = 'loading'
-    try {
-      const response = await api('/static-pages/' + encodeURIComponent(slug), {
-        signal: controller.signal,
-      })
-      const data = response?.data ?? response
-      if (!data?.title || typeof (data.content ?? data.body) !== 'string')
-        throw new Error('Invalid policy')
-      if (controller.signal.aborted) return
-      page.value = {
-        title: data.title,
-        blocks: policyBlocks(data.content ?? data.body),
-      }
-      state.value = 'ready'
-    } catch (error) {
-      if (!controller.signal.aborted)
-        state.value = error.status === 404 ? 'missing' : 'error'
-    }
+    onCleanup(() => controller.abort())
+    return loadPolicy(slug, controller.signal)
   },
   { immediate: true },
 )
+
+async function loadPolicy(slug, signal) {
+  state.value = 'loading'
+  try {
+    const response = await api('/static-pages/' + encodeURIComponent(slug), {
+      signal,
+    })
+    if (signal.aborted) return
+    const data = response?.data ?? response
+    const content = data?.content ?? data?.body
+    if (!data?.title || typeof content !== 'string')
+      throw new Error('Invalid policy')
+    page.value = { title: data.title, blocks: policyBlocks(content) }
+    state.value = 'ready'
+  } catch (error) {
+    if (!signal.aborted)
+      state.value = error.status === 404 ? 'missing' : 'error'
+  }
+}
 </script>
 <template>
   <MissingPage v-if="state === 'missing'" />

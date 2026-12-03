@@ -86,36 +86,36 @@ watch(
     endpoint.value,
     revision.value,
   ],
-  async ([code, state], _, cleanup) => {
-    let current = true
-    cleanup(() => {
-      current = false
-    })
-    choice.value = null
-    customMb.value = null
-    customText.value = ''
-    selectedLocations.value = []
-    selectedRegion.value = ''
-    data.value = null
-    status.value = 'loading'
-    message.value = ''
-    if (state !== 'ready') {
-      status.value = state === 'error' ? 'error' : 'loading'
-      return
-    }
-    try {
-      const result = await referenceData('/catalog/' + endpoint.value, code)
-      if (current) {
-        data.value =
-          endpoint.value === 'options' ? catalogOptions(result) : result
-        status.value = 'ready'
-      }
-    } catch {
-      if (current) status.value = 'error'
-    }
+  ([code, currencyStatus, section], _, onCleanup) => {
+    resetSelection()
+    status.value = currencyStatus === 'error' ? 'error' : 'loading'
+    if (currencyStatus !== 'ready') return
+    const controller = new AbortController()
+    onCleanup(() => controller.abort())
+    return loadCatalog(section, code, controller.signal)
   },
   { immediate: true },
 )
+
+function resetSelection() {
+  choice.value = null
+  customMb.value = null
+  customText.value = ''
+  selectedLocations.value = []
+  selectedRegion.value = ''
+  data.value = null
+  message.value = ''
+}
+async function loadCatalog(section, code, signal) {
+  try {
+    const result = await referenceData('/catalog/' + section, code)
+    if (signal.aborted) return
+    data.value = section === 'options' ? catalogOptions(result) : result
+    status.value = 'ready'
+  } catch {
+    if (!signal.aborted) status.value = 'error'
+  }
+}
 
 const options = computed(() =>
   addOnOptions({
@@ -184,24 +184,22 @@ const item = computed(() => {
   return selected.value ? { type: props.kind, ...selected.value.body } : null
 })
 
-watch(
-  options,
-  rows => {
-    if (
-      customSelected.value ||
-      rows.some(o => o.key === choice.value && !o.locked)
-    )
-      return
-    const preferred =
-      props.kind === 'renewal'
-        ? rows.find(o => o.key === account.subscription?.period)
-        : rows.length === 1
-          ? rows[0]
-          : null
-    choice.value = preferred && !preferred.locked ? preferred.key : null
-  },
-  { immediate: true },
-)
+watch(options, selectDefaultOption, { immediate: true })
+
+function selectDefaultOption(rows) {
+  if (
+    customSelected.value ||
+    rows.some(row => row.key === choice.value && !row.locked)
+  )
+    return
+  const preferred =
+    props.kind === 'renewal'
+      ? rows.find(row => row.key === account.subscription?.period)
+      : rows.length === 1
+        ? rows[0]
+        : null
+  choice.value = preferred && !preferred.locked ? preferred.key : null
+}
 
 const {
   quote: preview,

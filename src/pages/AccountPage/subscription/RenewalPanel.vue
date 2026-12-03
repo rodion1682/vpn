@@ -29,31 +29,32 @@ const period = ref('')
 
 watch(
   () => [currency.selectedCode, sub.value?.id],
-  async ([code, id], _, cleanup) => {
-    let current = true
-    cleanup(() => {
-      current = false
-    })
+  ([code, id], _, onCleanup) => {
     plans.value = []
     if (!id || !code) return
-    try {
-      const rows = await referenceData('/catalog/plans', code)
-      if (current) {
-        plans.value = rows.map(row => ({
-          value: row.period,
-          label: periodLabel(row),
-        }))
-        const activePeriod = sub.value.auto_renew_period || sub.value.period
-        period.value = rows.some(row => row.period === activePeriod)
-          ? activePeriod
-          : ''
-      }
-    } catch {
-      if (current) failed.value = true
-    }
+    const controller = new AbortController()
+    onCleanup(() => controller.abort())
+    return loadRenewalPlans(code, controller.signal)
   },
   { immediate: true },
 )
+
+async function loadRenewalPlans(code, signal) {
+  try {
+    const rows = await referenceData('/catalog/plans', code)
+    if (signal.aborted) return
+    plans.value = rows.map(row => ({
+      value: row.period,
+      label: periodLabel(row),
+    }))
+    const activePeriod = sub.value.auto_renew_period || sub.value.period
+    period.value = rows.some(row => row.period === activePeriod)
+      ? activePeriod
+      : ''
+  } catch {
+    if (!signal.aborted) failed.value = true
+  }
+}
 
 async function toggle(
   enabled = !sub.value?.auto_renew,

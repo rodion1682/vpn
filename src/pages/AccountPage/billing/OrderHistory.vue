@@ -17,25 +17,28 @@ const orderState = ref('loading')
 
 watch(
   () => [page.value, revision.value],
-  async (_, __, cleanup) => {
+  ([pageNumber], _, onCleanup) => {
     const controller = new AbortController()
-    cleanup(() => controller.abort())
-    orderState.value = 'loading'
-    try {
-      const result = await api('/orders?page=' + page.value, {
-        privateRequest: true,
-        signal: controller.signal,
-      })
-      if (!controller.signal.aborted) {
-        orders.value = result
-        orderState.value = 'ready'
-      }
-    } catch {
-      if (!controller.signal.aborted) orderState.value = 'error'
-    }
+    onCleanup(() => controller.abort())
+    return loadOrders(pageNumber, controller.signal)
   },
   { immediate: true },
 )
+
+async function loadOrders(pageNumber, signal) {
+  orderState.value = 'loading'
+  try {
+    const result = await api('/orders?page=' + pageNumber, {
+      privateRequest: true,
+      signal,
+    })
+    if (signal.aborted) return
+    orders.value = result
+    orderState.value = 'ready'
+  } catch {
+    if (!signal.aborted) orderState.value = 'error'
+  }
+}
 </script>
 
 <template>

@@ -83,42 +83,46 @@ watch(
 )
 watch(
   [() => currency.selectedCode, revision],
-  async ([code], _, cleanup) => {
-    let current = true
-    cleanup(() => {
-      current = false
-    })
-    status.value = 'loading'
-    try {
-      const result = await referenceData('/catalog/options', code)
-      if (current) {
-        catalog.value = catalogOptions(result)
-        status.value = 'ready'
-      }
-    } catch {
-      if (current) status.value = 'error'
-    }
+  ([code], _, onCleanup) => {
+    const controller = new AbortController()
+    onCleanup(() => controller.abort())
+    return loadRenewalOptions(code, controller.signal)
   },
   { immediate: true },
 )
+
+async function loadRenewalOptions(code, signal) {
+  status.value = 'loading'
+  try {
+    const result = await referenceData('/catalog/options', code)
+    if (signal.aborted) return
+    catalog.value = catalogOptions(result)
+    status.value = 'ready'
+  } catch {
+    if (!signal.aborted) status.value = 'error'
+  }
+}
 watch(
   [tier, devices, traffic, selected, allowed],
   () => {
-    const s = sub.value
-    if (!s) return
-    const body = {}
-    if (tier.value !== s.tier) body.tier = tier.value
-    if (devices.value !== s.device_limit) body.device_limit = devices.value
-    if (traffic.value !== s.traffic_package_gb)
-      Object.assign(body, trafficPayload(traffic.value, catalog.value))
-    const ids = allowed.value
-      .filter(row => selected.value.includes(row.id))
-      .map(row => row.id)
-    if (ids.length !== extras.value.length) body.location_ids = ids
-    emit('change', body)
+    if (sub.value) emit('change', renewalChanges(sub.value))
   },
   { immediate: true },
 )
+
+function renewalChanges(subscription) {
+  const changes = {}
+  if (tier.value !== subscription.tier) changes.tier = tier.value
+  if (devices.value !== subscription.device_limit)
+    changes.device_limit = devices.value
+  if (traffic.value !== subscription.traffic_package_gb)
+    Object.assign(changes, trafficPayload(traffic.value, catalog.value))
+  const ids = allowed.value
+    .filter(row => selected.value.includes(row.id))
+    .map(row => row.id)
+  if (ids.length !== extras.value.length) changes.location_ids = ids
+  return changes
+}
 
 function toggle(id) {
   selected.value = selected.value.includes(id)

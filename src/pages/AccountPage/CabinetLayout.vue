@@ -24,39 +24,44 @@ const moreSection = computed(
     !mobileNav.some(item => item.path === route.path),
 )
 
-let controller
+let requestSignal
 
 watch(
   () => [currency.status, currency.selectedCode, route.name === 'checkout'],
-  ([status, code, checkout], _, cleanup) => {
-    if (status !== 'ready') {
-      account.state = account.balanceState =
-        status === 'error' ? 'error' : 'loading'
-      account.balance = lastBalance(code)
+  ([status, code, checkout], _, onCleanup) => {
+    if (status !== 'ready' || checkout) {
+      showCachedBalance(code, status)
       return
     }
-    if (checkout) {
-      account.state = account.balanceState = 'loading'
-      account.balance = lastBalance(code)
-      return
-    }
-    controller = new AbortController()
-    const { signal } = controller
-    cleanup(() => controller.abort())
-    account.loadCartCount(code, signal)
-    account.load(code, signal)
-    account.loadBalance(code, signal)
+    const controller = new AbortController()
+    requestSignal = controller.signal
+    onCleanup(() => controller.abort())
+    return loadOverview(code, controller.signal)
   },
   { immediate: true },
 )
+
+function showCachedBalance(code, currencyStatus) {
+  const status = currencyStatus === 'error' ? 'error' : 'loading'
+  account.state = status
+  account.balanceState = status
+  account.balance = lastBalance(code)
+}
+function loadOverview(code, signal) {
+  return Promise.all([
+    account.loadCartCount(code, signal),
+    account.load(code, signal),
+    account.loadBalance(code, signal),
+  ])
+}
 
 function retry() {
   if (currency.status === 'error') return currency.loadCurrencies()
   if (currency.status !== 'ready') return
   if (account.state === 'error')
-    account.load(currency.selectedCode, controller.signal)
+    account.load(currency.selectedCode, requestSignal)
   if (account.balanceState === 'error')
-    account.loadBalance(currency.selectedCode, controller.signal)
+    account.loadBalance(currency.selectedCode, requestSignal)
 }
 
 onScopeDispose(() => account.$reset())

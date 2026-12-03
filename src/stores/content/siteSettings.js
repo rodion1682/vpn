@@ -14,23 +14,27 @@ export const useSiteSettings = defineStore('site-settings', () => {
 
   watch(
     () => [currency.status, currency.selectedCode, revision.value],
-    async ([currencyStatus, code], _, onCleanup) => {
+    ([currencyStatus, code], _, onCleanup) => {
       settings.value = null
       if (currencyStatus !== 'ready') return
       const controller = new AbortController()
       onCleanup(() => controller.abort())
-      status.value = 'loading'
-      try {
-        const data = await referenceData('/settings', code)
-        if (controller.signal.aborted) return
-        settings.value = data
-        status.value = 'ready'
-      } catch {
-        if (!controller.signal.aborted) status.value = 'error'
-      }
+      return loadSettings(code, controller.signal)
     },
     { immediate: true },
   )
+
+  async function loadSettings(code, signal) {
+    status.value = 'loading'
+    try {
+      const data = await referenceData('/settings', code)
+      if (signal.aborted) return
+      settings.value = data
+      status.value = 'ready'
+    } catch {
+      if (!signal.aborted) status.value = 'error'
+    }
+  }
 
   function retry() {
     revision.value++
