@@ -35,12 +35,7 @@ export async function api(
   if (key) headers['Idempotency-Key'] = key
   if (body !== undefined) headers['Content-Type'] = 'application/json'
 
-  const timeout =
-    method === 'GET' || path === '/catalog/quote'
-      ? AbortSignal.timeout(6000)
-      : null
-  const requestSignal =
-    signal && timeout ? AbortSignal.any([signal, timeout]) : signal || timeout
+  const requestSignal = signalForRequest(method, path, signal)
   const response = await fetch(url, {
     method,
     headers,
@@ -48,15 +43,29 @@ export async function api(
     signal: requestSignal,
   })
 
+  endUnauthorizedSession(response, token, signal)
+  return readResponse(response, pdf, requestSignal)
+}
+
+function signalForRequest(method, path, signal) {
+  if (method !== 'GET' && path !== '/catalog/quote') return signal || null
+  const timeout = AbortSignal.timeout(6000)
+  return signal ? AbortSignal.any([signal, timeout]) : timeout
+}
+
+function endUnauthorizedSession(response, token, signal) {
   if (
-    response.status === 401 &&
-    token &&
-    token === sessionToken() &&
-    !signal?.aborted
-  ) {
-    setSession(null)
-    window.dispatchEvent(new Event('session-ended'))
-  }
+    response.status !== 401 ||
+    !token ||
+    token !== sessionToken() ||
+    signal?.aborted
+  )
+    return
+  setSession(null)
+  window.dispatchEvent(new Event('session-ended'))
+}
+
+async function readResponse(response, pdf, requestSignal) {
   if (pdf && response.ok) {
     const blob = await response.blob()
     if ((await blob.slice(0, 5).text()) !== '%PDF-')

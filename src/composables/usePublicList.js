@@ -10,18 +10,19 @@ export function usePublicList(endpoint) {
     if (pending || status.value === 'ready') return pending
 
     status.value = 'loading'
-    pending = publicList(endpoint)
-      .then(result => {
-        rows.value = result
-        status.value = 'ready'
-      })
-      .catch(() => {
-        status.value = 'error'
-      })
-      .finally(() => {
-        pending = undefined
-      })
+    pending = loadRows().finally(() => {
+      pending = undefined
+    })
     return pending
+  }
+
+  async function loadRows() {
+    try {
+      rows.value = await publicList(endpoint)
+      status.value = 'ready'
+    } catch {
+      status.value = 'error'
+    }
   }
 
   return { rows, status, load }

@@ -16,6 +16,31 @@ export function cancelSectionScroll() {
   currentScroll?.abort()
 }
 
+function listenForInterruption(controller, motion, destination) {
+  const { signal } = controller
+  for (const event of ['wheel', 'touchstart', 'pointerdown']) {
+    window.addEventListener(event, cancelSectionScroll, {
+      passive: true,
+      signal,
+    })
+  }
+  window.addEventListener(
+    'keydown',
+    event => {
+      if (scrollKeys.includes(event.key)) cancelSectionScroll()
+    },
+    { signal },
+  )
+  motion.addEventListener(
+    'change',
+    () => {
+      controller.abort()
+      if (motion.matches) window.scrollTo(0, destination())
+    },
+    { signal },
+  )
+}
+
 export function scrollToSection(
   section,
   { center = false, animate = true } = {},
@@ -64,32 +89,16 @@ export function scrollToSection(
     cancelAnimationFrame(frame)
     currentScroll = undefined
   })
-  for (const event of ['wheel', 'touchstart', 'pointerdown']) {
-    window.addEventListener(event, cancelSectionScroll, {
-      passive: true,
-      signal,
-    })
-  }
-  window.addEventListener(
-    'keydown',
-    event => {
-      if (scrollKeys.includes(event.key)) cancelSectionScroll()
-    },
-    { signal },
-  )
-  motion.addEventListener(
-    'change',
-    () => {
-      controller.abort()
-      if (motion.matches) window.scrollTo(0, destination())
-    },
-    { signal },
-  )
+  listenForInterruption(controller, motion, destination)
   if (animate) {
     frame = requestAnimationFrame(advance)
     return
   }
 
+  keepFragmentAligned(destination, signal)
+}
+
+function keepFragmentAligned(destination, signal) {
   function alignFragment() {
     if (signal.aborted) return
 

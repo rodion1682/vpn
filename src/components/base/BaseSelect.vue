@@ -54,6 +54,21 @@ function choose(index) {
   open.value = false
 }
 
+function selectByPrefix(event) {
+  if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey)
+    return
+  const now = Date.now()
+  prefix = (now - lastKeyTime < 650 ? prefix : '') + event.key.toLowerCase()
+  lastKeyTime = now
+  if (!open.value) show()
+  const index = props.options.findIndex(
+    item =>
+      String(item.value).toLowerCase().startsWith(prefix) ||
+      item.label.toLowerCase().startsWith(prefix),
+  )
+  if (index >= 0) active.value = index
+}
+
 function handleKey(event) {
   const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' ']
 
@@ -66,23 +81,7 @@ function handleKey(event) {
     return
   }
   if (!keys.includes(event.key)) {
-    if (
-      event.key.length !== 1 ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.altKey
-    )
-      return
-    const now = Date.now()
-    prefix = (now - lastKeyTime < 650 ? prefix : '') + event.key.toLowerCase()
-    lastKeyTime = now
-    if (!open.value) show()
-    const index = props.options.findIndex(
-      item =>
-        String(item.value).toLowerCase().startsWith(prefix) ||
-        item.label.toLowerCase().startsWith(prefix),
-    )
-    if (index >= 0) active.value = index
+    selectByPrefix(event)
     return
   }
   event.preventDefault()
