@@ -27,12 +27,7 @@ export function useCheckoutPromo(checkout, currencyStore) {
 
     const controller = new AbortController()
     onWatcherCleanup(() => controller.abort())
-    return loadPromoQuote(
-      items,
-      promoCode.value,
-      selectedCode.value,
-      controller.signal,
-    )
+    return loadPromoQuote(items, controller.signal)
   }
 
   function requestQuote(items, code, currency, signal) {
@@ -44,7 +39,9 @@ export function useCheckoutPromo(checkout, currencyStore) {
     })
   }
 
-  async function loadPromoQuote(items, code, currency, signal) {
+  async function loadPromoQuote(items, signal) {
+    const code = promoCode.value
+    const currency = selectedCode.value
     promoState.value = 'loading'
     try {
       const quote = await requestQuote(items, code, currency, signal)

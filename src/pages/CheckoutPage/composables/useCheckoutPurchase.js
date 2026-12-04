@@ -8,53 +8,65 @@ function cartSignature(cart) {
   return JSON.stringify([cart.items, cart.price?.total])
 }
 
+function cartChanged(cart, expectedSignature) {
+  return cart.items.length > 0 && cartSignature(cart) !== expectedSignature
+}
+
 export function useCheckoutPurchase(checkout, promo, currencyStore) {
   const router = useRouter()
 
-  function discardIntent(intent) {
-    clearPurchaseIntent(intent)
-    if (
-      checkout.pending.value?.key === intent.key &&
-      checkout.pending.value?.user === intent.user
-    ) {
-      checkout.pending.value = null
+  async function purchase() {
+    const pending = checkout.pending.value
+    if (pending) return resumePurchase(pending)
+    if (promo.price.value) return confirmNewPurchase()
+  }
+
+  async function confirmNewPurchase() {
+    const selection = {
+      currency: currencyStore.selectedCode,
+      promoCode: promo.promoCode.value,
+      price: promo.price.value,
     }
-  }
-
-  function selectionIsCurrent(selection) {
-    return (
-      selection.currency === currencyStore.selectedCode &&
-      selection.promoCode === promo.promoCode.value &&
-      selection.price === promo.price.value
-    )
-  }
-
-  async function promoPriceIsCurrent(items, selection) {
-    const quote = await promo.requestQuote(
-      items,
-      selection.promoCode,
-      selection.currency,
-    )
-    return (
-      selectionIsCurrent(selection) &&
-      JSON.stringify(quote.total) === JSON.stringify(selection.price.total)
-    )
-  }
-
-  function createIntent(cart, selection) {
-    const intent = {
-      key: crypto.randomUUID(),
-      cart: cartSignature(cart),
-      total: selection.price.total,
-      lines: selection.price.lines,
-      promoCode: selection.promoCode,
-      user: checkout.userId.value,
+    const expectedCart = cartSignature(checkout.cart.value)
+    const cart = await checkout.request('/cart', {
       currency: selection.currency,
-      created: Date.now(),
+    })
+    if (!selectionIsCurrent(selection)) return 'changed'
+    if (cartChanged(cart, expectedCart)) {
+      checkout.acceptCart(cart, selection.currency)
+      return 'changed'
     }
-    savePurchaseIntent(intent)
-    checkout.pending.value = intent
-    return intent
+    if (
+      selection.promoCode &&
+      (await promoQuoteChanged(cart.items, selection))
+    ) {
+      promo.retryPromo()
+      return 'changed'
+    }
+    if (!cart.items.length) {
+      checkout.acceptCart(cart, selection.currency)
+      return 'cart_empty'
+    }
+
+    const intent = saveNewIntent(cart, selection)
+    await placeOrder(intent)
+  }
+
+  async function resumePurchase(intent) {
+    if (Date.now() - intent.created >= intentLifetime) {
+      discardIntent(intent)
+      checkout.reload()
+      return 'orderExpired'
+    }
+
+    const cart = await checkout.request('/cart', { currency: intent.currency })
+    if (cartChanged(cart, intent.cart)) {
+      checkout.acceptCart(cart, intent.currency)
+      discardIntent(intent)
+      return 'changed'
+    }
+
+    await placeOrder(intent)
   }
 
   async function placeOrder(intent) {
@@ -76,59 +88,46 @@ export function useCheckoutPurchase(checkout, promo, currencyStore) {
     })
   }
 
-  function cartChanged(cart, expectedSignature) {
-    return cart.items.length > 0 && cartSignature(cart) !== expectedSignature
-  }
-
-  async function resumePurchase(intent) {
-    if (Date.now() - intent.created >= intentLifetime) {
-      discardIntent(intent)
-      checkout.reload()
-      return 'orderExpired'
-    }
-
-    const cart = await checkout.request('/cart', { currency: intent.currency })
-    if (cartChanged(cart, intent.cart)) {
-      checkout.acceptCart(cart, intent.currency)
-      discardIntent(intent)
-      return 'changed'
-    }
-
-    await placeOrder(intent)
-  }
-
-  async function purchase() {
-    if (checkout.pending.value) return resumePurchase(checkout.pending.value)
-    if (!promo.price.value) return
-
-    const selection = {
-      currency: currencyStore.selectedCode,
-      promoCode: promo.promoCode.value,
-      price: promo.price.value,
-    }
-    const expectedCart = cartSignature(checkout.cart.value)
-    const cart = await checkout.request('/cart', {
+  function saveNewIntent(cart, selection) {
+    const intent = {
+      key: crypto.randomUUID(),
+      cart: cartSignature(cart),
+      total: selection.price.total,
+      lines: selection.price.lines,
+      promoCode: selection.promoCode,
+      user: checkout.userId.value,
       currency: selection.currency,
-    })
-    if (!selectionIsCurrent(selection)) return 'changed'
-    if (cartChanged(cart, expectedCart)) {
-      checkout.acceptCart(cart, selection.currency)
-      return 'changed'
+      created: Date.now(),
     }
-    if (
-      selection.promoCode &&
-      !(await promoPriceIsCurrent(cart.items, selection))
-    ) {
-      promo.retryPromo()
-      return 'changed'
-    }
-    if (!cart.items.length) {
-      checkout.acceptCart(cart, selection.currency)
-      return 'cart_empty'
-    }
+    savePurchaseIntent(intent)
+    checkout.pending.value = intent
+    return intent
+  }
 
-    const intent = createIntent(cart, selection)
-    await placeOrder(intent)
+  function discardIntent(intent) {
+    clearPurchaseIntent(intent)
+    const pending = checkout.pending.value
+    if (pending?.key === intent.key && pending?.user === intent.user) {
+      checkout.pending.value = null
+    }
+  }
+
+  function selectionIsCurrent(selection) {
+    return (
+      selection.currency === currencyStore.selectedCode &&
+      selection.promoCode === promo.promoCode.value &&
+      selection.price === promo.price.value
+    )
+  }
+
+  async function promoQuoteChanged(items, selection) {
+    const quote = await promo.requestQuote(
+      items,
+      selection.promoCode,
+      selection.currency,
+    )
+    if (!selectionIsCurrent(selection)) return true
+    return JSON.stringify(quote.total) !== JSON.stringify(selection.price.total)
   }
 
   return purchase

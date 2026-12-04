@@ -19,22 +19,26 @@ export function useCheckout() {
   const busy = ref(false)
   const message = ref('')
 
-  async function runAction(action, ...args) {
+  async function runAction(action) {
     if (busy.value) return
     busy.value = true
     message.value = ''
     checkout.shortfall.value = null
     try {
-      const notice = await action(...args)
+      const notice = await action()
       if (notice) message.value = notice
     } catch (error) {
-      if (error.name === 'AbortError') return
-      if (error.fields?.includes('promo_code')) promo.invalidPromo.value = true
-      checkout.shortfall.value = error.details?.shortfall
-      message.value = checkoutErrors.has(error.code) ? error.code : 'error'
+      showActionError(error)
     } finally {
       busy.value = false
     }
+  }
+
+  function showActionError(error) {
+    if (error.name === 'AbortError') return
+    if (error.fields?.includes('promo_code')) promo.invalidPromo.value = true
+    checkout.shortfall.value = error.details?.shortfall
+    message.value = checkoutErrors.has(error.code) ? error.code : 'error'
   }
 
   async function applyDraft() {
@@ -48,7 +52,7 @@ export function useCheckout() {
     checkout.discardDraft()
   }
 
-  async function removeItem(item) {
+  async function removeCartItem(item) {
     const currency = currencyStore.selectedCode
     const basket = await checkout.request(
       '/cart/items/' + encodeURIComponent(item.id),
@@ -60,7 +64,7 @@ export function useCheckout() {
     checkout.acceptCart(basket, currency)
   }
 
-  async function resend() {
+  async function resendVerificationEmail() {
     await checkout.request('/auth/email/resend', { method: 'POST' })
     return 'sent'
   }
@@ -82,9 +86,10 @@ export function useCheckout() {
     message,
     applyDraft: () => runAction(applyDraft),
     removeItem(item) {
-      if (!checkout.pending.value && item.id) return runAction(removeItem, item)
+      if (checkout.pending.value || !item.id) return
+      return runAction(() => removeCartItem(item))
     },
     purchase: () => runAction(purchase),
-    resend: () => runAction(resend),
+    resend: () => runAction(resendVerificationEmail),
   }
 }

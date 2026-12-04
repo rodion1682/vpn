@@ -21,18 +21,17 @@ export function useCheckoutResources(currencyStore) {
   const shortfall = ref(null)
   const draft = ref(readCheckoutDraft())
   const pending = ref(null)
-  const revision = ref(0)
+  const retryCount = ref(0)
   let disposed = false
 
   watch(cart, updateCartCount)
+  watch([currencyStatus, selectedCode, retryCount], refreshCheckout, {
+    immediate: true,
+  })
 
   function updateCartCount(basket) {
     account.cartCount = basket?.items?.length ?? null
   }
-
-  watch([currencyStatus, selectedCode, revision], refreshCheckout, {
-    immediate: true,
-  })
 
   function refreshCheckout() {
     state.value = currencyStatus.value === 'error' ? 'error' : 'loading'
@@ -51,16 +50,19 @@ export function useCheckoutResources(currencyStore) {
   async function request(path, options = {}) {
     const owner = sessionToken()
     try {
-      const result = await api(path, {
+      return await api(path, {
         privateRequest: true,
         currency: currencyStore.selectedCode,
         ...options,
       })
-      if (sessionIsCurrent(owner)) return result
-    } catch (error) {
-      if (sessionIsCurrent(owner)) throw error
+    } finally {
+      assertCurrentSession(owner)
     }
-    throw new DOMException('Session changed', 'AbortError')
+  }
+
+  function assertCurrentSession(owner) {
+    if (!sessionIsCurrent(owner))
+      throw new DOMException('Session changed', 'AbortError')
   }
 
   async function loadCheckout(currency, signal) {
@@ -72,20 +74,23 @@ export function useCheckoutResources(currencyStore) {
       if (!isCurrent()) return
 
       const intent = purchaseForUser(snapshot.user.id)
-      const selection = draft.value
-      if (!intent && selection && selection.total?.currency !== currency) {
-        const updated = await quoteDraft(selection, currency, signal)
+      const savedDraft = draft.value
+      if (!intent && savedDraft && savedDraft.total?.currency !== currency) {
+        const updatedDraft = await quoteDraft(savedDraft, currency, signal)
         if (!isCurrent()) return
-        if (draft.value === selection) {
-          saveCheckoutDraft(updated)
-          draft.value = updated
-        }
+        replaceDraftIfCurrent(savedDraft, updatedDraft)
       }
 
       showCheckout(snapshot, intent)
     } catch {
       if (isCurrent()) state.value = 'error'
     }
+  }
+
+  function replaceDraftIfCurrent(original, updated) {
+    if (draft.value !== original) return
+    saveCheckoutDraft(updated)
+    draft.value = updated
   }
 
   async function fetchCheckout(currency, signal) {
@@ -109,12 +114,11 @@ export function useCheckoutResources(currencyStore) {
   }
 
   async function quoteDraft(selection, currency, signal) {
+    const body = { ...selection.config }
+    if (selection.promoCode) body.promo_code = selection.promoCode
     const quote = await api('/catalog/quote', {
       method: 'POST',
-      body: {
-        ...selection.config,
-        ...(selection.promoCode ? { promo_code: selection.promoCode } : {}),
-      },
+      body,
       currency,
       signal,
     })
@@ -133,7 +137,7 @@ export function useCheckoutResources(currencyStore) {
 
   function reload() {
     if (currencyStore.status === 'error') return currencyStore.loadCurrencies()
-    revision.value++
+    retryCount.value++
   }
 
   onScopeDispose(() => {
