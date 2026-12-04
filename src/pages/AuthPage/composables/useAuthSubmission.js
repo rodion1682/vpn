@@ -1,5 +1,16 @@
 import { ref } from 'vue'
 
+const knownErrors = new Set([
+  'validation_failed',
+  'invalid_credentials',
+  'too_many_requests',
+])
+
+function authErrorMessage(code, fields) {
+  if (fields.includes('token')) return 'badToken'
+  return knownErrors.has(code) ? code : 'error'
+}
+
 export function useAuthSubmission() {
   const busy = ref(false)
   const done = ref(false)
@@ -19,16 +30,7 @@ export function useAuthSubmission() {
       await action()
     } catch (error) {
       const fields = error.fields || []
-      const knownErrors = [
-        'validation_failed',
-        'invalid_credentials',
-        'too_many_requests',
-      ]
-      const key = fields.includes('token')
-        ? 'badToken'
-        : knownErrors.includes(error.code)
-          ? error.code
-          : 'error'
+      const key = authErrorMessage(error.code, fields)
       reject(key, fields)
     } finally {
       busy.value = false

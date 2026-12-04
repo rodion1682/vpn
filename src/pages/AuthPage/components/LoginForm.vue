@@ -17,19 +17,17 @@ const email = ref(String(route.query.email || ''))
 const password = ref('')
 const { busy, invalid, message, submit } = useAuthSubmission()
 
-function login() {
-  return submit(async () => {
-    const session = await api('/auth/login', {
-      method: 'POST',
-      body: { email: email.value, password: password.value },
-    })
-    auth.accept(session)
-    await router.replace(afterAuth(route.query.next))
+async function login() {
+  const session = await api('/auth/login', {
+    method: 'POST',
+    body: { email: email.value, password: password.value },
   })
+  auth.accept(session)
+  await router.replace(afterAuth(route.query.next))
 }
 </script>
 <template>
-  <form @submit.prevent="login">
+  <form @submit.prevent="submit(login)">
     <AuthEmailField v-model="email" :invalid="invalid.includes('email')" />
     <BaseInput
       v-model="password"

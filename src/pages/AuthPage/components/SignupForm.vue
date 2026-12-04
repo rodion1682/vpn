@@ -24,32 +24,30 @@ const termsAccepted = ref(false)
 const referralCode = ref(sessionStorage.getItem('tunnel.referral') || '')
 const { busy, invalid, message, reject, submit } = useAuthSubmission()
 
-function signup() {
-  return submit(async () => {
-    if (password.value !== confirmation.value)
-      return reject('mismatch', ['password_confirmation'])
-    if (!firstName.value || !lastName.value || !termsAccepted.value)
-      return reject('validation_failed')
-    const body = {
-      email: email.value,
-      password: password.value,
-      password_confirmation: confirmation.value,
-      first_name: firstName.value,
-      last_name: lastName.value,
-      name: [firstName.value, lastName.value].join(' '),
-      locale: 'ru',
-      terms_accepted: termsAccepted.value,
-    }
-    if (referralCode.value) body.referral_code = referralCode.value
-    const session = await api('/auth/register', { method: 'POST', body })
-    auth.accept(session)
-    sessionStorage.removeItem('tunnel.referral')
-    await router.replace(afterAuth(route.query.next))
-  })
+async function signup() {
+  if (password.value !== confirmation.value)
+    return reject('mismatch', ['password_confirmation'])
+  if (!firstName.value || !lastName.value || !termsAccepted.value)
+    return reject('validation_failed')
+  const body = {
+    email: email.value,
+    password: password.value,
+    password_confirmation: confirmation.value,
+    first_name: firstName.value,
+    last_name: lastName.value,
+    name: [firstName.value, lastName.value].join(' '),
+    locale: 'ru',
+    terms_accepted: termsAccepted.value,
+  }
+  if (referralCode.value) body.referral_code = referralCode.value
+  const session = await api('/auth/register', { method: 'POST', body })
+  auth.accept(session)
+  sessionStorage.removeItem('tunnel.referral')
+  await router.replace(afterAuth(route.query.next))
 }
 </script>
 <template>
-  <form @submit.prevent="signup">
+  <form @submit.prevent="submit(signup)">
     <div class="name-fields">
       <BaseInput
         v-model.trim="firstName"

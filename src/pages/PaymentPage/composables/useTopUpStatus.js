@@ -52,6 +52,8 @@ export function useTopUpStatus() {
   function startPaymentPolling(id, currency) {
     const controller = new AbortController()
     const poll = {
+      id,
+      currency,
       timer: null,
       deadline: Date.now() + pollDuration,
       signal: controller.signal,
@@ -60,7 +62,7 @@ export function useTopUpStatus() {
       clearTimeout(poll.timer)
       controller.abort()
     })
-    return pollPayment(id, currency, poll)
+    return pollPayment(poll)
   }
 
   function resetPayment(currencyStatus) {
@@ -71,8 +73,8 @@ export function useTopUpStatus() {
     status.value = ''
   }
 
-  async function pollPayment(id, currency, poll) {
-    const { signal } = poll
+  async function pollPayment(poll) {
+    const { id, currency, signal } = poll
     try {
       const row = await api('/balance/top-ups/' + id, {
         privateRequest: true,
@@ -83,15 +85,12 @@ export function useTopUpStatus() {
       status.value = labels[row.status]
       payment.value = row
       if (!status.value) throw new Error('Invalid status')
-      if (
-        row.status === 'pending' &&
-        Date.now() + pollInterval <= poll.deadline
-      )
-        poll.timer = setTimeout(
-          () => pollPayment(id, currency, poll),
-          pollInterval,
-        )
-      else await loadBalance(currency, signal)
+      const pending = row.status === 'pending'
+      if (pending && Date.now() + pollInterval <= poll.deadline) {
+        poll.timer = setTimeout(() => pollPayment(poll), pollInterval)
+      } else {
+        await loadBalance(currency, signal)
+      }
       if (!signal.aborted) state.value = 'ready'
     } catch {
       if (!signal.aborted) state.value = 'error'
@@ -107,15 +106,10 @@ export function useTopUpStatus() {
     }
   }
 
-  return {
-    state,
-    status,
-    funds,
-    balanceFailed,
-    payment,
-    reload: () =>
-      currencyStore.status === 'error'
-        ? currencyStore.loadCurrencies()
-        : revision.value++,
+  function reload() {
+    if (currencyStore.status === 'error') return currencyStore.loadCurrencies()
+    return revision.value++
   }
+
+  return { state, status, funds, balanceFailed, payment, reload }
 }

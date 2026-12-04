@@ -27,6 +27,14 @@ function policyRequest() {
   return { slug: route.params.slug, revision: revision.value }
 }
 
+function parsePolicy(response) {
+  const data = response?.data ?? response
+  const content = data?.content ?? data?.body
+  if (!data?.title || typeof content !== 'string')
+    throw new Error('Invalid policy')
+  return { title: data.title, blocks: policyBlocks(content) }
+}
+
 async function loadPolicy({ slug }) {
   const controller = new AbortController()
   onWatcherCleanup(() => controller.abort())
@@ -37,11 +45,7 @@ async function loadPolicy({ slug }) {
       signal,
     })
     if (signal.aborted) return
-    const data = response?.data ?? response
-    const content = data?.content ?? data?.body
-    if (!data?.title || typeof content !== 'string')
-      throw new Error('Invalid policy')
-    page.value = { title: data.title, blocks: policyBlocks(content) }
+    page.value = parsePolicy(response)
     state.value = 'ready'
   } catch (error) {
     if (!signal.aborted)

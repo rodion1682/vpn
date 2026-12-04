@@ -1,6 +1,7 @@
 import { storeToRefs } from 'pinia'
 import { ref, watch, onWatcherCleanup } from 'vue'
 import { api } from '@/services/apiClient'
+import { scheduleQuoteRequest } from '@/utils/scheduleQuoteRequest'
 import { useCurrencyStore } from '@/stores/currency'
 
 function isPayableTotal(total, currency) {
@@ -35,15 +36,10 @@ export function useBuilderQuote({ selection, config, availability }) {
 
     const currency = selectedCode.value
     const code = promoCode.value
-    const controller = new AbortController()
-    const timer = setTimeout(
-      () => loadQuote(currency, code, controller.signal),
-      240,
+    const cancelQuote = scheduleQuoteRequest(signal =>
+      loadQuote(currency, code, signal),
     )
-    onWatcherCleanup(() => {
-      clearTimeout(timer)
-      controller.abort()
-    })
+    onWatcherCleanup(cancelQuote)
   }
 
   async function loadQuote(currency, code, signal) {

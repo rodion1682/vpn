@@ -38,10 +38,10 @@ const currency = computed(() => props.limits?.min_amount?.currency)
 function suggestedAmount() {
   const needed = suggested.value
 
-  return needed?.currency &&
-    needed.currency === currency.value &&
-    needed.amount >= props.limits.min_amount.amount &&
-    needed.amount <= props.limits.max_amount.amount
+  if (!needed?.currency || needed.currency !== currency.value) return ''
+  const { min_amount, max_amount } = props.limits
+  return needed.amount >= min_amount.amount &&
+    needed.amount <= max_amount.amount
     ? String(needed.amount / 100)
     : ''
 }
@@ -101,6 +101,23 @@ const payable = computed(() =>
     : '',
 )
 
+function paymentErrorMessage(error, fields) {
+  const payerFields = [
+    'first_name',
+    'last_name',
+    'address',
+    'city',
+    'zip_code',
+    'country',
+    'phone',
+  ]
+  if (error.status === 422 && fields.some(field => payerFields.includes(field)))
+    return 'shortFormUnavailable'
+  if (error.code === 'email_not_verified' || error.code === 'validation_failed')
+    return error.code
+  return 'error'
+}
+
 async function submit() {
   if (
     busy.value ||
@@ -121,6 +138,7 @@ async function submit() {
   invalid.value = []
 
   const token = sessionToken()
+  const isCurrent = () => live && token === sessionToken()
   const body = {
     amount: minor.value,
     currency: currency.value,
@@ -128,31 +146,12 @@ async function submit() {
   }
 
   try {
-    const url = await createTopUpPayment(
-      body,
-      () => live && token === sessionToken(),
-    )
-    if (url && live && token === sessionToken()) window.location.assign(url)
+    const url = await createTopUpPayment(body, isCurrent)
+    if (url && isCurrent()) window.location.assign(url)
   } catch (error) {
-    if (!live || token !== sessionToken()) return
+    if (!isCurrent()) return
     invalid.value = error.fields || []
-    message.value =
-      error.status === 422 &&
-      invalid.value.some(key =>
-        [
-          'first_name',
-          'last_name',
-          'address',
-          'city',
-          'zip_code',
-          'country',
-          'phone',
-        ].includes(key),
-      )
-        ? 'shortFormUnavailable'
-        : ['email_not_verified', 'validation_failed'].includes(error.code)
-          ? error.code
-          : 'error'
+    message.value = paymentErrorMessage(error, invalid.value)
   } finally {
     busy.value = false
   }

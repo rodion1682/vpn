@@ -1,5 +1,6 @@
 import { ref, watch, onWatcherCleanup, toValue } from 'vue'
 import { api } from '@/services/apiClient'
+import { scheduleQuoteRequest } from '@/utils/scheduleQuoteRequest'
 
 export function useOrderQuote(item, currency) {
   const quote = ref(null)
@@ -19,15 +20,10 @@ export function useOrderQuote(item, currency) {
     state.value = selection && code ? 'loading' : 'idle'
     if (!selection || !code) return
 
-    const controller = new AbortController()
-    const timer = setTimeout(
-      () => loadOrderQuote(selection, code, controller.signal),
-      240,
+    const cancelQuote = scheduleQuoteRequest(signal =>
+      loadOrderQuote(selection, code, signal),
     )
-    onWatcherCleanup(() => {
-      clearTimeout(timer)
-      controller.abort()
-    })
+    onWatcherCleanup(cancelQuote)
   }
 
   async function loadOrderQuote(selection, code, signal) {

@@ -24,6 +24,12 @@ function showMismatch() {
   fields.value = ['password_confirmation']
 }
 
+function showSaveError(error) {
+  fields.value = error.fields || []
+  feedback.value =
+    error.code === 'validation_failed' ? 'validation_failed' : 'error'
+}
+
 async function save(form, body) {
   if (busy.value) return false
 
@@ -46,11 +52,7 @@ async function save(form, body) {
     feedback.value = 'cab.saved'
     return true
   } catch (error) {
-    if (owner === sessionToken()) {
-      fields.value = error.fields || []
-      feedback.value =
-        error.code === 'validation_failed' ? 'validation_failed' : 'error'
-    }
+    if (owner === sessionToken()) showSaveError(error)
     return false
   } finally {
     busy.value = false

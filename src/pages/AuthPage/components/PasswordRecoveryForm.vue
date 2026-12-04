@@ -16,28 +16,26 @@ const password = ref('')
 const confirmation = ref('')
 const { busy, done, invalid, message, reject, submit } = useAuthSubmission()
 
-function recover() {
-  return submit(async () => {
-    if (props.reset && password.value !== confirmation.value)
-      return reject('mismatch', ['password_confirmation'])
-    const body = { email: email.value }
-    if (props.reset)
-      Object.assign(body, {
-        password: password.value,
-        password_confirmation: confirmation.value,
-        token: route.query.token,
-      })
-    await api(props.reset ? '/auth/password/reset' : '/auth/password/forgot', {
-      method: 'POST',
-      body,
+async function recover() {
+  if (props.reset && password.value !== confirmation.value)
+    return reject('mismatch', ['password_confirmation'])
+  const body = { email: email.value }
+  if (props.reset)
+    Object.assign(body, {
+      password: password.value,
+      password_confirmation: confirmation.value,
+      token: route.query.token,
     })
-    message.value = props.reset ? 'resetDone' : 'sent'
-    done.value = true
+  await api(props.reset ? '/auth/password/reset' : '/auth/password/forgot', {
+    method: 'POST',
+    body,
   })
+  message.value = props.reset ? 'resetDone' : 'sent'
+  done.value = true
 }
 </script>
 <template>
-  <form v-if="!done" @submit.prevent="recover">
+  <form v-if="!done" @submit.prevent="submit(recover)">
     <AuthEmailField v-model="email" :invalid="invalid.includes('email')" />
     <NewPasswordFields
       v-if="reset"

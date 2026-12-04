@@ -38,6 +38,15 @@ const busy = ref(false)
 const notice = ref('')
 const invalid = ref([])
 
+async function showConfirmation(response) {
+  sentTo.value = form.email
+  ticket.value = response?.ticket_number ?? response?.ticket_id ?? ''
+  Object.assign(form, empty)
+  token.value = ''
+  await nextTick()
+  successHeading.value?.focus()
+}
+
 async function submit() {
   if (!token.value || !form.terms_accepted || busy.value) return
   busy.value = true
@@ -48,12 +57,7 @@ async function submit() {
       method: 'POST',
       body: { ...form, recaptcha_token: token.value },
     })
-    sentTo.value = form.email
-    ticket.value = response?.ticket_number ?? response?.ticket_id ?? ''
-    Object.assign(form, empty)
-    token.value = ''
-    await nextTick()
-    successHeading.value?.focus()
+    await showConfirmation(response)
   } catch (error) {
     invalid.value = error.fields || []
     notice.value =
