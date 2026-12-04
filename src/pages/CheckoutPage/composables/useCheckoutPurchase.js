@@ -1,8 +1,5 @@
 import { useRouter } from 'vue-router'
-import {
-  clearPurchaseIntent,
-  savePurchaseIntent,
-} from '@/features/subscription/checkoutStorage'
+import { clearPurchaseIntent, savePurchaseIntent } from '@/storage/checkout'
 
 const intentLifetime = 24 * 60 * 60 * 1000
 const terminalOrderStatuses = new Set([402, 403, 409, 422])

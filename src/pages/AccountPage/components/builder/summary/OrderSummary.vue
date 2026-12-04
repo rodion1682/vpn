@@ -1,7 +1,7 @@
 <script setup>
-import { saveCheckoutDraft } from '@/features/subscription/checkoutStorage'
+import { saveCheckoutDraft } from '@/storage/checkout'
 import PromoCodeField from '@/features/subscription/PromoCodeField.vue'
-import { apiFeatures } from '@/api/features'
+import { apiFeatures } from '@/config/apiFeatures'
 import { periodLabel } from '@/features/subscription/catalog'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
@@ -15,10 +15,10 @@ import {
 import { computed } from 'vue'
 import SubscriptionBreakdown from '@/features/subscription/SubscriptionBreakdown.vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useBuilder } from '@/features/subscription/builder'
-import { useCurrencyStore } from '@/stores/preferences/currency'
+import { useBuilder } from '@/stores/subscriptionBuilder'
+import { useCurrencyStore } from '@/stores/currency'
 import { scrollToSection } from '@/utils/sectionScroll'
-import { useAccountStore } from '@/stores/account/overview'
+import { useAccountStore } from '@/stores/accountOverview'
 import { useRouter } from 'vue-router'
 
 const { t, money, country } = useDisplay()

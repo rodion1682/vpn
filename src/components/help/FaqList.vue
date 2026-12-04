@@ -1,5 +1,5 @@
 <script setup>
-import { useFaqStore } from '@/stores/content/faq'
+import { useFaqStore } from '@/stores/faq'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import { computed } from 'vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'

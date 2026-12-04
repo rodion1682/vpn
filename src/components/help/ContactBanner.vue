@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import BaseButton from '@/components/base/BaseButton.vue'
-import { useSiteSettings } from '@/stores/content/siteSettings'
+import { useSiteSettings } from '@/stores/siteSettings'
 
 const { t } = useI18n()
 const site = useSiteSettings()

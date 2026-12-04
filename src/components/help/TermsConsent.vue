@@ -1,6 +1,6 @@
 <script setup>
 import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
-import { usePagesStore } from '@/stores/content/pages'
+import { usePagesStore } from '@/stores/pages'
 
 const accepted = defineModel({ type: Boolean, default: false })
 

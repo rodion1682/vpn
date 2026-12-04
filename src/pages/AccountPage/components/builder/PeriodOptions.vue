@@ -3,7 +3,7 @@ import { periodLabel } from '@/features/subscription/catalog'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useBuilder } from '@/features/subscription/builder'
+import { useBuilder } from '@/stores/subscriptionBuilder'
 import OptionBlock from './OptionBlock.vue'
 
 const { t, money } = useDisplay()

@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { referenceData } from '@/api/referenceData'
+import { referenceData } from '@/services/referenceData'
 
 const storageKey = 'tunnel.currency'
 

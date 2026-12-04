@@ -1,5 +1,5 @@
 <script setup>
-import { useSiteSettings } from '@/stores/content/siteSettings'
+import { useSiteSettings } from '@/stores/siteSettings'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { InfoIcon } from '@/components/icons'
 

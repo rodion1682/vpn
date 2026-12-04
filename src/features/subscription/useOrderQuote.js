@@ -1,5 +1,5 @@
 import { ref, watch, onWatcherCleanup, toValue } from 'vue'
-import { api } from '@/api/client'
+import { api } from '@/services/apiClient'
 
 export function useOrderQuote(item, currency) {
   const quote = ref(null)

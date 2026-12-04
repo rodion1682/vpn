@@ -6,10 +6,10 @@ import {
   trafficLabel,
 } from '@/features/subscription/catalog'
 import { computed, ref, watch, onWatcherCleanup } from 'vue'
-import { referenceData } from '@/api/referenceData'
+import { referenceData } from '@/services/referenceData'
 import { useDisplay } from '@/composables/useDisplay'
-import { useCurrencyStore } from '@/stores/preferences/currency'
-import { useAccountStore } from '@/stores/account/overview'
+import { useCurrencyStore } from '@/stores/currency'
+import { useAccountStore } from '@/stores/accountOverview'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'

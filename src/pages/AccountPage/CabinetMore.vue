@@ -13,8 +13,8 @@ import {
 import CabinetLogout from './components/CabinetLogout.vue'
 import HeaderPreferences from '@/components/layout/HeaderPreferences.vue'
 import { cabinetNav } from './cabinetNav'
-import { useAccountStore } from '@/stores/account/overview'
-import { useAuth } from '@/stores/auth/session'
+import { useAccountStore } from '@/stores/accountOverview'
+import { useAuth } from '@/stores/auth'
 
 const { t } = useI18n()
 const account = useAccountStore()

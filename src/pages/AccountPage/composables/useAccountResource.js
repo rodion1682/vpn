@@ -1,7 +1,7 @@
 import { storeToRefs } from 'pinia'
 import { ref, watch, onWatcherCleanup, toRef } from 'vue'
-import { api } from '@/api/client'
-import { useCurrencyStore } from '@/stores/preferences/currency'
+import { api } from '@/services/apiClient'
+import { useCurrencyStore } from '@/stores/currency'
 
 export function useAccountResource(endpoint) {
   const currency = useCurrencyStore()

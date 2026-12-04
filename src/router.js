@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import { cancelSectionScroll, scrollToSection } from './utils/sectionScroll'
-import { sessionToken } from './api/client'
+import { sessionToken } from '@/storage/apiSession'
 import HomePage from './pages/HomePage/HomePage.vue'
 
 const authPage = () => import('./pages/AuthPage/AuthPage.vue')

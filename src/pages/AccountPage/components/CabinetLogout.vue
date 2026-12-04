@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuth } from '@/stores/auth/session'
+import { useAuth } from '@/stores/auth'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseButton from '@/components/base/BaseButton.vue'
 

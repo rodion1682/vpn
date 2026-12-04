@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, reactive, ref } from 'vue'
-import { api } from '@/api/client'
+import { api } from '@/services/apiClient'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import TermsConsent from '@/components/help/TermsConsent.vue'

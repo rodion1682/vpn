@@ -4,7 +4,7 @@ import { ref, watch } from 'vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useAccountStore } from '@/stores/account/overview'
+import { useAccountStore } from '@/stores/accountOverview'
 
 const props = defineProps({
   busy: Boolean,

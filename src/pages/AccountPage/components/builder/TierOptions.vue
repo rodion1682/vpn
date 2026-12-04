@@ -2,7 +2,7 @@
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useBuilder } from '@/features/subscription/builder'
+import { useBuilder } from '@/stores/subscriptionBuilder'
 import OptionBlock from './OptionBlock.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CheckIcon } from '@/components/icons/index.js'

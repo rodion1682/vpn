@@ -1,8 +1,8 @@
 import { ref, watch, onWatcherCleanup } from 'vue'
 import { useRoute } from 'vue-router'
-import { api } from '@/api/client'
-import { fetchBalance } from '@/api/balance'
-import { useCurrencyStore } from '@/stores/preferences/currency'
+import { api } from '@/services/apiClient'
+import { fetchBalance } from '@/services/balance'
+import { useCurrencyStore } from '@/stores/currency'
 
 const pollInterval = 2500
 const pollDuration = 120000

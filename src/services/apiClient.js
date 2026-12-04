@@ -1,18 +1,6 @@
+import { sessionToken, setSession } from '@/storage/apiSession'
+
 const base = (import.meta.env.VITE_API_BASE || '/api/v1').replace(/\/$/, '')
-const sessionKey = 'tunnel.session'
-
-export function sessionToken() {
-  return sessionStorage.getItem(sessionKey)
-}
-
-export function setSession(token) {
-  if (token !== sessionToken()) {
-    sessionStorage.removeItem('tunnel.lastBalances')
-    sessionStorage.removeItem('tunnel.topup')
-  }
-  if (token) sessionStorage.setItem(sessionKey, token)
-  else sessionStorage.removeItem(sessionKey)
-}
 
 export class ApiError extends Error {
   constructor(status, payload) {

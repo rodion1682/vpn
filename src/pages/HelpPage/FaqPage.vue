@@ -1,6 +1,6 @@
 <script setup>
-import { useSiteSettings } from '@/stores/content/siteSettings'
-import { useFaqStore } from '@/stores/content/faq'
+import { useSiteSettings } from '@/stores/siteSettings'
+import { useFaqStore } from '@/stores/faq'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseInput from '@/components/base/BaseInput.vue'

@@ -1,4 +1,4 @@
-import { webUrl } from '@/api/publicContent'
+import { webUrl } from '@/services/publicContent'
 
 const ignoredElements = 'script,style,svg,iframe,object,template,noscript'
 const containers = new Set(['P', 'DIV', 'ARTICLE', 'SECTION', 'BLOCKQUOTE'])

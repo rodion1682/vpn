@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseSelect from '@/components/base/BaseSelect.vue'
-import { useCurrencyStore } from '@/stores/preferences/currency'
+import { useCurrencyStore } from '@/stores/currency'
 
 const { t } = useI18n()
 const currency = useCurrencyStore()

@@ -1,7 +1,7 @@
-import { referenceData } from '@/api/referenceData'
+import { referenceData } from '@/services/referenceData'
 import { defineStore } from 'pinia'
 import { computed, ref, watch, onWatcherCleanup } from 'vue'
-import { useCurrencyStore } from '@/stores/preferences/currency'
+import { useCurrencyStore } from './currency'
 
 export const useSiteSettings = defineStore('site-settings', () => {
   const currency = useCurrencyStore()

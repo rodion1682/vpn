@@ -1,8 +1,5 @@
 <script setup>
-import {
-  clearCheckoutDraft,
-  hasPendingPurchase,
-} from '@/features/subscription/checkoutStorage'
+import { clearCheckoutDraft, hasPendingPurchase } from '@/storage/checkout'
 import { useOrderQuote } from '@/features/subscription/useOrderQuote'
 import { catalogOptions, trafficLabel } from '@/features/subscription/catalog'
 import { addOnOptions } from '@/features/subscription/addOnOptions'
@@ -19,10 +16,11 @@ import {
   onWatcherCleanup,
 } from 'vue'
 import { useRouter } from 'vue-router'
-import { api, sessionToken } from '@/api/client'
-import { referenceData } from '@/api/referenceData'
-import { useCurrencyStore } from '@/stores/preferences/currency'
-import { useAccountStore } from '@/stores/account/overview'
+import { api } from '@/services/apiClient'
+import { sessionToken } from '@/storage/apiSession'
+import { referenceData } from '@/services/referenceData'
+import { useCurrencyStore } from '@/stores/currency'
+import { useAccountStore } from '@/stores/accountOverview'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'

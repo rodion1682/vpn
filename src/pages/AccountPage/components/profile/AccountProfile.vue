@@ -1,10 +1,11 @@
 <script setup>
 import { ref } from 'vue'
-import { api, sessionToken } from '@/api/client'
+import { api } from '@/services/apiClient'
+import { sessionToken } from '@/storage/apiSession'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useAccountStore } from '@/stores/account/overview'
+import { useAccountStore } from '@/stores/accountOverview'
 import PersonalDetailsForm from './PersonalDetailsForm.vue'
 import ChangeEmailForm from './ChangeEmailForm.vue'
 import ChangePasswordForm from './ChangePasswordForm.vue'

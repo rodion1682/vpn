@@ -1,5 +1,5 @@
 import { computed, onMounted, ref } from 'vue'
-import { referenceData } from '@/api/referenceData'
+import { referenceData } from '@/services/referenceData'
 
 export function useClientCatalog() {
   const apps = ref([])

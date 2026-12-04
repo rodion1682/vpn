@@ -1,12 +1,12 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useCurrencyStore } from '@/stores/preferences/currency'
+import { useCurrencyStore } from '@/stores/currency'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CartIcon, UserIcon } from '@/components/icons'
 import BaseButton from '@/components/base/BaseButton.vue'
-import { useAuth } from '@/stores/auth/session'
-import { useAccountStore } from '@/stores/account/overview'
+import { useAuth } from '@/stores/auth'
+import { useAccountStore } from '@/stores/accountOverview'
 import { useDisplay } from '@/composables/useDisplay'
 
 const auth = useAuth()

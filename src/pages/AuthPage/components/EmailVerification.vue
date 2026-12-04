@@ -1,8 +1,8 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { api } from '@/api/client'
-import { useAuth } from '@/stores/auth/session'
+import { api } from '@/services/apiClient'
+import { useAuth } from '@/stores/auth'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BasePagePanel from '@/components/base/BasePagePanel.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'

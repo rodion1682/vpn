@@ -8,11 +8,11 @@ import HeaderAccountLinks from './HeaderAccountLinks.vue'
 import HeaderPreferences from './HeaderPreferences.vue'
 import SiteLogo from './SiteLogo.vue'
 import SiteNavigation from './SiteNavigation.vue'
-import { useAuth } from '@/stores/auth/session'
-import { useSiteSettings } from '@/stores/content/siteSettings'
+import { useAuth } from '@/stores/auth'
+import { useSiteSettings } from '@/stores/siteSettings'
 
-import { useSocialLinksStore } from '@/stores/content/socials'
-import { useAccountStore } from '@/stores/account/overview'
+import { useSocialLinksStore } from '@/stores/socialLinks'
+import { useAccountStore } from '@/stores/accountOverview'
 import { useDisplay } from '@/composables/useDisplay'
 
 const route = useRoute()

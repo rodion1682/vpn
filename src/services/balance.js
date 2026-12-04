@@ -1,4 +1,5 @@
-import { api, sessionToken } from './client'
+import { api } from './apiClient'
+import { sessionToken } from '@/storage/apiSession'
 
 const storageKey = 'tunnel.lastBalances'
 

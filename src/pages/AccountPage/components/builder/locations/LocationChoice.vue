@@ -5,7 +5,7 @@ import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { LockIcon } from '@/components/icons/index.js'
 import { useDisplay } from '@/composables/useDisplay'
-import { useBuilder } from '@/features/subscription/builder'
+import { useBuilder } from '@/stores/subscriptionBuilder'
 
 const props = defineProps({ row: { type: Object, required: true } })
 

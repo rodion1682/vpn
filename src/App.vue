@@ -4,8 +4,8 @@ import SiteFooter from '@/components/layout/SiteFooter.vue'
 import { onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SiteHeader from './components/layout/SiteHeader.vue'
-import { useCurrencyStore } from './stores/preferences/currency'
-import { useAuth } from '@/stores/auth/session'
+import { useCurrencyStore } from './stores/currency'
+import { useAuth } from './stores/auth'
 
 const currency = useCurrencyStore()
 const auth = useAuth()

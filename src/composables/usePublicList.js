@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { publicList } from '@/api/publicContent'
+import { publicList } from '@/services/publicContent'
 
 export function usePublicList(endpoint) {
   const rows = ref(null)

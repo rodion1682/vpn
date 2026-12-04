@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useBuilder } from '@/features/subscription/builder'
+import { useBuilder } from '@/stores/subscriptionBuilder'
 
 defineEmits(['edit'])
 defineProps({ readonly: Boolean })

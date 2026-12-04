@@ -1,6 +1,6 @@
 <script setup>
 import BaseInput from '@/components/base/BaseInput.vue'
-import { useBuilder } from './builder'
+import { useBuilder } from '@/stores/subscriptionBuilder'
 
 const store = useBuilder()
 

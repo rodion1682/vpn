@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { api } from '@/api/client'
+import { api } from '@/services/apiClient'
 import BaseButton from '@/components/base/BaseButton.vue'
 import AuthEmailField from './AuthEmailField.vue'
 import AuthFeedback from './AuthFeedback.vue'

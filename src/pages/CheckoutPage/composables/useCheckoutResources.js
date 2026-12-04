@@ -1,14 +1,15 @@
 import { storeToRefs } from 'pinia'
 import { onScopeDispose, ref, watch, onWatcherCleanup } from 'vue'
-import { api, sessionToken } from '@/api/client'
-import { fetchBalance } from '@/api/balance'
-import { useAccountStore } from '@/stores/account/overview'
+import { api } from '@/services/apiClient'
+import { sessionToken } from '@/storage/apiSession'
+import { fetchBalance } from '@/services/balance'
+import { useAccountStore } from '@/stores/accountOverview'
 import {
   clearCheckoutDraft,
   purchaseForUser,
   readCheckoutDraft,
   saveCheckoutDraft,
-} from '@/features/subscription/checkoutStorage'
+} from '@/storage/checkout'
 
 export function useCheckoutResources(currencyStore) {
   const account = useAccountStore()

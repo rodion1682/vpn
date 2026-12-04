@@ -5,7 +5,7 @@ import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { ArrowRightIcon } from '@/components/icons/index.js'
 import { useDisplay } from '@/composables/useDisplay'
-import { useBuilder } from '@/features/subscription/builder'
+import { useBuilder } from '@/stores/subscriptionBuilder'
 
 defineProps({ appState: String, platforms: Number })
 

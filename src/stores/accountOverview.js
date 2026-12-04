@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
-import { api } from '@/api/client'
-import { fetchBalance, lastBalance } from '@/api/balance'
+import { api } from '@/services/apiClient'
+import { fetchBalance, lastBalance } from '@/services/balance'
 
 export const useAccountStore = defineStore('account-overview', {
   state: () => ({

@@ -10,7 +10,7 @@ import {
 import ContactForm from './components/ContactForm.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useSiteSettings } from '@/stores/content/siteSettings'
+import { useSiteSettings } from '@/stores/siteSettings'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 
 const { t } = useI18n()

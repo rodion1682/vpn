@@ -1,7 +1,8 @@
 import { ref } from 'vue'
-import { clearCheckoutSession } from '@/features/subscription/checkoutStorage'
+import { clearCheckoutSession } from '@/storage/checkout'
 import { defineStore } from 'pinia'
-import { api, sessionToken, setSession } from '@/api/client'
+import { api } from '@/services/apiClient'
+import { sessionToken, setSession } from '@/storage/apiSession'
 
 export const useAuth = defineStore('auth', () => {
   const loggedIn = ref(Boolean(sessionToken()))

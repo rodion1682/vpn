@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { defineStore } from 'pinia'
-import { usePublicList } from './usePublicList'
+import { usePublicList } from '@/composables/usePublicList'
 
 export const useFaqStore = defineStore('faq', () => {
   const { rows, status, load } = usePublicList('/faq')

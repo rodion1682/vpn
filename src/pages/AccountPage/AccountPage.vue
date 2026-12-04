@@ -1,6 +1,6 @@
 <script setup>
 import { useDisplay } from '@/composables/useDisplay'
-import { useAccountStore } from '@/stores/account/overview'
+import { useAccountStore } from '@/stores/accountOverview'
 import SubscriptionPanel from './components/overview/SubscriptionPanel.vue'
 import { ref, computed, onMounted, onScopeDispose } from 'vue'
 import BalanceHistory from './components/billing/BalanceHistory.vue'
@@ -12,7 +12,7 @@ import OverviewMetrics from './components/overview/OverviewMetrics.vue'
 import ReferralInvite from './components/overview/ReferralInvite.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { InfoIcon } from '@/components/icons'
-import { api } from '@/api/client'
+import { api } from '@/services/apiClient'
 
 const phoneLayout = window.matchMedia('(max-width:820px)')
 const compact = ref(phoneLayout.matches)

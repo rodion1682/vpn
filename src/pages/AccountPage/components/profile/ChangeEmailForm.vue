@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useAccountStore } from '@/stores/account/overview'
+import { useAccountStore } from '@/stores/accountOverview'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { InfoIcon } from '@/components/icons'
 

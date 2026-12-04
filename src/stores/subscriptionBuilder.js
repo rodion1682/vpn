@@ -1,7 +1,7 @@
-import { catalogOptions, trafficPayload } from './catalog'
-import { useBuilderQuote } from './useBuilderQuote'
-import { referenceData } from '@/api/referenceData'
-import { useCurrencyStore } from '@/stores/preferences/currency'
+import { catalogOptions, trafficPayload } from '@/features/subscription/catalog'
+import { useBuilderQuote } from '@/composables/useBuilderQuote'
+import { referenceData } from '@/services/referenceData'
+import { useCurrencyStore } from './currency'
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, watch, onWatcherCleanup } from 'vue'
 

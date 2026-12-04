@@ -1,9 +1,9 @@
 <script setup>
 import { trafficLabel } from '@/features/subscription/catalog'
-import { apiFeatures } from '@/api/features'
+import { apiFeatures } from '@/config/apiFeatures'
 import OrderHistory from '../billing/OrderHistory.vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useAccountStore } from '@/stores/account/overview'
+import { useAccountStore } from '@/stores/accountOverview'
 import BaseButton from '@/components/base/BaseButton.vue'
 import RenewalPanel from './RenewalPanel.vue'
 import AddOnCard from './AddOnCard.vue'

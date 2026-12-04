@@ -2,7 +2,7 @@
 import { periodLabel, trafficLabel } from '@/features/subscription/catalog'
 import { computed } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useAccountStore } from '@/stores/account/overview'
+import { useAccountStore } from '@/stores/accountOverview'
 import BaseButton from '@/components/base/BaseButton.vue'
 
 const { t, locale } = useDisplay()

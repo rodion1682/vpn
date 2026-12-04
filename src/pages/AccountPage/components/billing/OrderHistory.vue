@@ -2,12 +2,12 @@
 import OrderDetails from './OrderDetails.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { ChevronDownIcon } from '@/components/icons'
-import { apiFeatures } from '@/api/features'
+import { apiFeatures } from '@/config/apiFeatures'
 import InvoiceDownload from '@/features/billing/InvoiceDownload.vue'
 import BasePagination from '@/components/base/BasePagination.vue'
 import { ref, watch, onWatcherCleanup } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { api } from '@/api/client'
+import { api } from '@/services/apiClient'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 
 const { t, money } = useDisplay()

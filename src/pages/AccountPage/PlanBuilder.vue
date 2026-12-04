@@ -1,6 +1,6 @@
 <script setup>
 import { useDisplay } from '@/composables/useDisplay'
-import { useBuilder } from '@/features/subscription/builder'
+import { useBuilder } from '@/stores/subscriptionBuilder'
 import CustomTrafficInput from '@/features/subscription/CustomTrafficInput.vue'
 import PeriodOptions from './components/builder/PeriodOptions.vue'
 import TierOptions from './components/builder/TierOptions.vue'

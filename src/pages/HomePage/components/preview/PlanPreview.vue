@@ -1,9 +1,9 @@
 <script setup>
-import { useAuth } from '@/stores/auth/session'
+import { useAuth } from '@/stores/auth'
 import { periodLabel, trafficLabel } from '@/features/subscription/catalog'
 import { computed, ref } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useBuilder } from '@/features/subscription/builder'
+import { useBuilder } from '@/stores/subscriptionBuilder'
 import PreviewOptions from './PreviewOptions.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'

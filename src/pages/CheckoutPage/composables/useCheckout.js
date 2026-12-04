@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { useCurrencyStore } from '@/stores/preferences/currency'
+import { useCurrencyStore } from '@/stores/currency'
 import { useCheckoutResources } from './useCheckoutResources'
 import { useCheckoutPromo } from './useCheckoutPromo'
 import { useCheckoutPurchase } from './useCheckoutPurchase'

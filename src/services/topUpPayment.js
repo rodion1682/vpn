@@ -1,4 +1,4 @@
-import { api } from '@/api/client'
+import { api } from './apiClient'
 
 export async function createTopUpPayment(body, isCurrent) {
   try {

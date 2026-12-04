@@ -1,7 +1,7 @@
 <script setup>
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useAccountStore } from '@/stores/account/overview'
+import { useAccountStore } from '@/stores/accountOverview'
 import AddOnCard from './AddOnCard.vue'
 
 const { t, country } = useDisplay()

@@ -1,4 +1,4 @@
-import { api } from './client'
+import { api } from './apiClient'
 
 const shapes = {
   '/currencies': data => Array.isArray(data) && data.length > 0,

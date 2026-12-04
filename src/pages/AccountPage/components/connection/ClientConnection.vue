@@ -8,7 +8,7 @@ import ConnectionSteps from '@/components/clients/ConnectionSteps.vue'
 import { platforms as platformInfo } from '@/components/clients/platforms'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { LinkIcon, CopyIcon, DownloadIcon } from '@/components/icons'
-import { api } from '@/api/client'
+import { api } from '@/services/apiClient'
 import { useDisplay } from '@/composables/useDisplay'
 
 const props = defineProps({ open: Boolean, compact: Boolean })

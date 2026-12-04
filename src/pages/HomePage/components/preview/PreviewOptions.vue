@@ -6,7 +6,7 @@ import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useBuilder } from '@/features/subscription/builder'
+import { useBuilder } from '@/stores/subscriptionBuilder'
 import { periodLabel, trafficLabel } from '@/features/subscription/catalog'
 
 const store = useBuilder()
