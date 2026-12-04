@@ -8,8 +8,8 @@ import {
   CloseIcon,
   InfoIcon,
 } from '@/components/icons'
-import { trafficLabel } from '@/features/subscription/catalog'
-import { useAccountResource } from '@/pages/AccountPage/composables/useAccountResource'
+import { trafficLabel } from '@/utils/subscriptionCatalog'
+import { useAccountResource } from '@/composables/useAccountResource'
 import { computed } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'

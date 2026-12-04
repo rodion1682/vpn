@@ -1,7 +1,7 @@
 <script setup>
 import { usePagesStore } from '@/stores/pages'
 import { useSocialLinksStore } from '@/stores/socialLinks'
-import { webUrl } from '@/services/publicContent'
+import { webUrl } from '@/utils/webUrl'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'

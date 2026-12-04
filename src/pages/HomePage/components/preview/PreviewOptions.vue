@@ -1,5 +1,5 @@
 <script setup>
-import CustomTrafficInput from '@/features/subscription/CustomTrafficInput.vue'
+import CustomTrafficInput from '@/components/subscription/CustomTrafficInput.vue'
 import { computed } from 'vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
@@ -7,7 +7,7 @@ import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useBuilder } from '@/stores/subscriptionBuilder'
-import { periodLabel, trafficLabel } from '@/features/subscription/catalog'
+import { periodLabel, trafficLabel } from '@/utils/subscriptionCatalog'
 
 const store = useBuilder()
 const { t, money, country } = useDisplay()

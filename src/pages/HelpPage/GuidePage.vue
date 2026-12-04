@@ -8,7 +8,7 @@ import ClientDownloads from '@/components/clients/ClientDownloads.vue'
 import ConnectionSteps from '@/components/clients/ConnectionSteps.vue'
 import { platforms } from '@/components/clients/platforms'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
-import { useClientCatalog } from '@/pages/HomePage/composables/useClientCatalog'
+import { useClientCatalog } from '@/composables/useClientCatalog'
 
 const { t } = useI18n()
 const route = useRoute()

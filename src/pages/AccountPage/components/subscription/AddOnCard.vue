@@ -1,9 +1,9 @@
 <script setup>
 import { clearCheckoutDraft, hasPendingPurchase } from '@/storage/checkout'
-import { useOrderQuote } from '@/features/subscription/useOrderQuote'
-import { catalogOptions, trafficLabel } from '@/features/subscription/catalog'
-import { addOnOptions } from '@/features/subscription/addOnOptions'
-import { regionName } from '@/features/subscription/regions'
+import { useOrderQuote } from '../../composables/useOrderQuote'
+import { catalogOptions, trafficLabel } from '@/utils/subscriptionCatalog'
+import { addOnOptions } from '../../utils/addOnOptions'
+import { regionName } from '../../utils/regions'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CheckIcon, InfoIcon, LockIcon } from '@/components/icons'
 import RenewalOptions from './RenewalOptions.vue'

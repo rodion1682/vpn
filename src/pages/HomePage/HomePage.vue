@@ -3,7 +3,7 @@ import HeroSection from './components/hero/HeroSection.vue'
 import PlanPreview from './components/preview/PlanPreview.vue'
 import LandingHelp from './components/guide/LandingHelp.vue'
 import ClientAppsSection from './components/connection/ClientAppsSection.vue'
-import { useClientCatalog } from './composables/useClientCatalog'
+import { useClientCatalog } from '@/composables/useClientCatalog'
 
 const { apps, appState, platforms, loadApps } = useClientCatalog()
 </script>

@@ -4,14 +4,14 @@ import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CreditCardIcon, BoltIcon } from '@/components/icons'
 import { computed, ref } from 'vue'
 import { apiFeatures } from '@/config/apiFeatures'
-import { useAccountResource } from '../../composables/useAccountResource'
+import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
-import BasePagination from '@/components/base/BasePagination.vue'
+import HistoryPagination from './HistoryPagination.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import InvoiceDownload from '@/features/billing/InvoiceDownload.vue'
+import InvoiceDownload from './InvoiceDownload.vue'
 
 const { t, money } = useDisplay()
 const page = ref(1)
@@ -177,7 +177,7 @@ const { state, data, retry } = useAccountResource(endpoint)
           </tr>
         </tbody>
       </table>
-      <BasePagination
+      <HistoryPagination
         v-model="page"
         :total-pages="data.meta.last_page"
         :label="t('deposits.history')"

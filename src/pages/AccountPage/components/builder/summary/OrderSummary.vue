@@ -1,8 +1,8 @@
 <script setup>
 import { saveCheckoutDraft } from '@/storage/checkout'
-import PromoCodeField from '@/features/subscription/PromoCodeField.vue'
+import PromoCodeField from '@/components/subscription/PromoCodeField.vue'
 import { apiFeatures } from '@/config/apiFeatures'
-import { periodLabel } from '@/features/subscription/catalog'
+import { periodLabel } from '@/utils/subscriptionCatalog'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
 import BaseLoadError from '@/components/base/BaseLoadError.vue'
@@ -13,7 +13,7 @@ import {
   ArrowRightIcon,
 } from '@/components/icons/index.js'
 import { computed } from 'vue'
-import SubscriptionBreakdown from '@/features/subscription/SubscriptionBreakdown.vue'
+import SubscriptionBreakdown from '@/components/subscription/SubscriptionBreakdown.vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useBuilder } from '@/stores/subscriptionBuilder'
 import { useCurrencyStore } from '@/stores/currency'

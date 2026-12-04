@@ -1,7 +1,7 @@
 <script setup>
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import { referenceData } from '@/services/referenceData'
-import { periodLabel } from '@/features/subscription/catalog'
+import { periodLabel } from '@/utils/subscriptionCatalog'
 import { computed, ref, watch, onScopeDispose, onWatcherCleanup } from 'vue'
 import { api } from '@/services/apiClient'
 import { sessionToken } from '@/storage/apiSession'

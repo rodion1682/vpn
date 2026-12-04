@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
-import { useAccountResource } from '../../composables/useAccountResource'
+import { useAccountResource } from '@/composables/useAccountResource'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'

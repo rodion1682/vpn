@@ -1,6 +1,6 @@
 <script setup>
 import { useAuth } from '@/stores/auth'
-import { periodLabel, trafficLabel } from '@/features/subscription/catalog'
+import { periodLabel, trafficLabel } from '@/utils/subscriptionCatalog'
 import { computed, ref } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useBuilder } from '@/stores/subscriptionBuilder'
@@ -9,7 +9,7 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
-import SubscriptionBreakdown from '@/features/subscription/SubscriptionBreakdown.vue'
+import SubscriptionBreakdown from '@/components/subscription/SubscriptionBreakdown.vue'
 
 const { t, money, country } = useDisplay()
 const store = useBuilder()

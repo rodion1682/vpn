@@ -1,5 +1,5 @@
 <script setup>
-import { periodLabel } from '@/features/subscription/catalog'
+import { periodLabel } from '@/utils/subscriptionCatalog'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import { useDisplay } from '@/composables/useDisplay'

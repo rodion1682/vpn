@@ -1,4 +1,8 @@
-import { periodLabel, trafficLabel, trafficPayload } from './catalog'
+import {
+  periodLabel,
+  trafficLabel,
+  trafficPayload,
+} from '@/utils/subscriptionCatalog'
 import { locationRegion } from './regions'
 
 export function addOnOptions({

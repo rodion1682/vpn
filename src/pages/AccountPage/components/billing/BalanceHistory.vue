@@ -1,9 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useAccountResource } from '../../composables/useAccountResource'
+import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
-import BasePagination from '@/components/base/BasePagination.vue'
+import HistoryPagination from './HistoryPagination.vue'
 
 const props = defineProps({ recent: Boolean })
 
@@ -69,7 +69,7 @@ const rows = computed(() => {
           >
         </div>
       </div>
-      <BasePagination
+      <HistoryPagination
         v-if="!recent"
         v-model="page"
         :total-pages="data.meta?.last_page || 1"

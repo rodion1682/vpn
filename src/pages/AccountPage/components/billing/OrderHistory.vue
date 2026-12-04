@@ -3,8 +3,8 @@ import OrderDetails from './OrderDetails.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { ChevronDownIcon } from '@/components/icons'
 import { apiFeatures } from '@/config/apiFeatures'
-import InvoiceDownload from '@/features/billing/InvoiceDownload.vue'
-import BasePagination from '@/components/base/BasePagination.vue'
+import InvoiceDownload from './InvoiceDownload.vue'
+import HistoryPagination from './HistoryPagination.vue'
 import { ref, watch, onWatcherCleanup } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { api } from '@/services/apiClient'
@@ -77,7 +77,7 @@ async function loadOrders({ pageNumber }) {
           </div>
         </Transition>
       </div>
-      <BasePagination
+      <HistoryPagination
         v-model="page"
         :total-pages="orders.meta.last_page"
         :label="t('orders')"

@@ -1,5 +1,5 @@
 <script setup>
-import { trafficLabel } from '@/features/subscription/catalog'
+import { trafficLabel } from '@/utils/subscriptionCatalog'
 import { computed } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/accountOverview'

@@ -1,5 +1,5 @@
 <script setup>
-import { trafficLabel } from '@/features/subscription/catalog'
+import { trafficLabel } from '@/utils/subscriptionCatalog'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SvgIcon from '@/components/icons/SvgIcon.vue'

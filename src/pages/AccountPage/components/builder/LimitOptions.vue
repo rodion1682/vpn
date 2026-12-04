@@ -1,5 +1,5 @@
 <script setup>
-import { trafficLabel } from '@/features/subscription/catalog'
+import { trafficLabel } from '@/utils/subscriptionCatalog'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import OptionBlock from './OptionBlock.vue'

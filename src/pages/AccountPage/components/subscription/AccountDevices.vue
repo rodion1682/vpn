@@ -1,7 +1,7 @@
 <script setup>
 import AddOnCard from './AddOnCard.vue'
 import { computed, ref, nextTick } from 'vue'
-import { useAccountResource } from '../../composables/useAccountResource'
+import { useAccountResource } from '@/composables/useAccountResource'
 import { useAccountStore } from '@/stores/accountOverview'
 import { useDisplay } from '@/composables/useDisplay'
 import { api } from '@/services/apiClient'

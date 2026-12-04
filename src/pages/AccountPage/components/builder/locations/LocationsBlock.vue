@@ -9,7 +9,7 @@ import { useDisplay } from '@/composables/useDisplay'
 import { useBuilder } from '@/stores/subscriptionBuilder'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import OptionBlock from '../OptionBlock.vue'
-import { locationRegion, regionName } from '@/features/subscription/regions'
+import { locationRegion, regionName } from '@/pages/AccountPage/utils/regions'
 import LocationChoice from './LocationChoice.vue'
 
 const store = useBuilder()

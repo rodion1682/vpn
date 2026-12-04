@@ -1,6 +1,6 @@
 import { storeToRefs } from 'pinia'
 import { computed, ref, watch, onWatcherCleanup } from 'vue'
-import { quoteItems } from '@/features/subscription/orderItems'
+import { quoteItems } from '../utils/quoteItems'
 
 export function useCheckoutPromo(checkout, currencyStore) {
   const { selectedCode } = storeToRefs(currencyStore)

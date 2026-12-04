@@ -1,4 +1,4 @@
-import { catalogOptions, trafficPayload } from '@/features/subscription/catalog'
+import { catalogOptions, trafficPayload } from '@/utils/subscriptionCatalog'
 import { useBuilderQuote } from '@/composables/useBuilderQuote'
 import { referenceData } from '@/services/referenceData'
 import { useCurrencyStore } from './currency'

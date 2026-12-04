@@ -1,7 +1,7 @@
 <script setup>
 import { onScopeDispose, ref } from 'vue'
 import { api } from '@/services/apiClient'
-import BaseButton from '../../components/base/BaseButton.vue'
+import BaseButton from '@/components/base/BaseButton.vue'
 
 const props = defineProps({
   path: { type: String, required: true },

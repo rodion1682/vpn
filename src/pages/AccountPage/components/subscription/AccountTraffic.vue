@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { useAccountResource } from '../../composables/useAccountResource'
+import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import AddOnCard from './AddOnCard.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'

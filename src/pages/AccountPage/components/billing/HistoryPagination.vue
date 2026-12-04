@@ -1,8 +1,8 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
-import BaseButton from './BaseButton.vue'
-import SvgIcon from '../icons/SvgIcon.vue'
-import { ArrowLeftIcon, ArrowRightIcon } from '../icons/index.js'
+import BaseButton from '@/components/base/BaseButton.vue'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import { ArrowLeftIcon, ArrowRightIcon } from '@/components/icons/index'
 
 defineProps({
   totalPages: { type: Number, required: true },

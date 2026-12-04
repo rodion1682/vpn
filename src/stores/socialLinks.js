@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { defineStore } from 'pinia'
-import { webUrl } from '@/services/publicContent'
+import { webUrl } from '@/utils/webUrl'
 import { usePublicList } from '@/composables/usePublicList'
 
 export const useSocialLinksStore = defineStore('social-links', () => {

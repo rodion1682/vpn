@@ -91,7 +91,7 @@ export const router = createRouter({
     },
     {
       path: '/:pathMatch(.*)*',
-      component: () => import('./pages/MissingPage/MissingPage.vue'),
+      component: () => import('./components/help/MissingPage.vue'),
     },
   ],
   scrollBehavior(to, from, saved) {

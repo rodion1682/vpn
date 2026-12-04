@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import FaqList from '@/components/help/FaqList.vue'
-import ContactBanner from '@/components/help/ContactBanner.vue'
+import ContactBanner from './ContactBanner.vue'
 
 const { t } = useI18n()
 const steps = ['country', 'traffic', 'payment']

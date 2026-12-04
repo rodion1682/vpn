@@ -4,7 +4,7 @@ import {
   catalogOptions,
   trafficPayload,
   trafficLabel,
-} from '@/features/subscription/catalog'
+} from '@/utils/subscriptionCatalog'
 import { computed, ref, watch, onWatcherCleanup } from 'vue'
 import { referenceData } from '@/services/referenceData'
 import { useDisplay } from '@/composables/useDisplay'
