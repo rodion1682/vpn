@@ -13,7 +13,7 @@ function savedSelection() {
   }
 }
 
-function choose(rows, key, previous) {
+function catalogChoice(rows, key, previous) {
   const row =
     rows.find(row => row[key] === previous) ||
     rows.find(row => row.is_default) ||
@@ -80,11 +80,14 @@ export const useBuilder = defineStore('builder', () => {
       : 'unavailable'
   })
 
-  function reconcileLocations() {
-    const allowed = locations.value.filter(
-      row => !row.is_included && row.available_tiers.includes(choice.tier),
+  function canAddLocation(location) {
+    return (
+      !location.is_included && location.available_tiers.includes(choice.tier)
     )
+  }
 
+  function reconcileLocations() {
+    const allowed = locations.value.filter(canAddLocation)
     choice.location_ids = choice.location_ids.filter(id =>
       allowed.some(row => row.id === id),
     )
@@ -101,11 +104,22 @@ export const useBuilder = defineStore('builder', () => {
   }
 
   function toggleLocation(row) {
-    if (row.is_included || !row.available_tiers.includes(choice.tier)) return
+    if (!canAddLocation(row)) return
     removed.value = []
     choice.location_ids = choice.location_ids.includes(row.id)
       ? choice.location_ids.filter(id => id !== row.id)
       : [...choice.location_ids, row.id]
+  }
+
+  const catalogUpdates = {
+    plans(data) {
+      plans.value = data
+      choice.period = catalogChoice(data, 'period', choice.period)
+    },
+    locations(data) {
+      locations.value = data
+    },
+    options: applyCatalogOptions,
   }
 
   watch(catalogRequest, refreshCatalog, { immediate: true, flush: 'sync' })
@@ -120,9 +134,11 @@ export const useBuilder = defineStore('builder', () => {
 
   function refreshCatalog({ currency, status }) {
     const sectionNames = Object.keys(sections)
-    for (const section of sectionNames)
+    for (const section of sectionNames) {
       sections[section] = status === 'error' ? 'error' : 'loading'
+    }
     if (status !== 'ready') return
+
     const controller = new AbortController()
     onWatcherCleanup(() => controller.abort())
     return Promise.all(
@@ -136,14 +152,7 @@ export const useBuilder = defineStore('builder', () => {
     try {
       const data = await referenceData('/catalog/' + section, currency)
       if (signal.aborted) return
-      if (section === 'plans') {
-        plans.value = data
-        choice.period = choose(data, 'period', choice.period)
-      } else if (section === 'locations') {
-        locations.value = data
-      } else {
-        applyCatalogOptions(data)
-      }
+      catalogUpdates[section](data)
       sections[section] = 'ready'
       if (ready.value) reconcileLocations()
     } catch {
@@ -153,18 +162,19 @@ export const useBuilder = defineStore('builder', () => {
 
   function applyCatalogOptions(data) {
     options.value = catalogOptions(data)
-    choice.tier = choose(data.tiers, 'tier', choice.tier)
-    choice.device_limit = choose(
+    choice.tier = catalogChoice(data.tiers, 'tier', choice.tier)
+    choice.device_limit = catalogChoice(
       data.device_limits,
       'limit',
       choice.device_limit,
     )
-    if (!isCustomTrafficAllowed(choice.traffic_gb * 1024, data.custom_traffic))
-      choice.traffic_gb = choose(
-        options.value.traffic_packages,
-        'gb',
-        choice.traffic_gb,
-      )
+    if (isCustomTrafficAllowed(choice.traffic_gb * 1024, data.custom_traffic))
+      return
+    choice.traffic_gb = catalogChoice(
+      options.value.traffic_packages,
+      'gb',
+      choice.traffic_gb,
+    )
   }
 
   function isCustomTrafficAllowed(mb, limits) {
@@ -184,6 +194,14 @@ export const useBuilder = defineStore('builder', () => {
 
   function saveValidSelection() {
     if (valid.value) sessionStorage.setItem('tunnel.selection', selection.value)
+  }
+
+  function reload() {
+    if (currencyStore.status === 'error') {
+      currencyStore.loadCurrencies()
+      return
+    }
+    if (Object.values(sections).includes('error')) revision.value++
   }
 
   const { promoCode, quote, quoteState, invalidPromo, retryQuote } =
@@ -207,10 +225,7 @@ export const useBuilder = defineStore('builder', () => {
     valid,
     selectTier,
     toggleLocation,
-    reload() {
-      if (currencyStore.status === 'error') currencyStore.loadCurrencies()
-      else if (Object.values(sections).includes('error')) revision.value++
-    },
+    reload,
     retryQuote,
   }
 })

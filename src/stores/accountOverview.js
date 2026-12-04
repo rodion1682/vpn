@@ -2,6 +2,21 @@ import { defineStore } from 'pinia'
 import { api } from '@/services/apiClient'
 import { fetchBalance, lastBalance } from '@/services/balance'
 
+async function fetchSubscription(options) {
+  try {
+    const subscription = await api('/subscription', options)
+    if (subscription?.traffic_package_mb == null) return subscription
+
+    return {
+      ...subscription,
+      traffic_package_gb: subscription.traffic_package_mb / 1024,
+    }
+  } catch (error) {
+    if (error.code === 'subscription_not_found') return null
+    throw error
+  }
+}
+
 export const useAccountStore = defineStore('account-overview', {
   state: () => ({
     user: null,
@@ -45,28 +60,15 @@ export const useAccountStore = defineStore('account-overview', {
     },
     async load(currency, signal) {
       this.state = 'loading'
-      const opts = {
-        privateRequest: true,
-        currency,
-        signal,
-      }
+      const options = { privateRequest: true, currency, signal }
       try {
         const [user, subscription] = await Promise.all([
-          api('/me', opts),
-          api('/subscription', opts).catch(error => {
-            if (error.code === 'subscription_not_found') return null
-            throw error
-          }),
+          api('/me', options),
+          fetchSubscription(options),
         ])
         if (signal.aborted) return
         this.user = user
-        this.subscription =
-          subscription?.traffic_package_mb != null
-            ? {
-                ...subscription,
-                traffic_package_gb: subscription.traffic_package_mb / 1024,
-              }
-            : subscription
+        this.subscription = subscription
         this.state = 'ready'
       } catch {
         if (!signal.aborted) this.state = 'error'
