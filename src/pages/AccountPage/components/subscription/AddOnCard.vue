@@ -81,13 +81,11 @@ const busy = ref(false)
 const message = ref('')
 const revision = ref(0)
 
-const endpoint = computed(() =>
-  props.kind === 'add_locations'
-    ? 'locations'
-    : props.kind === 'renewal'
-      ? 'plans'
-      : 'options',
-)
+const endpoint = computed(() => {
+  if (props.kind === 'add_locations') return 'locations'
+  if (props.kind === 'renewal') return 'plans'
+  return 'options'
+})
 
 watch(catalogRequest, refreshCatalog, { immediate: true })
 
@@ -204,12 +202,12 @@ function selectDefaultOption(rows) {
     rows.some(row => row.key === choice.value && !row.locked)
   )
     return
-  const preferred =
-    props.kind === 'renewal'
-      ? rows.find(row => row.key === account.subscription?.period)
-      : rows.length === 1
-        ? rows[0]
-        : null
+  let preferred
+  if (props.kind === 'renewal') {
+    preferred = rows.find(row => row.key === account.subscription?.period)
+  } else if (rows.length === 1) {
+    preferred = rows[0]
+  }
   choice.value = preferred && !preferred.locked ? preferred.key : null
 }
 
@@ -239,6 +237,13 @@ function countryPrice(row) {
   return row.monthly ? money(row.monthly) + t('prices.perMonth') : ''
 }
 
+function needsCartReplacement(items) {
+  if (props.kind === 'renewal') return items.length > 0
+  return items.some(
+    item => item.type === 'new_subscription' || item.type === 'renewal',
+  )
+}
+
 async function add(confirmed = false) {
   if (!preview.value || !item.value || busy.value) return
   if (hasPendingPurchase()) {
@@ -252,19 +257,12 @@ async function add(confirmed = false) {
   const code = currency.selectedCode
   const body = item.value
 
+  const isCurrentSelection = () =>
+    mounted && token === sessionToken() && code === currency.selectedCode
   try {
     const cart = await api('/cart', { privateRequest: true, currency: code })
-    if (!mounted || token !== sessionToken() || code !== currency.selectedCode)
-      return
-    if (
-      !confirmed &&
-      cart.items.some(
-        i =>
-          i.type === 'new_subscription' ||
-          i.type === 'renewal' ||
-          props.kind === 'renewal',
-      )
-    ) {
+    if (!isCurrentSelection()) return
+    if (!confirmed && needsCartReplacement(cart.items)) {
       message.value = 'cab.replaceCart'
       return
     }

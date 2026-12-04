@@ -30,15 +30,16 @@ const { data: subscription } = useAccountResource(() =>
   props.addOns ? '/subscription' : null,
 )
 
-function trafficSize(item) {
-  return item.traffic_mb != null ? item.traffic_mb / 1024 : item.traffic_gb
+function trafficSize(megabytes, gigabytes) {
+  return megabytes != null ? megabytes / 1024 : gigabytes
 }
 
 function itemTitle(item) {
   if (item.type === 'add_devices' && item.device_limit)
     return t('cartLines.deviceLimit', { value: item.device_limit })
-  if (item.type === 'change_traffic_package' && trafficSize(item))
-    return t('cartLines.traffic', { value: trafficLabel(trafficSize(item)) })
+  const size = trafficSize(item.traffic_mb, item.traffic_gb)
+  if (item.type === 'change_traffic_package' && size)
+    return t('cartLines.traffic', { value: trafficLabel(size) })
   return t('actions.' + item.type)
 }
 
@@ -48,30 +49,24 @@ function itemDetail(item) {
       value: subscription.value.device_limit,
     })
 
-  const oldTraffic =
-    subscription.value &&
-    trafficSize({
-      traffic_mb: subscription.value.traffic_package_mb,
-      traffic_gb: subscription.value.traffic_package_gb,
-    })
+  const sub = subscription.value
+  if (item.type === 'change_traffic_package' && sub) {
+    const previous = trafficSize(sub.traffic_package_mb, sub.traffic_package_gb)
+    if (previous)
+      return t('cartLines.previous', { value: trafficLabel(previous) })
+  }
 
-  if (item.type === 'change_traffic_package' && oldTraffic)
-    return t('cartLines.previous', { value: trafficLabel(oldTraffic) })
-  return [
-    item.locations
-      ?.map(location => location.city)
-      .filter(Boolean)
-      .join(', '),
-    item.tier,
-    item.type !== 'add_devices' &&
-      item.device_limit &&
-      t('ticketDevices', item.device_limit),
-    item.type !== 'change_traffic_package' &&
-      trafficSize(item) &&
-      trafficLabel(trafficSize(item)),
-  ]
+  const cities = item.locations
+    ?.map(location => location.city)
     .filter(Boolean)
-    .join(' · ')
+    .join(', ')
+  const details = [cities, item.tier]
+  if (item.type !== 'add_devices' && item.device_limit)
+    details.push(t('ticketDevices', item.device_limit))
+  const size = trafficSize(item.traffic_mb, item.traffic_gb)
+  if (item.type !== 'change_traffic_package' && size)
+    details.push(trafficLabel(size))
+  return details.filter(Boolean).join(' · ')
 }
 
 function validUntil(item) {

@@ -24,27 +24,31 @@ function lineTotal(lines) {
     .join(' + ')
 }
 
-const rows = computed(() => {
-  const { choice, options, selectedCountries, selectedTier, plan } = store
+function describeCountries(selectedCountries) {
   const baseCodes = new Set(
     store.locations.filter(row => row.is_included).map(row => row.country_code),
   )
   const extraCountries = selectedCountries.filter(
     row => !baseCodes.has(row.country_code),
   )
-  const countryDetail =
-    baseCodes.size && extraCountries.length
-      ? t('baseCountriesCount', { count: baseCodes.size }) +
-        ' + ' +
-        extraCountries.map(country).join(', ')
-      : selectedCountries.map(country).join(', ')
+  if (!baseCodes.size || !extraCountries.length)
+    return selectedCountries.map(country).join(', ')
+  return (
+    t('baseCountriesCount', { count: baseCodes.size }) +
+    ' + ' +
+    extraCountries.map(country).join(', ')
+  )
+}
+
+function selectionRows() {
+  const { choice, options, selectedCountries, selectedTier, plan } = store
   const device = options.device_limits.find(
     row => row.limit === choice.device_limit,
   )
   const traffic = options.traffic_packages.find(
     row => row.gb === choice.traffic_gb,
   )
-  const selections = [
+  return [
     {
       id: 'period',
       kind: 'plan',
@@ -63,7 +67,7 @@ const rows = computed(() => {
       kind: 'location',
       label: t('countries'),
       value: selectedCountries.length,
-      detail: countryDetail || t('noSelection'),
+      detail: describeCountries(selectedCountries) || t('noSelection'),
       included: selectedCountries.length > 0 && !choice.location_ids.length,
     },
     {
@@ -83,50 +87,53 @@ const rows = computed(() => {
       included: traffic?.price_per_month?.amount === 0,
     },
   ]
-  const lines = store.quote?.lines ?? []
-  for (const row of selections) {
-    const section =
-      row.kind === 'plan'
-        ? 'plans'
-        : row.kind === 'location'
-          ? 'locations'
-          : 'options'
-    if (store.sections[section] !== 'ready') {
-      row.value = null
-      row.detail = ''
-    }
-    const matching = lines.filter(line => line.kind === row.kind)
-    row.price =
-      lineTotal(matching) ||
-      (store.quote && row.included ? t('locationIncluded') : '')
-    const [line] = matching
-    if (
-      !row.detail &&
-      matching.length === 1 &&
-      line.unit_price &&
-      line.quantity > 0
-    ) {
-      row.detail =
-        money(line.unit_price) +
-        ' × ' +
-        (line.quantity === plan?.months ? months(line.quantity) : line.quantity)
-    }
+}
+
+function sectionFor(kind) {
+  if (kind === 'plan') return 'plans'
+  if (kind === 'location') return 'locations'
+  return 'options'
+}
+
+function applyQuoteLines(row, lines) {
+  if (store.sections[sectionFor(row.kind)] !== 'ready') {
+    row.value = null
+    row.detail = ''
   }
-  const additional = lines.filter(
-    line => !selections.some(row => row.kind === line.kind),
-  )
-  return [
-    ...selections,
-    ...additional.map(line => ({
-      label:
-        line.kind === 'minimum_charge'
-          ? t('line_minimum_charge')
-          : line.kind === 'discount' || line.kind === 'promo_code'
-            ? t('line_discount')
-            : t('line_other'),
+
+  const matching = lines.filter(line => line.kind === row.kind)
+  row.price =
+    lineTotal(matching) ||
+    (store.quote && row.included ? t('locationIncluded') : '')
+  if (row.detail || matching.length !== 1) return
+  const [line] = matching
+  if (line.unit_price && line.quantity > 0) {
+    const quantity =
+      line.quantity === store.plan?.months
+        ? months(line.quantity)
+        : line.quantity
+    row.detail = money(line.unit_price) + ' × ' + quantity
+  }
+}
+
+function extraLineLabel(kind) {
+  if (kind === 'minimum_charge') return t('line_minimum_charge')
+  if (kind === 'discount' || kind === 'promo_code') return t('line_discount')
+  return t('line_other')
+}
+
+const rows = computed(() => {
+  const selections = selectionRows()
+  const lines = store.quote?.lines ?? []
+  for (const row of selections) applyQuoteLines(row, lines)
+  const kinds = new Set(selections.map(row => row.kind))
+  const additional = lines
+    .filter(line => !kinds.has(line.kind))
+    .map(line => ({
+      label: extraLineLabel(line.kind),
       price: money(line.amount),
-    })),
-  ]
+    }))
+  return [...selections, ...additional]
 })
 </script>
 

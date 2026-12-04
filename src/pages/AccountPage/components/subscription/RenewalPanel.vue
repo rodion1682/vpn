@@ -98,17 +98,18 @@ async function toggle(
       privateRequest: true,
       body: { enabled, ...(selectedPeriod ? { period: selectedPeriod } : {}) },
     })
-    if (token === sessionToken() && account.subscription?.id === id) {
-      if (currency.selectedCode === code) {
-        account.subscription = { ...account.subscription, ...result }
-        period.value = selectedPeriod
-        await account.loadBalance(code, controller.signal)
-      } else
-        account.subscription = {
-          ...account.subscription,
-          auto_renew: result.auto_renew,
-        }
+    if (token !== sessionToken() || account.subscription?.id !== id) return
+    if (currency.selectedCode !== code) {
+      account.subscription = {
+        ...account.subscription,
+        auto_renew: result.auto_renew,
+      }
+      return
     }
+
+    account.subscription = { ...account.subscription, ...result }
+    period.value = selectedPeriod
+    await account.loadBalance(code, controller.signal)
   } catch {
     failed.value = true
   } finally {
