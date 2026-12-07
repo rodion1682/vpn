@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { defineStore } from 'pinia'
-import { webUrl } from '@/utils/webUrl'
+import { assetUrl, webUrl } from '@/utils/webUrl'
 import { usePublicList } from '@/composables/usePublicList'
 
 export const useSocialLinksStore = defineStore('social-links', () => {
@@ -11,7 +11,7 @@ export const useSocialLinksStore = defineStore('social-links', () => {
       .map(row => ({
         name: row.name || row.title,
         href: webUrl(row.url),
-        icon: webUrl(row.icon_url || row.icon),
+        icon: assetUrl(row.icon_url || row.icon),
       }))
       .filter(link => link.href && link.name),
   )

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import { useCurrencyStore } from '@/stores/currency'
 
-const { t } = useI18n()
+const { t, n } = useI18n()
 const currency = useCurrencyStore()
 
 const currencyOptions = computed(() =>
@@ -13,9 +13,16 @@ const currencyOptions = computed(() =>
     label: [item.symbol, item.code].filter(Boolean).join(' '),
   })),
 )
-const selected = computed(() =>
-  currency.currencies.find(item => item.code === currency.selectedCode),
-)
+const selected = computed(() => currency.displayCurrency)
+const rateLabel = computed(() => {
+  const rate = Number(selected.value?.value)
+  if (!Number.isFinite(rate) || rate <= 0) return undefined
+
+  return t('currencyRate', {
+    amount: n(rate, { maximumFractionDigits: 8 }),
+    currency: selected.value.code,
+  })
+})
 const uniqueSymbol = computed(
   () =>
     Boolean(selected.value?.symbol) &&
@@ -28,6 +35,7 @@ const uniqueSymbol = computed(
   <div v-if="currencyOptions.length > 1" class="header-preferences">
     <BaseSelect
       :label="t('currency')"
+      :title="rateLabel"
       :options="currencyOptions"
       :model-value="currency.selectedCode"
       :value-label="
@@ -44,6 +52,11 @@ const uniqueSymbol = computed(
         }}</span>
       </span>
     </BaseSelect>
+  </div>
+  <div v-else-if="currency.status === 'error'" class="header-preferences">
+    <span class="pill" :title="rateLabel">
+      {{ selected.symbol }} {{ selected.code }}
+    </span>
   </div>
 </template>
 

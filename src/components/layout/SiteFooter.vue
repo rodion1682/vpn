@@ -1,7 +1,7 @@
 <script setup>
 import { usePagesStore } from '@/stores/pages'
 import { useSocialLinksStore } from '@/stores/socialLinks'
-import { webUrl } from '@/utils/webUrl'
+import { assetUrl } from '@/utils/webUrl'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -47,7 +47,7 @@ const methods = computed(() =>
 )
 const footerImages = computed(() =>
   (site.settings?.footer_images || [])
-    .map(image => ({ url: webUrl(image.url), height: image.height }))
+    .map(image => ({ url: assetUrl(image.url), height: image.height }))
     .filter(image => image.url),
 )
 const copyright = computed(() => site.settings?.copyright?.trim())
@@ -153,8 +153,8 @@ const year = computed(
           <template v-else>
             <b v-for="m in methods" :key="m.code"
               ><img
-                v-if="webUrl(m.image_url || m.icon_url || m.icon)"
-                :src="webUrl(m.image_url || m.icon_url || m.icon)"
+                v-if="assetUrl(m.image_url || m.icon_url || m.icon)"
+                :src="assetUrl(m.image_url || m.icon_url || m.icon)"
                 :alt="m.title"
                 height="20"
               /><template v-else>{{ m.title }}</template></b

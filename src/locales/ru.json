@@ -128,6 +128,7 @@
   "missing": "Страница не найдена",
   "lang": "Язык",
   "currency": "Валюта",
+  "currencyRate": "Курс: 1 EUR = {amount} {currency}",
   "line_plan": "Срок подписки",
   "line_tier": "Тариф",
   "line_devices": "Лимит устройств",

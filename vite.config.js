@@ -14,7 +14,13 @@ export default defineConfig(({ mode }) => {
   const useProxy =
     target && apiBase.startsWith('/') && !apiBase.startsWith('//')
   const proxy = useProxy
-    ? { [apiBase]: { target, changeOrigin: true } }
+    ? {
+        [apiBase]: {
+          target,
+          changeOrigin: true,
+          cookieDomainRewrite: env.VITE_PROXY_COOKIE_DOMAIN || env.VITE_DOMAIN,
+        },
+      }
     : undefined
 
   return {
@@ -37,7 +43,7 @@ export default defineConfig(({ mode }) => {
         },
       },
     ],
-    server: { proxy },
-    preview: { proxy },
+    server: { host: env.VITE_DOMAIN, proxy },
+    preview: { host: env.VITE_DOMAIN, proxy },
   }
 })
