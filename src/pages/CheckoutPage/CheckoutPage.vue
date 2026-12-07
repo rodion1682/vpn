@@ -32,6 +32,7 @@ const {
   pending,
   applyDraft,
   removeDraft,
+  changeSubscription,
   removeItem,
   purchase,
   resend,
@@ -100,6 +101,7 @@ function showShortfallDialog() {
       :busy="busy"
       @remove="removeItem"
       @remove-selection="removeDraft"
+      @change-subscription="changeSubscription"
     />
     <section v-enter-view class="glass checkout-panel">
       <h2>{{ addOns ? t('checkoutScreen.total') : t('summaryTotal') }}</h2>

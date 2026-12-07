@@ -806,7 +806,9 @@
   },
   "checkoutScreen": {
     "removeSelection": "Убрать выбранную подписку",
-    "monthlyTraffic": "{amount} в месяц",
+    "removeOption": "Убрать: {option}",
+    "resetOption": "Вернуть базовый вариант: {option}",
+    "tierBlocked": "Чтобы вернуться к базовому тарифу, сначала уберите страны, доступные только на текущем тарифе.",
     "addOnCart": "Корзина докупок",
     "subtitle": "Страны, устройства, Premium и трафик к текущей подписке.",
     "total": "Итого"

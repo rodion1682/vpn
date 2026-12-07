@@ -118,6 +118,16 @@ export function useCheckoutResources(currencyStore) {
     state.value = 'ready'
   }
 
+  async function requoteDraft(config) {
+    const original = draft.value
+    const currency = selectedCode.value
+    const owner = sessionToken()
+    const updated = await quoteDraft({ ...original, config }, currency)
+    assertCurrentSession(owner)
+    if (currency === selectedCode.value)
+      replaceDraftIfCurrent(original, updated)
+  }
+
   async function quoteDraft(selection, currency, signal) {
     const config = normalizeTrafficInput(selection.config)
     const body = selection.promoCode
@@ -129,7 +139,19 @@ export function useCheckoutResources(currencyStore) {
       currency,
       signal,
     })
-    return { ...selection, config, total: quote.total, currency }
+    if (
+      !Number.isSafeInteger(quote.total?.amount) ||
+      quote.total.amount < 0 ||
+      quote.total.currency !== currency
+    )
+      throw new Error('Invalid quote')
+    return {
+      ...selection,
+      config,
+      total: quote.total,
+      lines: quote.lines,
+      currency,
+    }
   }
 
   function acceptCart(basket, currency) {
@@ -160,6 +182,7 @@ export function useCheckoutResources(currencyStore) {
     shortfall,
     request,
     acceptCart,
+    requoteDraft,
     discardDraft,
     reload,
   }

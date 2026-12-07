@@ -1,13 +1,7 @@
 <script setup>
-import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
+import CheckoutRow from './CheckoutRow.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
-import {
-  ChartIcon,
-  LaptopIcon,
-  CartIcon,
-  CloseIcon,
-  InfoIcon,
-} from '@/components/icons'
+import { ChartIcon, LaptopIcon, CartIcon, InfoIcon } from '@/components/icons'
 import { trafficLabel } from '@/utils/subscriptionCatalog'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { computed } from 'vue'
@@ -24,7 +18,7 @@ const props = defineProps({
   selection: Object,
   busy: Boolean,
 })
-const emit = defineEmits(['remove', 'remove-selection'])
+const emit = defineEmits(['remove', 'remove-selection', 'change-subscription'])
 
 const { t, money, country } = useDisplay()
 const { data: subscription } = useAccountResource(() =>
@@ -51,11 +45,32 @@ function remove(item) {
   else emit('remove', item)
 }
 
+function removeLabel(item) {
+  if (!props.canRemove) return
+  return item === draftItem.value
+    ? t('checkoutScreen.removeSelection')
+    : isSubscription(item)
+      ? t('cab.remove')
+      : t('checkoutScreen.removeOption', { option: itemTitle(item) })
+}
+
+function itemIcon(item) {
+  if (item.type === 'add_devices') return LaptopIcon
+  if (['add_traffic', 'change_traffic_package'].includes(item.type))
+    return ChartIcon
+  return CartIcon
+}
+
 function trafficSize(megabytes, gigabytes) {
   return megabytes != null ? megabytes / 1024 : gigabytes
 }
 
 function itemTitle(item) {
+  if (item.type === 'add_locations' && item.locations?.length) {
+    const key =
+      item.locations.length === 1 ? 'cartLines.country' : 'cartLines.countries'
+    return t(key, { names: item.locations.map(country).join(', ') })
+  }
   if (item.type === 'add_devices' && item.device_limit)
     return t('cartLines.deviceLimit', { value: item.device_limit })
   const size = trafficSize(item.traffic_mb, item.traffic_gb)
@@ -121,61 +136,39 @@ function validUntil(item) {
     </header>
     <p v-if="state === 'loading'">{{ t('loading') }}</p>
     <template v-else-if="state === 'ready'">
-      <article
-        v-for="item in items"
-        :key="item.id ?? item.type"
-        class="cart-row"
-        :class="{ 'subscription-row': isSubscription(item) }"
-      >
-        <BaseCountryFlag
-          v-if="
-            item.type === 'add_locations' && item.locations?.[0]?.country_code
-          "
-          :code="item.locations[0].country_code"
-        />
-        <span v-else class="cart-icon"
-          ><SvgIcon
-            :icon="
-              item.type === 'add_devices'
-                ? LaptopIcon
-                : ['add_traffic', 'change_traffic_package'].includes(item.type)
-                  ? ChartIcon
-                  : CartIcon
-            "
-        /></span>
-        <div>
-          <b v-if="item.type === 'add_locations' && item.locations?.length">{{
-            t(
-              item.locations.length === 1
-                ? 'cartLines.country'
-                : 'cartLines.countries',
-              { names: item.locations.map(country).join(', ') },
+      <template v-for="item in items" :key="item.id ?? item.type">
+        <SubscriptionItemDetails
+          v-if="isSubscription(item)"
+          :item="item"
+          :lines="item === draftItem ? selection.lines : cart?.price?.lines"
+          :remove-label="removeLabel(item)"
+          :busy="busy"
+          @remove="remove(item)"
+          @change="
+            emit(
+              'change-subscription',
+              item === draftItem ? null : item,
+              $event,
             )
-          }}</b>
-          <b v-else>{{ itemTitle(item) }}</b>
-          <SubscriptionItemDetails v-if="isSubscription(item)" :item="item" />
-          <small v-else>{{ itemDetail(item) }}</small>
-          <small class="mobile-validity">{{ validUntil(item) }}</small>
-        </div>
-        <small v-if="validUntil(item)" class="item-validity">{{
-          validUntil(item)
-        }}</small>
-        <b v-if="item.amount">{{ money(item.amount) }}</b>
-        <BaseButton
-          v-if="canRemove"
-          variant="plain"
-          class="remove-cart"
-          :aria-label="
-            item === draftItem
-              ? t('checkoutScreen.removeSelection')
-              : t('cab.remove')
           "
-          :disabled="busy"
-          @click="remove(item)"
-        >
-          <SvgIcon :icon="CloseIcon" />
-        </BaseButton>
-      </article>
+        />
+        <CheckoutRow
+          v-else
+          :title="itemTitle(item)"
+          :detail="itemDetail(item)"
+          :validity="validUntil(item)"
+          :country-code="
+            item.type === 'add_locations'
+              ? item.locations?.[0]?.country_code
+              : undefined
+          "
+          :icon="itemIcon(item)"
+          :amount="item.amount ? money(item.amount) : undefined"
+          :remove-label="removeLabel(item)"
+          :busy="busy"
+          @remove="remove(item)"
+        />
+      </template>
       <p v-if="!items.length">
         {{ t('cart_empty') }}
       </p>
@@ -188,77 +181,9 @@ function validUntil(item) {
 </template>
 <style scoped>
 .checkout-items {
-  padding: clamp(20px, 2vw, 32px);
-}
-.remove-cart {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #ffffff0e;
-  color: #b9c9e6;
-}
-.remove-cart:not(:disabled):hover {
-  color: var(--ink);
-  background: #ffffff1a;
-}
-.cart-row {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
-  --flag-size: 40px;
-}
-.cart-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 40px;
-  height: 40px;
-  border: 1px solid #576d9c;
-  border-radius: 12px;
-  color: #bcd3ff;
-  background: #17284d;
-}
-.cart-icon svg {
-  width: 20px;
-  height: 20px;
-}
-.cart-row > div {
-  overflow-wrap: anywhere;
-  min-width: 0;
-  flex: 1;
-}
-.cart-row small {
-  display: block;
-  color: var(--muted);
-}
-.checkout-items > .button {
-  margin-top: 20px;
-}
-@media (max-width: 550px) {
-  .cart-row {
-    display: grid;
-    grid-template-columns: 32px minmax(0, 1fr) auto;
-    gap: 8px;
-    --flag-size: 32px;
-  }
-  .cart-icon {
-    height: 32px;
-  }
-  .cart-row > button {
-    grid-column: 2 / -1;
-    justify-self: start;
-  }
-}
-.cabinet-main .checkout-items {
   border-radius: 24px;
-  padding: clamp(20px, 1.5vw, 28px);
-  background: linear-gradient(145deg, #0b1222ee, #050a1fef);
+  padding: clamp(20px, 1.55vw, 28px);
+  background: #080e23 url('/art/v2/cart-items.webp') center/100% 100%;
 }
 .cart-heading {
   display: flex;
@@ -266,83 +191,25 @@ function validUntil(item) {
   gap: 14px;
   margin-bottom: 12px;
 }
+.cart-heading h2 {
+  font-size: 1.25rem;
+}
 .cart-heading small {
   margin-left: auto;
   color: var(--muted);
 }
-.cart-row {
-  min-height: 77px;
-}
-.cart-row b {
-  font-weight: 620;
-}
-.cart-row > b {
-  min-width: 62px;
-  text-align: end;
-  font-size: 1.0625rem;
-  white-space: nowrap;
+.checkout-items > .button,
+.cart-terms {
+  margin-top: 16px;
 }
 .cart-terms {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 0.88rem;
-  color: #c1cee4;
-  background: #121e3a;
   padding: 16px;
   border-radius: 16px;
-  margin-top: 16px;
-}
-.cabinet-main .checkout-items {
-  background: #080e23 url('/art/v2/cart-items.webp') center/100% 100%;
-}
-@media (max-width: 550px) {
-  .cart-row {
-    grid-template-columns: 30px minmax(0, 1fr) auto 32px;
-  }
-  .cart-row > button {
-    grid-column: auto;
-    width: 32px;
-    height: 40px;
-  }
-  .cart-row small {
-    font-size: 0.77rem;
-  }
-  .cart-heading {
-    flex-wrap: wrap;
-  }
-}
-.cart-row .mobile-validity {
-  display: none;
-}
-.item-validity {
-  flex: 0 1 165px;
-  font-size: 0.8rem;
-}
-@media (max-width: 1100px) {
-  .cart-row .item-validity {
-    display: none;
-  }
-  .cart-row .mobile-validity:not(:empty) {
-    display: block;
-    font-size: 0.75rem;
-  }
-}
-
-.cart-heading h2 {
-  font-size: 1.25rem;
-}
-@media (max-width: 550px) {
-  .cart-row > b {
-    min-width: 0;
-    font-size: 0.9rem;
-  }
-  .subscription-row > div {
-    display: contents;
-  }
-  .subscription-row .subscription-details {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
+  background: #121e3a;
+  color: #c1cee4;
+  font-size: 0.88rem;
 }
 </style>

@@ -43,14 +43,26 @@ export function useCheckout() {
 
   async function applyDraft() {
     const selection = checkout.draft.value
+    await replaceSubscription(selection.config)
+    if (checkout.draft.value === selection) checkout.discardDraft()
+  }
+
+  async function replaceSubscription(config) {
     const currency = currencyStore.selectedCode
     const basket = await checkout.request('/cart/items', {
       currency,
       method: 'POST',
-      body: { ...selection.config, type: 'new_subscription' },
+      body: { ...config, type: 'new_subscription' },
     })
     checkout.acceptCart(basket, currency)
-    if (checkout.draft.value === selection) checkout.discardDraft()
+  }
+
+  function changeSubscription(item, config) {
+    if (checkout.pending.value) return
+    if (checkout.draft.value && !item)
+      return runAction(() => checkout.requoteDraft(config))
+    if (!checkout.draft.value && item?.type === 'new_subscription')
+      return runAction(() => replaceSubscription(config))
   }
 
   function removeDraft() {
@@ -91,6 +103,7 @@ export function useCheckout() {
     busy,
     message,
     applyDraft: () => runAction(applyDraft),
+    changeSubscription,
     removeDraft: () => runAction(removeDraft),
     removeItem(item) {
       if (checkout.pending.value || !item.id) return

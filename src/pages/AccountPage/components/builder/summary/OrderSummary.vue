@@ -56,6 +56,7 @@ function checkout() {
     promoCode: store.promoCode,
     currency: currencyStore.selectedCode,
     total: store.quote.total,
+    lines: store.quote.lines,
   })
   router.push('/checkout')
 }
