@@ -14,16 +14,18 @@ export function useCheckoutPromo(checkout, currencyStore) {
     promoCode.value ? promoQuote.value : checkout.cart.value?.price,
   )
 
-  watch([checkout.cart, promoCode, selectedCode, revision], refreshPromoQuote, {
-    flush: 'sync',
-  })
+  watch(
+    [checkout.cart, checkout.draft, promoCode, selectedCode, revision],
+    refreshPromoQuote,
+    { flush: 'sync' },
+  )
 
   function refreshPromoQuote() {
     promoQuote.value = null
     invalidPromo.value = false
     promoState.value = 'idle'
     const items = checkout.cart.value?.items
-    if (!items?.length || !promoCode.value) return
+    if (checkout.draft.value || !items?.length || !promoCode.value) return
 
     const controller = new AbortController()
     onWatcherCleanup(() => controller.abort())

@@ -1,3 +1,5 @@
+import { shallowRef } from 'vue'
+
 const draftKey = 'tunnel.checkout'
 const purchaseKey = 'tunnel.purchase'
 
@@ -9,16 +11,16 @@ function readStoredValue(key) {
   }
 }
 
-export function readCheckoutDraft() {
-  return readStoredValue(draftKey)
-}
+export const checkoutDraft = shallowRef(readStoredValue(draftKey))
 
 export function saveCheckoutDraft(draft) {
   sessionStorage.setItem(draftKey, JSON.stringify(draft))
+  checkoutDraft.value = draft
 }
 
 export function clearCheckoutDraft() {
   sessionStorage.removeItem(draftKey)
+  checkoutDraft.value = null
 }
 
 export function hasPendingPurchase() {

@@ -6,9 +6,9 @@ import { fetchBalance } from '@/services/balance'
 import { useAccountStore } from '@/stores/accountOverview'
 import { normalizeTrafficInput } from '@/utils/subscriptionCatalog'
 import {
+  checkoutDraft as draft,
   clearCheckoutDraft,
   purchaseForUser,
-  readCheckoutDraft,
   saveCheckoutDraft,
 } from '@/storage/checkout'
 
@@ -20,7 +20,6 @@ export function useCheckoutResources(currencyStore) {
   const userId = ref('')
   const state = ref('loading')
   const shortfall = ref(null)
-  const draft = ref(readCheckoutDraft())
   const pending = ref(null)
   const retryCount = ref(0)
   let disposed = false
@@ -98,7 +97,6 @@ export function useCheckoutResources(currencyStore) {
   function replaceDraftIfCurrent(original, updated) {
     if (draft.value !== original) return
     saveCheckoutDraft(updated)
-    draft.value = updated
   }
 
   async function fetchCheckout(currency, signal) {
@@ -141,7 +139,6 @@ export function useCheckoutResources(currencyStore) {
 
   function discardDraft() {
     clearCheckoutDraft()
-    draft.value = null
   }
 
   function reload() {

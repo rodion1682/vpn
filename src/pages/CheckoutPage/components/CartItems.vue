@@ -13,6 +13,7 @@ import { useAccountResource } from '@/composables/useAccountResource'
 import { computed } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
+import SubscriptionItemDetails from './SubscriptionItemDetails.vue'
 
 const props = defineProps({
   cart: Object,
@@ -20,15 +21,35 @@ const props = defineProps({
   state: String,
   addOns: Boolean,
   canRemove: Boolean,
-  hasDraft: Boolean,
+  selection: Object,
   busy: Boolean,
 })
-const emit = defineEmits(['remove'])
+const emit = defineEmits(['remove', 'remove-selection'])
 
 const { t, money, country } = useDisplay()
 const { data: subscription } = useAccountResource(() =>
   props.addOns ? '/subscription' : null,
 )
+const draftItem = computed(
+  () =>
+    props.selection && {
+      ...props.selection.config,
+      type: 'new_subscription',
+      amount: props.selection.total,
+    },
+)
+const items = computed(() =>
+  draftItem.value ? [draftItem.value] : (props.cart?.items ?? []),
+)
+
+function isSubscription(item) {
+  return item.type === 'new_subscription' || item.type === 'renewal'
+}
+
+function remove(item) {
+  if (item === draftItem.value) emit('remove-selection')
+  else emit('remove', item)
+}
 
 function trafficSize(megabytes, gigabytes) {
   return megabytes != null ? megabytes / 1024 : gigabytes
@@ -94,13 +115,18 @@ function validUntil(item) {
     <header class="cart-heading">
       <img src="/art/v2/cart-icon.webp" width="48" height="48" alt="" />
       <h2>{{ cartName }}</h2>
-      <small v-if="cart?.items.length">{{
-        t('cab.cartPositions', cart.items.length)
+      <small v-if="items.length">{{
+        t('cab.cartPositions', items.length)
       }}</small>
     </header>
     <p v-if="state === 'loading'">{{ t('loading') }}</p>
     <template v-else-if="state === 'ready'">
-      <article v-for="item in cart?.items" :key="item.id" class="cart-row">
+      <article
+        v-for="item in items"
+        :key="item.id ?? item.type"
+        class="cart-row"
+        :class="{ 'subscription-row': isSubscription(item) }"
+      >
         <BaseCountryFlag
           v-if="
             item.type === 'add_locations' && item.locations?.[0]?.country_code
@@ -127,7 +153,8 @@ function validUntil(item) {
             )
           }}</b>
           <b v-else>{{ itemTitle(item) }}</b>
-          <small>{{ itemDetail(item) }}</small>
+          <SubscriptionItemDetails v-if="isSubscription(item)" :item="item" />
+          <small v-else>{{ itemDetail(item) }}</small>
           <small class="mobile-validity">{{ validUntil(item) }}</small>
         </div>
         <small v-if="validUntil(item)" class="item-validity">{{
@@ -138,15 +165,19 @@ function validUntil(item) {
           v-if="canRemove"
           variant="plain"
           class="remove-cart"
-          :aria-label="t('cab.remove')"
+          :aria-label="
+            item === draftItem
+              ? t('checkoutScreen.removeSelection')
+              : t('cab.remove')
+          "
           :disabled="busy"
-          @click="emit('remove', item)"
+          @click="remove(item)"
         >
           <SvgIcon :icon="CloseIcon" />
         </BaseButton>
       </article>
-      <p v-if="!cart?.items.length">
-        {{ t(hasDraft ? 'confirmReplace' : 'cart_empty') }}
+      <p v-if="!items.length">
+        {{ t('cart_empty') }}
       </p>
     </template>
     <p v-if="addOns" class="cart-terms">
@@ -305,6 +336,13 @@ function validUntil(item) {
   .cart-row > b {
     min-width: 0;
     font-size: 0.9rem;
+  }
+  .subscription-row > div {
+    display: contents;
+  }
+  .subscription-row .subscription-details {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }
 </style>

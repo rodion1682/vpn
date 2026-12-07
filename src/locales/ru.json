@@ -805,6 +805,8 @@
     "changePeriod": "Изменить срок →"
   },
   "checkoutScreen": {
+    "removeSelection": "Убрать выбранную подписку",
+    "monthlyTraffic": "{amount} в месяц",
     "addOnCart": "Корзина докупок",
     "subtitle": "Страны, устройства, Premium и трафик к текущей подписке.",
     "total": "Итого"

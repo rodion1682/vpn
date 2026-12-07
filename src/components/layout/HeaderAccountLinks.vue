@@ -69,13 +69,20 @@ const headerBalance = computed(() => {
         class="header-cart"
         to="/checkout"
         :aria-label="
-          [t('cab.cart'), account.cartCount].filter(Boolean).join(' · ')
+          account.displayedCartCount
+            ? t('cab.cart') +
+              ' · ' +
+              t('cab.cartPositions', account.displayedCartCount)
+            : t('cab.cart')
         "
       >
         <SvgIcon :icon="CartIcon" />
-        <small v-if="account.cartCount" class="nav-count">{{
-          account.cartCount
-        }}</small>
+        <small
+          v-if="account.displayedCartCount"
+          class="nav-count"
+          aria-hidden="true"
+          >{{ account.displayedCartCount }}</small
+        >
       </RouterLink>
       <RouterLink
         class="header-profile"

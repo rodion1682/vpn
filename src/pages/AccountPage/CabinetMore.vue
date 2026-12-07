@@ -77,10 +77,9 @@ const details = computed(() => {
       sub?.devices_count != null && sub.device_limit != null
         ? t('countOf', { current: sub.devices_count, total: sub.device_limit })
         : '',
-    cart:
-      account.cartCount == null
-        ? ''
-        : t('cab.cartPositions', account.cartCount),
+    cart: account.displayedCartCount
+      ? t('cab.cartPositions', account.displayedCartCount)
+      : '',
     profile: t('moreMenu.profileHint'),
   }
 })

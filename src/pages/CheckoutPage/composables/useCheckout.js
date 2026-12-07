@@ -42,13 +42,19 @@ export function useCheckout() {
   }
 
   async function applyDraft() {
+    const selection = checkout.draft.value
     const currency = currencyStore.selectedCode
     const basket = await checkout.request('/cart/items', {
       currency,
       method: 'POST',
-      body: { ...checkout.draft.value.config, type: 'new_subscription' },
+      body: { ...selection.config, type: 'new_subscription' },
     })
     checkout.acceptCart(basket, currency)
+    if (checkout.draft.value === selection) checkout.discardDraft()
+  }
+
+  function removeDraft() {
+    promo.promoCode.value = ''
     checkout.discardDraft()
   }
 
@@ -85,6 +91,7 @@ export function useCheckout() {
     busy,
     message,
     applyDraft: () => runAction(applyDraft),
+    removeDraft: () => runAction(removeDraft),
     removeItem(item) {
       if (checkout.pending.value || !item.id) return
       return runAction(() => removeCartItem(item))

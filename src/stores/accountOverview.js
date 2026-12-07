@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { api } from '@/services/apiClient'
 import { fetchBalance, lastBalance } from '@/services/balance'
 import { sessionToken } from '@/storage/apiSession'
+import { checkoutDraft, hasPendingPurchase } from '@/storage/checkout'
 
 async function fetchSubscription(options) {
   try {
@@ -31,6 +32,9 @@ export const useAccountStore = defineStore('account-overview', {
     state: 'loading',
   }),
   getters: {
+    displayedCartCount({ cartCount }) {
+      return checkoutDraft.value && !hasPendingPurchase() ? 1 : cartCount
+    },
     balanceForHeader({ confirmedBalance }) {
       return currency => {
         const token = sessionToken()
@@ -60,17 +64,14 @@ export const useAccountStore = defineStore('account-overview', {
           : null
     },
     async loadCartCount(currency, signal) {
-      this.cartCount = null
-      try {
-        const cart = await api('/cart', {
-          currency,
-          signal,
-          privateRequest: true,
-        })
-        if (!signal.aborted) this.cartCount = cart.items?.length ?? null
-      } catch {
-        if (!signal.aborted) this.cartCount = null
-      }
+      const token = sessionToken()
+      const cart = await api('/cart', {
+        currency,
+        signal,
+        privateRequest: true,
+      }).catch(() => null)
+      if (cart && !signal.aborted && token === sessionToken())
+        this.cartCount = cart.items?.length ?? null
     },
     async loadBalance(currency, signal) {
       const token = sessionToken()

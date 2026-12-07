@@ -31,14 +31,17 @@ const {
   draft,
   pending,
   applyDraft,
+  removeDraft,
   removeItem,
   purchase,
   resend,
   reload,
 } = useCheckout()
 
+const selection = computed(() => (pending.value ? null : draft.value))
 const addOns = computed(
   () =>
+    !selection.value &&
     !!cart.value?.items.length &&
     cart.value.items.every(
       item => !['new_subscription', 'renewal'].includes(item.type),
@@ -92,10 +95,11 @@ function showShortfallDialog() {
       :cart-name="cartName"
       :state="state"
       :add-ons="addOns"
-      :can-remove="!pending && !draft"
-      :has-draft="!!draft"
+      :can-remove="!pending"
+      :selection="selection"
       :busy="busy"
       @remove="removeItem"
+      @remove-selection="removeDraft"
     />
     <section v-enter-view class="glass checkout-panel">
       <h2>{{ addOns ? t('checkoutScreen.total') : t('summaryTotal') }}</h2>
@@ -105,15 +109,15 @@ function showShortfallDialog() {
         @retry="reload"
       />
       <template v-else>
-        <div v-if="draft || !price" class="key-row">
+        <div v-if="selection || !price" class="key-row">
           <span>{{ t('balance') }}</span>
           <b>{{ money(balance) }}</b>
         </div>
-        <template v-if="draft && !pending">
-          <p>{{ t('confirmReplace') }}</p>
-          <div class="key-row">
+        <template v-if="selection">
+          <p v-if="cart?.items.length">{{ t('confirmReplace') }}</p>
+          <div class="key-row selection-total">
             <span>{{ t('total') }}</span>
-            <strong>{{ money(draft.total) }}</strong>
+            <strong>{{ money(selection.total) }}</strong>
           </div>
           <BaseButton
             variant="primary"
@@ -206,5 +210,9 @@ function showShortfallDialog() {
 }
 .checkout-grid h2 {
   font-size: 1.25rem;
+}
+.selection-total strong {
+  font-size: clamp(1.7rem, 2.1vw, 2rem);
+  line-height: 1.15;
 }
 </style>

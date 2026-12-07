@@ -81,13 +81,9 @@ onScopeDispose(() => account.$reset())
           <RouterLink v-for="item in cabinetNav" :key="item.key" :to="item.path"
             ><SvgIcon :icon="item.icon" />{{ t('cab.' + item.key)
             }}<small
-              v-if="
-                item.key === 'cart' &&
-                account.cartCount &&
-                route.path === '/checkout'
-              "
+              v-if="item.key === 'cart' && account.displayedCartCount"
               class="nav-count"
-              >{{ account.cartCount }}</small
+              >{{ account.displayedCartCount }}</small
             ></RouterLink
           >
         </nav>
