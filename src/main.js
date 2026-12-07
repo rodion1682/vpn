@@ -1,6 +1,6 @@
 import '@fontsource-variable/inter/wght.css'
 import { createPinia } from 'pinia'
-import { createApp, watch } from 'vue'
+import { createApp } from 'vue'
 import { i18n } from './i18n'
 import App from './App.vue'
 import { vDismissOnBackdrop } from './directives/dismissOnBackdrop'
@@ -12,14 +12,6 @@ import './assets/cabinet.css'
 import { router } from './router'
 
 const pinia = createPinia()
-
-watch(i18n.global.locale, updateDocumentLanguage, { immediate: true })
-
-function updateDocumentLanguage(language) {
-  document.documentElement.lang = language
-  const description = document.querySelector('meta[name="description"]')
-  if (description) description.content = i18n.global.t('site_meta_description')
-}
 
 createApp(App)
   .directive('dismiss-on-backdrop', vDismissOnBackdrop)

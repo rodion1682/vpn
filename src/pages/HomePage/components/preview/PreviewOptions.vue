@@ -238,7 +238,7 @@ legend {
   font-weight: 700;
   padding: 2px 8px;
 }
-.preview-options :deep(.selection-mark) {
+.preview-periods :deep(.selection-mark) {
   position: absolute;
   top: 8px;
   right: 6px;
@@ -246,7 +246,6 @@ legend {
 }
 .preview-tiers :deep(.selection-mark) {
   --selection-mark-size: 26px;
-  position: static;
   grid-area: 1 / 2;
   align-self: center;
 }
