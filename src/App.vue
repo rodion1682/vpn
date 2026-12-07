@@ -1,16 +1,26 @@
 <script setup>
 import BaseLoadError from '@/components/base/BaseLoadError.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
-import { onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SiteHeader from './components/layout/SiteHeader.vue'
 import { useCurrencyStore } from './stores/currency'
 import { useAuth } from './stores/auth'
+import { useSiteSettings } from './stores/siteSettings'
+import { loadGoogleTag } from './services/googleTag'
 
 const currency = useCurrencyStore()
 const auth = useAuth()
+const site = useSiteSettings()
 const route = useRoute()
 const router = useRouter()
+
+const googleTag = computed(() => {
+  if (!route.name || route.query.token) return null
+  return site.settings?.google_tag
+})
+
+watch(googleTag, loadGoogleTag, { immediate: true })
 
 function updateLayoutScale() {
   const scale = Math.min(1, document.documentElement.clientWidth / 320)
