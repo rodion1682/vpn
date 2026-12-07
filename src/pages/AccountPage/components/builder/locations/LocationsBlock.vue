@@ -165,6 +165,9 @@ function chipName(row) {
 </template>
 
 <style scoped>
+.location-search + .filter-links {
+  margin-block-start: 12px;
+}
 .phone-country-count,
 .expand-countries {
   display: none;

@@ -36,12 +36,15 @@ const tierNames = computed(() =>
   >
     <BaseCountryFlag :code="row.country_code" />
     <span class="location-name">
-      <strong>{{ country(row) }}</strong>
+      <strong class="location-title" :title="country(row)">{{
+        country(row)
+      }}</strong>
       <span class="location-meta">
-        <small>{{ row.city }}</small>
+        <small class="location-city" :title="row.city">{{ row.city }}</small>
         <span v-if="!row.is_included" class="location-price">{{
           t('monthlySurcharge', { price: money(row.price_per_month) })
         }}</span>
+        <span v-else class="location-price">{{ t('locationIncluded') }}</span>
       </span>
       <small v-if="locked" class="location-tier"
         ><SvgIcon :icon="LockIcon" />
@@ -52,8 +55,5 @@ const tierNames = computed(() =>
         }}</small
       >
     </span>
-    <span v-if="row.is_included" class="location-price">{{
-      t('locationIncluded')
-    }}</span>
   </BaseCheckbox>
 </template>

@@ -14,6 +14,7 @@ function changeTraffic(event) {
 <template>
   <BaseInput
     v-if="store.options.custom_traffic?.enabled"
+    class="custom-traffic-field"
     :label="$t('trafficUnits.customMegabytes')"
     type="number"
     inputmode="numeric"
@@ -26,3 +27,8 @@ function changeTraffic(event) {
     @input="changeTraffic"
   />
 </template>
+<style scoped>
+.custom-traffic-field {
+  margin-block-start: 12px;
+}
+</style>

@@ -458,8 +458,15 @@ function selectOption(key) {
                   t('popular')
                 }}</span>
                 <BaseCountryFlag v-if="o.flag" :code="o.flag" />
-                <span class="option-copy"
-                  >{{ o.label }}
+                <span class="option-copy">
+                  <span
+                    v-if="kind === 'add_locations'"
+                    class="block truncate"
+                    :title="o.label"
+                  >
+                    {{ o.label }}
+                  </span>
+                  <template v-else>{{ o.label }}</template>
                   <b v-if="o.premium && !o.locked" class="premium-tag"
                     >Premium</b
                   ><small v-if="o.note" class="option-note">{{ o.note }}</small
@@ -722,6 +729,7 @@ function selectOption(key) {
   cursor: not-allowed;
 }
 .addon-grid .option-copy {
+  min-width: 0;
   font-weight: 600;
 }
 .addon-grid small {

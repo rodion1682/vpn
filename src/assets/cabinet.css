@@ -695,21 +695,6 @@
     border-bottom: 1px solid var(--line);
     box-shadow: none;
   }
-  .cabinet-main .location-meta {
-    display: contents;
-  }
-  .cabinet-main .location-name {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-  .cabinet-main .location-meta small {
-    grid-column: 1;
-  }
-  .cabinet-main .location-meta .location-price {
-    grid-column: 2;
-    grid-row: 1/3;
-  }
   .cabinet-main #devices .segmented {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

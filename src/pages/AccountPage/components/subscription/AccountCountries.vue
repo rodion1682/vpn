@@ -24,8 +24,10 @@ const account = useAccountStore()
         >
           <BaseCountryFlag :code="row.country_code" />
           <div>
-            <b>{{ country(row) }}</b>
-            <small>{{ row.city }}</small>
+            <b class="block truncate" :title="country(row)">{{
+              country(row)
+            }}</b>
+            <small class="truncate" :title="row.city">{{ row.city }}</small>
           </div>
           <small
             class="country-origin"
@@ -51,7 +53,6 @@ const account = useAccountStore()
 }
 .account-locations > div > div {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 .account-locations > div > small {
   flex-shrink: 0;
