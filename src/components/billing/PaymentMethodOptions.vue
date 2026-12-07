@@ -19,7 +19,6 @@ const method = defineModel({ type: String, required: true })
       class="method-option"
       :disabled="busy"
     >
-      <span class="radio-marker" aria-hidden="true"></span>
       <span class="method-icon"
         ><SvgIcon :icon="m.code === 'sbp' ? BoltIcon : CreditCardIcon"
       /></span>
@@ -82,16 +81,11 @@ const method = defineModel({ type: String, required: true })
   opacity: 0.55;
   cursor: not-allowed;
 }
-.radio-marker {
-  width: 22px;
-  height: 22px;
-  border: 2px solid #7d89a4;
-  border-radius: 50%;
-  flex: none;
+.method-option {
+  --selection-mark-size: 22px;
 }
-.chosen .radio-marker {
-  border-color: #8faeff;
-  background: radial-gradient(circle, #82a6ff 0 42%, transparent 46%);
+.method-option :deep(.selection-mark:not(.is-selected)) {
+  border: 2px solid #7d89a4;
 }
 .method-option small {
   display: block;
@@ -100,9 +94,6 @@ const method = defineModel({ type: String, required: true })
   margin-top: 3px;
 }
 @media (forced-colors: active) {
-  .chosen .radio-marker {
-    border: 6px double Highlight;
-  }
   .method-option:focus-within {
     outline-color: Highlight;
   }

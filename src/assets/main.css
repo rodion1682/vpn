@@ -18,6 +18,11 @@
     inset 0 1px rgb(255 255 255 / 38%), 0 14px 36px rgb(47 107 255 / 50%);
   --glass-shadow:
     inset 0 1px rgb(255 255 255 / 24%), 0 24px 60px rgb(0 0 10 / 35%);
+  --selected-shadow:
+    inset 0 0 16px rgb(77 142 255 / 22%), inset 0 1px rgb(175 209 255 / 20%),
+    0 6px 21px rgb(46 101 235 / 30%);
+  --selected-mark-shadow:
+    inset 0 -2px 4px rgb(68 129 255 / 22%), 0 0 11px rgb(82 147 255 / 64%);
   --ink: #f3f6ff;
   --muted: #acb7cf;
   --cyan: #87e9ff;
@@ -64,6 +69,9 @@ select {
 a {
   color: inherit;
   text-decoration: none;
+}
+.selection-control:is(.chosen, [aria-pressed='true'], [aria-selected='true']) {
+  box-shadow: var(--selected-shadow);
 }
 button:disabled {
   opacity: 0.46;

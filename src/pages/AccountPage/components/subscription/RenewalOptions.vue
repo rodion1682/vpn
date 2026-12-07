@@ -277,6 +277,7 @@ function toggle(id) {
   border-radius: 14px;
 }
 .renew-segments label {
+  --selection-mark-size: 14px;
   display: grid;
   align-content: center;
   justify-items: center;

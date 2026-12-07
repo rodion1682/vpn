@@ -355,6 +355,7 @@ async function toggle(
   padding: 4px;
 }
 .renew-period-selector label {
+  --selection-mark-size: 14px;
   display: grid;
   place-items: center;
   border-radius: 10px;
@@ -367,7 +368,7 @@ async function toggle(
 }
 .renew-period-selector .chosen {
   background: #203769;
-  box-shadow: inset 0 0 0 1px #587cc2;
+  box-shadow: var(--selected-shadow);
 }
 .renew-period-selector label:focus-within {
   outline: 2px solid #90b4ff;

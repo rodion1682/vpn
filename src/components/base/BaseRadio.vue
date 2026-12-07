@@ -1,18 +1,16 @@
 <script setup>
-import SvgIcon from '../icons/SvgIcon.vue'
-import { CheckIcon } from '../icons/index.js'
+import SelectionMark from './SelectionMark.vue'
 
 defineProps({
   name: { type: String, required: true },
   value: { type: [String, Number], required: true },
   disabled: Boolean,
-  showCheck: Boolean,
 })
 
 const selected = defineModel({ type: [String, Number] })
 </script>
 <template>
-  <label :class="{ chosen: selected === value }">
+  <label class="selection-control" :class="{ chosen: selected === value }">
     <input
       v-model="selected"
       type="radio"
@@ -21,17 +19,12 @@ const selected = defineModel({ type: [String, Number] })
       :value="value"
       :disabled="disabled"
     />
-    <span
-      v-if="showCheck && selected === value"
-      class="selection-mark"
-      aria-hidden="true"
-      ><SvgIcon :icon="CheckIcon"
-    /></span>
+    <SelectionMark :selected="selected === value" />
     <slot />
   </label>
 </template>
 <style scoped>
-label:has(input:enabled):hover {
+label:not(.chosen):has(input:enabled):hover {
   box-shadow: inset 0 0 0 1px #809bd2;
 }
 label:has(input:enabled):active {

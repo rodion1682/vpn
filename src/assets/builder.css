@@ -82,19 +82,10 @@
   box-shadow: var(--selected-shadow);
 }
 .choice-card .selection-mark {
-  display: none;
-}
-.choice-card.chosen .selection-mark {
+  --selection-mark-size: 24px;
   position: absolute;
   top: 12px;
   right: 12px;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  color: #2350e0;
-  background: #fff;
 }
 .plan-grid .choice-card.chosen strong {
   padding-inline-end: 20px;
@@ -150,6 +141,11 @@
   background: var(--option-fill);
   cursor: pointer;
 }
+.segmented label .selection-mark {
+  --selection-mark-size: 14px;
+  display: grid;
+  margin: 0 auto 2px;
+}
 .segmented small {
   display: block;
   font-size: 0.7rem;
@@ -195,6 +191,7 @@
 .location:not(.included):has(input:checked) {
   background: var(--selected-fill);
   border-color: var(--selected-line);
+  box-shadow: var(--selected-shadow);
 }
 .location.included {
   background: rgb(34 211 197 / 7%);
@@ -552,13 +549,16 @@
   border-color: #95b5f3;
   box-shadow: inset 0 0 0 1px #8fb2ed44;
 }
+#builder
+  :is(.chosen, .location:not(.included):has(:checked)):has(
+    input:enabled
+  ):hover {
+  box-shadow: var(--selected-shadow);
+}
 #builder :is(.choice-card, .segmented label, .location):has(:focus-visible) {
   outline: 3px solid #a6c4ff;
   outline-offset: 2px;
   z-index: 1;
-}
-#builder .choice-card.chosen .selection-mark {
-  box-shadow: 0 2px 12px #3974ff7a;
 }
 #builder .location.included {
   opacity: 1;
@@ -647,6 +647,7 @@
   #builder #devices .segmented .chosen {
     background: #20386b;
     border-color: #759aff;
+    box-shadow: var(--selected-shadow);
   }
   #builder .location-list .location:not(.locked) {
     background: transparent;
@@ -654,9 +655,10 @@
     border: 0;
     border-bottom: 1px solid var(--line);
   }
-  #builder .location:not(.included):has(input:checked) {
-    --checkbox-fill: white;
-    --checkbox-check: #315ee4;
+  #builder .location-list .location:not(.included, .locked):has(input:checked) {
+    border-radius: 12px;
+    background: var(--selected-fill);
+    box-shadow: var(--selected-shadow);
   }
   #builder .location-list .location:has(:focus-visible) {
     outline-offset: -2px;

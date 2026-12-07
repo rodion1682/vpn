@@ -1,5 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+import SelectionMark from './SelectionMark.vue'
 
 defineProps({
   variant: { type: String, default: 'secondary' },
@@ -8,6 +9,7 @@ defineProps({
   href: String,
   small: Boolean,
   wide: Boolean,
+  showSelection: { type: Boolean, default: true },
 })
 
 const styles = {
@@ -22,7 +24,14 @@ const styles = {
   <component
     :is="to != null ? RouterLink : href != null ? 'a' : 'button'"
     v-bind="to != null ? { to } : href != null ? { href } : { type }"
-    :class="[styles[variant], { small, wide }]"
-    ><slot
-  /></component>
+    :class="[styles[variant], 'selection-control', { small, wide }]"
+  >
+    <slot />
+    <SelectionMark
+      v-if="
+        showSelection &&
+        ($attrs['aria-pressed'] === true || $attrs['aria-selected'] === true)
+      "
+    />
+  </component>
 </template>

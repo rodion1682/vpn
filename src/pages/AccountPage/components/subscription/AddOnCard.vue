@@ -1,11 +1,12 @@
 <script setup>
+import SelectionMark from '@/components/base/SelectionMark.vue'
 import { clearCheckoutDraft, hasPendingPurchase } from '@/storage/checkout'
 import { useOrderQuote } from '../../composables/useOrderQuote'
 import { catalogOptions, trafficLabel } from '@/utils/subscriptionCatalog'
 import { addOnOptions } from '../../utils/addOnOptions'
 import { regionName } from '../../utils/regions'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
-import { CheckIcon, InfoIcon, LockIcon } from '@/components/icons'
+import { InfoIcon, LockIcon } from '@/components/icons'
 import RenewalOptions from './RenewalOptions.vue'
 import {
   computed,
@@ -127,6 +128,10 @@ async function loadCatalog(section, code, signal) {
     if (!signal.aborted) status.value = 'error'
   }
 }
+
+const usesCustomMark = computed(() =>
+  ['add_locations', 'add_devices', 'renewal'].includes(props.kind),
+)
 
 const options = computed(() =>
   addOnOptions({
@@ -418,24 +423,28 @@ function selectOption(key) {
                     ? selectedLocations.includes(o.key)
                     : choice === o.key
                 "
+                :show-selection="!usesCustomMark"
                 @click="selectOption(o.key)"
               >
                 <span
                   v-if="kind === 'add_locations' || kind === 'add_devices'"
                   class="option-check"
                   aria-hidden="true"
-                  ><SvgIcon v-if="o.locked" :icon="LockIcon" /><SvgIcon
-                    v-else-if="
-                      selectedLocations.includes(o.key) || choice === o.key
+                >
+                  <SvgIcon v-if="o.locked" :icon="LockIcon" />
+                  <SelectionMark
+                    v-else
+                    :selected="
+                      kind === 'add_locations'
+                        ? selectedLocations.includes(o.key)
+                        : choice === o.key
                     "
-                    :icon="CheckIcon"
-                /></span>
-                <span
+                  />
+                </span>
+                <SelectionMark
                   v-if="kind === 'renewal' && choice === o.key"
                   class="term-check"
-                  aria-hidden="true"
-                  ><SvgIcon :icon="CheckIcon"
-                /></span>
+                />
                 <span
                   v-if="
                     kind === 'renewal' &&
@@ -781,13 +790,12 @@ function selectOption(key) {
   border-radius: 8px;
 }
 [aria-pressed='true'] .option-check {
-  background: linear-gradient(125deg, #477efa, #1ecaca);
-  border: 0;
-  box-shadow: 0 4px 12px #3673fa55;
-  color: white;
+  border-color: transparent;
 }
-.option-check svg,
-.term-check svg {
+.option-check {
+  --selection-mark-size: 22px;
+}
+.option-check > .svg-icon {
   width: 15px;
   height: 15px;
 }
@@ -816,17 +824,10 @@ function selectOption(key) {
   background: #fff;
 }
 .term-check {
+  --selection-mark-size: 22px;
   position: absolute;
   top: 10px;
   right: 9px;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: white;
-  color: #315ee4;
-  box-shadow: 0 2px 14px #3974ff88;
 }
 .chosen-country {
   display: flex;
@@ -869,9 +870,6 @@ function selectOption(key) {
   padding: 16px 12px;
   align-items: flex-start;
 }
-[data-kind='renewal'] .addon-grid button[aria-pressed='true'] {
-  box-shadow: 0 8px 26px #2954aa55;
-}
 [data-kind='renewal'] .addon-grid button[aria-pressed='true'] .option-copy {
   padding-inline-end: 15px;
 }
@@ -888,6 +886,8 @@ function selectOption(key) {
   grid-template-columns: repeat(auto-fit, minmax(min(60px, 100%), 1fr));
 }
 [data-kind='add_traffic'] .addon-grid button {
+  flex-direction: column;
+  gap: 4px;
   justify-content: center;
   min-height: 68px;
   padding: 6px;

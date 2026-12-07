@@ -174,7 +174,8 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
         :aria-label="t('funds.activity')"
         class="history-tabs"
       >
-        <button
+        <BaseButton
+          variant="plain"
           v-for="(tab, index) in histories"
           :key="tab.id"
           type="button"
@@ -187,7 +188,7 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
           @keydown="navigateHistory($event, index)"
         >
           {{ tab.title }}
-        </button>
+        </BaseButton>
       </div>
     </div>
     <div
@@ -297,6 +298,10 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
   margin: 0;
 }
 .history-tabs button {
+  --selection-mark-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font: inherit;
   font-size: 0.86rem;
   font-weight: 600;

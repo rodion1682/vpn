@@ -6,8 +6,6 @@
   --cyan: #9db8ff;
   --teal: #22d3c5;
   --field-fill: rgb(255 255 255 / 5%);
-  --checkbox-fill: #fff;
-  --checkbox-check: #2350e0;
   --skeleton-fill: #334365;
   --glass: linear-gradient(140deg, #0c1020, #05091a 75%);
   --option-fill: rgb(255 255 255 / 4.3%);
@@ -18,8 +16,6 @@
     rgb(34 211 197 / 10%)
   );
   --selected-line: rgb(140 175 255 / 75%);
-  --selected-shadow:
-    inset 0 1px rgb(255 255 255 / 28%), 0 14px 40px rgb(47 107 255 / 38%);
   color: var(--ink);
   background: var(--bg);
 }

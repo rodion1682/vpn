@@ -1,6 +1,5 @@
 <script setup>
-import SvgIcon from '../icons/SvgIcon.vue'
-import { CheckIcon } from '../icons/index.js'
+import SelectionMark from './SelectionMark.vue'
 
 defineProps({ disabled: Boolean, name: String, required: Boolean })
 
@@ -17,12 +16,13 @@ const checked = defineModel({ type: Boolean })
         :required="required"
         :disabled="disabled"
       />
-      <SvgIcon :icon="CheckIcon" />
+      <SelectionMark v-if="checked" />
     </span>
   </label>
 </template>
 <style scoped>
 .checkbox-mark {
+  --selection-mark-size: 20px;
   display: grid;
   place-items: center;
   flex: none;
@@ -52,15 +52,7 @@ input:disabled {
   cursor: default;
 }
 input:checked {
-  background: var(--checkbox-fill, linear-gradient(135deg, #4082fc, #18cfca));
-  border-color: var(--checkbox-fill, var(--cyan));
-}
-.svg-icon {
-  visibility: hidden;
-  pointer-events: none;
-  color: var(--checkbox-check, white);
-}
-input:checked + .svg-icon {
-  visibility: visible;
+  border-radius: 50%;
+  border-color: transparent;
 }
 </style>

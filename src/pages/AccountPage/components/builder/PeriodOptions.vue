@@ -28,7 +28,6 @@ const store = useBuilder()
         v-for="plan in store.plans"
         :key="plan.period"
         class="choice-card"
-        show-check
         name="period"
         v-model="store.choice.period"
         :value="plan.period"

@@ -1,4 +1,5 @@
 <script setup>
+import SelectionMark from './SelectionMark.vue'
 import { computed, ref, useId, watch } from 'vue'
 import BaseButton from './BaseButton.vue'
 import SvgIcon from '../icons/SvgIcon.vue'
@@ -138,11 +139,13 @@ function closeList() {
           :key="item.value"
           role="option"
           :aria-selected="value === item.value"
+          class="selection-control"
           :class="{ active: active === index }"
           @pointerdown.prevent
           @click="choose(index)"
         >
-          {{ item.label }}
+          <span>{{ item.label }}</span>
+          <SelectionMark :selected="value === item.value" />
         </li>
       </ul>
     </Transition>
@@ -168,6 +171,10 @@ ul {
   border-radius: 14px;
 }
 li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding: 0.55rem 0.8rem;
   border-radius: 8px;
   cursor: pointer;
@@ -178,5 +185,6 @@ li:hover,
 }
 [aria-selected='true'] {
   color: var(--cyan);
+  background: #193052;
 }
 </style>

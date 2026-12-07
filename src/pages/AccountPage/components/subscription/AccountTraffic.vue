@@ -1,4 +1,5 @@
 <script setup>
+import SelectionMark from '@/components/base/SelectionMark.vue'
 import { computed, ref, watch } from 'vue'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
@@ -210,8 +211,11 @@ function date(value) {
                 :aria-label="date(day.date) + ' · ' + dayAmount(day.bytes)"
                 class="sr-only"
               />
-              <i aria-hidden="true"></i
-              ><span class="chart-tip" aria-hidden="true"
+              <i aria-hidden="true"></i>
+              <SelectionMark
+                v-if="selectedDay === day.date"
+                class="chart-selection"
+              /><span class="chart-tip" aria-hidden="true"
                 ><b>{{ dayAmount(day.bytes) }}</b
                 >{{ date(day.date) }}</span
               >
@@ -358,6 +362,17 @@ function date(value) {
   height: 100%;
   border-radius: 5px 5px 1px 1px;
   background: linear-gradient(#7094ed, #204096);
+}
+.chart-selection {
+  --selection-mark-size: 13px;
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.usage-chart label:has(:checked) i {
+  box-shadow: var(--selected-shadow);
 }
 .usage-chart label:is(:hover, :focus-within, :has(:checked)) i {
   background: linear-gradient(#58dad4, #356efa);

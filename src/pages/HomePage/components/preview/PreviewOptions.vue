@@ -1,4 +1,5 @@
 <script setup>
+import BaseButton from '@/components/base/BaseButton.vue'
 import CustomTrafficInput from '@/components/subscription/CustomTrafficInput.vue'
 import { computed } from 'vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
@@ -46,7 +47,6 @@ const traffic = computed(() =>
           name="sample-period"
           :value="plan.period"
           v-model="store.choice.period"
-          show-check
         >
           <span v-if="plan.is_popular" class="preview-badge">{{
             t('popular')
@@ -75,7 +75,6 @@ const traffic = computed(() =>
           :value="tier.tier"
           :model-value="store.choice.tier"
           @update:model-value="store.selectTier"
-          show-check
         >
           <strong>{{ tier.name }}</strong>
           <small
@@ -99,7 +98,8 @@ const traffic = computed(() =>
         @retry="store.reload"
       />
       <div v-else class="preview-flags">
-        <button
+        <BaseButton
+          variant="plain"
           v-for="row in store.locations"
           :key="row.id"
           type="button"
@@ -117,7 +117,7 @@ const traffic = computed(() =>
             class="tier-note"
             >Premium</span
           >
-        </button>
+        </BaseButton>
       </div>
       <p v-if="store.removed.length" role="status" class="tier-feedback">
         {{ t('previewOptions.unavailable') }}
@@ -242,11 +242,27 @@ legend {
   position: absolute;
   top: 8px;
   right: 6px;
-  width: 17px;
-  height: 17px;
+  --selection-mark-size: 18px;
+}
+.preview-tiers :deep(.selection-mark) {
+  --selection-mark-size: 26px;
+  position: static;
+  grid-area: 1 / 2;
+  align-self: center;
 }
 .preview-periods .chosen {
-  padding-right: 21px;
+  padding-inline-end: 28px;
+}
+.preview-tiers label {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  overflow-wrap: anywhere;
+}
+.preview-tiers label > strong {
+  grid-area: 1 / 1;
+}
+.preview-tiers label > small {
+  grid-column: 1 / -1;
 }
 .preview-flags {
   display: flex;
@@ -254,6 +270,7 @@ legend {
   gap: 8px;
 }
 .preview-flags button {
+  --selection-mark-size: 14px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -300,6 +317,9 @@ legend {
   padding: 6px;
 }
 @media (max-width: 480px) {
+  .preview-tiers :deep(.selection-mark) {
+    --selection-mark-size: 18px;
+  }
   .preview-periods {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

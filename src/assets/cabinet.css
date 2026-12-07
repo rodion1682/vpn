@@ -340,8 +340,7 @@
     grid-template-columns: repeat(auto-fit, minmax(min(66px, 100%), 1fr));
   }
   .cabinet-main .choice-card .selection-mark {
-    width: 16px;
-    height: 16px;
+    --selection-mark-size: 16px;
   }
 }
 @media (forced-colors: active) {
@@ -479,13 +478,16 @@
     display: grid;
     justify-items: center;
     justify-content: center;
-    padding: 0;
+    padding-inline: 0 18px;
     gap: 2px;
+  }
+  .cabinet-main .tier-grid .selection-mark {
+    top: 6px;
+    right: 5px;
   }
   .cabinet-main .tier-grid .tier-name strong {
     font-size: 0.95rem;
   }
-  .cabinet-main .tier-grid .selection-mark,
   .cabinet-main .tier-grid .features,
   .cabinet-main .tier-grid .tier-description {
     display: none;
@@ -588,7 +590,6 @@
   --option-line: rgb(255 255 255 / 11%);
   --selected-fill: linear-gradient(135deg, #173474, #0b343f);
   --selected-line: #7999dd;
-  --selected-shadow: 0 10px 24px rgb(34 82 195 / 26%);
   --teal: #24d9ca;
 }
 .cabinet-main .plan-grid .choice-card {
@@ -632,12 +633,8 @@
   font-size: 1.28rem;
   margin-top: 5px;
 }
-.cabinet-main .plan-grid .choice-card.chosen strong {
-  padding-inline-end: 0;
-}
 .cabinet-main .plan-grid .chosen .selection-mark {
-  width: 20px;
-  height: 20px;
+  --selection-mark-size: 20px;
   top: 10px;
   right: 8px;
 }
@@ -733,7 +730,7 @@
   .cabinet-main #devices .segmented .chosen {
     background: #203769;
     border-color: #6484cf;
-    box-shadow: none;
+    box-shadow: var(--selected-shadow);
   }
   .cabinet-main .builder-section .info-card {
     display: none;

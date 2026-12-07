@@ -35,7 +35,6 @@ const store = useBuilder()
         v-for="tier in store.options.tiers"
         :key="tier.tier"
         class="choice-card"
-        show-check
         name="tier"
         :model-value="store.choice.tier"
         :value="tier.tier"
