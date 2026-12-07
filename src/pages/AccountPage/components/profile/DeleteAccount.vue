@@ -50,6 +50,7 @@ function open(event) {
     </div>
     <BaseButton @click="open">{{ t('cab.deleteAccount') }}</BaseButton>
     <dialog
+      v-dismiss-on-backdrop="!busy"
       ref="dialog"
       class="glass"
       aria-labelledby="delete-title"

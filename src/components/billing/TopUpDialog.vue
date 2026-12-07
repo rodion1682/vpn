@@ -159,6 +159,7 @@ async function submit() {
 </script>
 <template>
   <dialog
+    v-dismiss-on-backdrop="!busy"
     ref="modal"
     class="glass topup-modal"
     @close="emit('closed')"

@@ -66,7 +66,8 @@ async function remove(device) {
   }
 }
 
-async function confirmRemoval(device) {
+async function confirmRemoval(device, event) {
+  event.currentTarget.focus({ preventScroll: true })
   selected.value = device
   failed.value = false
   await nextTick()
@@ -193,12 +194,13 @@ function date(value) {
         :aria-label="t('cab.remove')"
         :title="t('cab.remove') + ' · ' + (device.model || device.platform)"
         :disabled="busy"
-        @click="confirmRemoval(device)"
+        @click="confirmRemoval(device, $event)"
       >
         <SvgIcon :icon="TrashIcon" />
       </BaseButton>
     </article>
     <dialog
+      v-dismiss-on-backdrop="!busy"
       ref="dialog"
       class="glass device-dialog"
       aria-labelledby="remove-device-title"
