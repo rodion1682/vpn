@@ -125,7 +125,7 @@ function renewalChanges(subscription) {
   if (devices.value !== subscription.device_limit)
     changes.device_limit = devices.value
   if (traffic.value !== subscription.traffic_package_gb)
-    Object.assign(changes, trafficPayload(traffic.value, catalog.value))
+    Object.assign(changes, trafficPayload(traffic.value))
   const ids = allowed.value
     .filter(row => selected.value.includes(row.id))
     .map(row => row.id)

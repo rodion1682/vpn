@@ -42,7 +42,7 @@ export const useBuilder = defineStore('builder', () => {
   })
   const config = computed(() => {
     const { traffic_gb, ...rest } = choice
-    return { ...rest, ...trafficPayload(traffic_gb, options.value) }
+    return { ...rest, ...trafficPayload(traffic_gb) }
   })
   const removed = ref([])
   const revision = ref(0)

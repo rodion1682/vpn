@@ -75,6 +75,7 @@ function checkout() {
     <PromoCodeField
       v-if="apiFeatures.promoCodes"
       v-model="store.promoCode"
+      :state="store.quoteState"
       :invalid="store.invalidPromo"
       :currency="currencyStore.selectedCode"
     />

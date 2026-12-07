@@ -4,6 +4,7 @@ import { api } from '@/services/apiClient'
 import { sessionToken } from '@/storage/apiSession'
 import { fetchBalance } from '@/services/balance'
 import { useAccountStore } from '@/stores/accountOverview'
+import { normalizeTrafficInput } from '@/utils/subscriptionCatalog'
 import {
   clearCheckoutDraft,
   purchaseForUser,
@@ -75,7 +76,7 @@ export function useCheckoutResources(currencyStore) {
 
       const intent = purchaseForUser(snapshot.user.id)
       const savedDraft = draft.value
-      if (!intent && savedDraft && savedDraft.total?.currency !== currency) {
+      if (!intent && savedDraft && draftNeedsQuote(savedDraft, currency)) {
         const updatedDraft = await quoteDraft(savedDraft, currency, signal)
         if (!isCurrent()) return
         replaceDraftIfCurrent(savedDraft, updatedDraft)
@@ -85,6 +86,13 @@ export function useCheckoutResources(currencyStore) {
     } catch {
       if (isCurrent()) state.value = 'error'
     }
+  }
+
+  function draftNeedsQuote(selection, currency) {
+    return (
+      selection.total?.currency !== currency ||
+      selection.config.traffic_gb != null
+    )
   }
 
   function replaceDraftIfCurrent(original, updated) {
@@ -114,15 +122,17 @@ export function useCheckoutResources(currencyStore) {
   }
 
   async function quoteDraft(selection, currency, signal) {
-    const body = { ...selection.config }
-    if (selection.promoCode) body.promo_code = selection.promoCode
+    const config = normalizeTrafficInput(selection.config)
+    const body = selection.promoCode
+      ? { ...config, promo_code: selection.promoCode }
+      : config
     const quote = await api('/catalog/quote', {
       method: 'POST',
       body,
       currency,
       signal,
     })
-    return { ...selection, total: quote.total, currency }
+    return { ...selection, config, total: quote.total, currency }
   }
 
   function acceptCart(basket, currency) {

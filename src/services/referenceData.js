@@ -19,7 +19,7 @@ export async function referenceData(path, currency = '') {
 
   if (!valid) throw new Error('Unknown reference endpoint: ' + path)
 
-  const key = 'tunnel.reference.v1:' + path + ':' + currency
+  const key = 'tunnel.reference.v2:' + path + ':' + currency
 
   try {
     const saved = JSON.parse(sessionStorage.getItem(key))

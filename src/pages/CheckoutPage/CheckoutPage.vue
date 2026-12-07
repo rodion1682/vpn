@@ -137,6 +137,7 @@ function showShortfallDialog() {
             apiFeatures.promoCodes && !draft && !pending && cart?.items.length
           "
           v-model="promoCode"
+          :state="promoState"
           :invalid="invalidPromo"
           :currency="currency.selectedCode"
         />

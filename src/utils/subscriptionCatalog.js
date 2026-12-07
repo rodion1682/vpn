@@ -41,9 +41,12 @@ export function catalogOptions(data) {
   }
 }
 
-export function trafficPayload(gb, options) {
-  return options.traffic_packages.some(row => row.mb != null) ||
-    options.custom_traffic?.enabled
-    ? { traffic_mb: Math.round(gb * 1024) }
-    : { traffic_gb: gb }
+export function trafficPayload(gb) {
+  return { traffic_mb: Math.round(gb * 1024) }
+}
+
+export function normalizeTrafficInput({ traffic_gb, traffic_mb, ...fields }) {
+  if (traffic_mb != null) return { ...fields, traffic_mb }
+  if (traffic_gb != null) return { ...fields, ...trafficPayload(traffic_gb) }
+  return fields
 }

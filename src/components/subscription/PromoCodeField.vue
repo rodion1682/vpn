@@ -1,58 +1,22 @@
 <script setup>
-import { ref, watch, onScopeDispose } from 'vue'
-import { api } from '@/services/apiClient'
+import { ref, watch } from 'vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 
-const props = defineProps({ currency: String, invalid: Boolean })
+const props = defineProps({ currency: String, state: String, invalid: Boolean })
 const active = defineModel({ type: String, default: '' })
 
 const input = ref(active.value)
-const busy = ref(false)
-const failed = ref(false)
-let controller
+watch(() => props.currency, remove)
 
-watch(() => props.currency, resetPromoCode)
-
-function resetPromoCode() {
-  controller?.abort()
-  busy.value = false
-  active.value = ''
-  input.value = ''
-  failed.value = false
-}
-
-onScopeDispose(() => controller?.abort())
-
-async function apply() {
-  if (busy.value || !input.value) return
-
+function apply() {
   const code = input.value.trim()
-
-  busy.value = true
-  failed.value = false
-
-  const request = new AbortController()
-
-  controller = request
-  try {
-    const result = await api(
-      '/promocode/check?' + new URLSearchParams({ promo_code: code }),
-      { currency: props.currency, signal: request.signal },
-    )
-    if (result?.valid === false) throw new Error('Invalid code')
-    if (!request.signal.aborted) active.value = code
-  } catch {
-    if (!request.signal.aborted) failed.value = true
-  } finally {
-    if (!request.signal.aborted) busy.value = false
-  }
+  if (!active.value && code) active.value = code
 }
 
 function remove() {
   active.value = ''
   input.value = ''
-  failed.value = false
 }
 </script>
 <template>
@@ -61,26 +25,24 @@ function remove() {
       v-model.trim="input"
       :label="$t('promo.label')"
       name="promo_code"
-      :success="!!active && !failed && !invalid"
-      :readonly="!!active || busy"
-      maxlength="64"
-      :aria-invalid="failed || invalid"
+      :success="!!active && state === 'ready' && !invalid"
+      :readonly="!!active"
+      maxlength="32"
+      :aria-invalid="invalid"
     />
     <BaseButton v-if="active" @click="remove">{{
       $t('promo.clear')
     }}</BaseButton>
-    <BaseButton v-else type="submit" :disabled="busy || !input">{{
+    <BaseButton v-else type="submit" :disabled="!input">{{
       $t('promo.apply')
     }}</BaseButton>
     <small
-      v-if="active && !failed && !invalid"
+      v-if="active && state === 'ready' && !invalid"
       role="status"
       class="promo-success"
       >{{ $t('promo.applied') }}</small
     >
-    <small v-if="failed || invalid" role="status">{{
-      $t('promo.failed')
-    }}</small>
+    <small v-if="invalid" role="status">{{ $t('promo.failed') }}</small>
   </form>
 </template>
 <style scoped>

@@ -1,16 +1,18 @@
+import { normalizeTrafficInput } from '@/utils/subscriptionCatalog'
+
 export function quoteItems(rows) {
   const result = []
   let locations
 
   for (const row of rows) {
-    const item = { type: row.type }
-    for (const field of [
-      'period',
-      'tier',
-      'device_limit',
-      'traffic_gb',
-      'traffic_mb',
-    ]) {
+    const item = {
+      type: row.type,
+      ...normalizeTrafficInput({
+        traffic_gb: row.traffic_gb,
+        traffic_mb: row.traffic_mb,
+      }),
+    }
+    for (const field of ['period', 'tier', 'device_limit']) {
       if (row[field] != null) item[field] = row[field]
     }
     const ids =

@@ -85,6 +85,6 @@ function trafficOptions({ catalog, kind, subscription, money }) {
     label: trafficLabel(row.gb),
     monthly: kind === 'change_traffic_package' ? row.price_per_month : null,
     note: isTopUp && row.top_up_price ? money(row.top_up_price) : '',
-    body: trafficPayload(row.gb, catalog),
+    body: trafficPayload(row.gb),
   }))
 }

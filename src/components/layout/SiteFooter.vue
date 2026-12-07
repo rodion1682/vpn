@@ -45,6 +45,12 @@ const details = computed(() =>
 const methods = computed(() =>
   (site.settings?.payment_methods || []).filter(row => row.available !== false),
 )
+const footerImages = computed(() =>
+  (site.settings?.footer_images || [])
+    .map(image => ({ url: webUrl(image.url), height: image.height }))
+    .filter(image => image.url),
+)
+const copyright = computed(() => site.settings?.copyright?.trim())
 const year = computed(
   () => site.settings?.copyright_year || new Date().getFullYear(),
 )
@@ -129,16 +135,31 @@ const year = computed(
           :message="t('companyDetailsUnavailable')"
           @retry="site.retry"
         />
-        <div v-if="methods.length" class="footer-payment">
+        <div
+          v-if="footerImages.length || methods.length"
+          class="footer-payment"
+        >
           <span>{{ t('v2.payments') }}</span>
-          <b v-for="m in methods" :key="m.code"
-            ><img
-              v-if="webUrl(m.image_url || m.icon_url || m.icon)"
-              :src="webUrl(m.image_url || m.icon_url || m.icon)"
-              :alt="m.title"
-              height="20"
-            /><template v-else>{{ m.title }}</template></b
-          >
+          <template v-if="footerImages.length">
+            <img
+              v-for="(image, index) in footerImages"
+              :key="index"
+              class="footer-payment-image"
+              :src="image.url"
+              :height="image.height || undefined"
+              alt=""
+            />
+          </template>
+          <template v-else>
+            <b v-for="m in methods" :key="m.code"
+              ><img
+                v-if="webUrl(m.image_url || m.icon_url || m.icon)"
+                :src="webUrl(m.image_url || m.icon_url || m.icon)"
+                :alt="m.title"
+                height="20"
+              /><template v-else>{{ m.title }}</template></b
+            >
+          </template>
           <p>
             {{ t('footerCopy.paymentInfo') }}
           </p>
@@ -149,12 +170,15 @@ const year = computed(
           {{ t('footerCopy.requirements') }}
         </p>
         <div class="footer-credit">
-          © {{ year }} TunnelVPN<template v-if="!compact"
-            >. {{ t('v2.copyright') }}</template
-          ><RouterLink v-if="compact" to="/contacts">{{
+          <span v-if="copyright">{{ copyright }}</span>
+          <span v-else>
+            © {{ year }} TunnelVPN<template v-if="!compact"
+              >. {{ t('v2.copyright') }}</template
+            >
+          </span>
+          <RouterLink v-if="compact" to="/contacts">{{
             t('v2.contact')
-          }}</RouterLink
-          ><a
+          }}</RouterLink><a
             v-for="link in compact ? legalLinks : []"
             :key="link.href"
             :href="link.href"
@@ -172,9 +196,13 @@ const year = computed(
   gap: 12px;
   margin-top: 12px;
 }
-.footer-payment img {
+.footer-payment b img {
   max-width: 76px;
   height: 20px;
+  object-fit: contain;
+}
+.footer-payment-image {
+  max-width: 100%;
   object-fit: contain;
 }
 .footer-note {
