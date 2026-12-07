@@ -61,11 +61,16 @@ export function useBuilderQuote({ selection, config, availability }) {
     } catch (error) {
       if (signal.aborted) return
       quoteState.value = 'error'
-      invalidPromo.value = error.fields?.includes('promo_code') ?? false
+      invalidPromo.value = Boolean(code && error.fields?.includes('promo_code'))
     }
   }
 
   function retryQuote() {
+    if (invalidPromo.value) {
+      promoCode.value = ''
+      return
+    }
+
     revision.value++
   }
 

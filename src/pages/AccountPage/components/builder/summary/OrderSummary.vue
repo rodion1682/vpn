@@ -89,7 +89,7 @@ function checkout() {
     >
       <span>{{ t('summaryTotal') }}</span>
       <BaseLoadError
-        v-if="store.quoteState === 'error'"
+        v-if="store.quoteState === 'error' && !store.invalidPromo"
         @retry="store.retryQuote"
       />
       <strong v-else

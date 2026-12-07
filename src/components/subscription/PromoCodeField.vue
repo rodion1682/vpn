@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 
@@ -7,34 +7,58 @@ const props = defineProps({ currency: String, state: String, invalid: Boolean })
 const active = defineModel({ type: String, default: '' })
 
 const input = ref(active.value)
-watch(() => props.currency, remove)
+const field = ref(null)
+const errorId = useId()
+
+const enteredCode = computed(() => input.value.trim())
+const canApply = computed(
+  () => enteredCode.value && enteredCode.value !== active.value,
+)
+const rejected = computed(
+  () => props.invalid && enteredCode.value === active.value,
+)
+
+watch(() => props.currency, reset)
+watch(active, syncInput)
+
+function syncInput(code) {
+  input.value = code
+}
 
 function apply() {
-  const code = input.value.trim()
-  if (!active.value && code) active.value = code
+  if ((!active.value || props.invalid) && canApply.value) {
+    active.value = enteredCode.value
+  }
+}
+
+function reset() {
+  active.value = ''
+  input.value = ''
 }
 
 function remove() {
-  active.value = ''
-  input.value = ''
+  reset()
+  field.value?.focus()
 }
 </script>
 <template>
   <form class="promo-field" @submit.prevent="apply">
     <BaseInput
+      ref="field"
       v-model.trim="input"
       :label="$t('promo.label')"
       name="promo_code"
       :success="!!active && state === 'ready' && !invalid"
-      :readonly="!!active"
+      :readonly="!!active && !invalid"
       maxlength="32"
-      :aria-invalid="invalid"
+      :aria-invalid="rejected"
+      :aria-describedby="rejected ? errorId : undefined"
     />
+    <BaseButton v-if="!active || invalid" type="submit" :disabled="!canApply">{{
+      $t('promo.apply')
+    }}</BaseButton>
     <BaseButton v-if="active" @click="remove">{{
       $t('promo.clear')
-    }}</BaseButton>
-    <BaseButton v-else type="submit" :disabled="!input">{{
-      $t('promo.apply')
     }}</BaseButton>
     <small
       v-if="active && state === 'ready' && !invalid"
@@ -42,7 +66,9 @@ function remove() {
       class="promo-success"
       >{{ $t('promo.applied') }}</small
     >
-    <small v-if="invalid" role="status">{{ $t('promo.failed') }}</small>
+    <small v-if="rejected" :id="errorId" role="status">{{
+      $t('promo.failed')
+    }}</small>
   </form>
 </template>
 <style scoped>
