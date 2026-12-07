@@ -1,7 +1,7 @@
 <script setup>
 import { useAuth } from '@/stores/auth'
 import { periodLabel, trafficLabel } from '@/utils/subscriptionCatalog'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useBuilder } from '@/stores/subscriptionBuilder'
 import PreviewOptions from './PreviewOptions.vue'
@@ -14,7 +14,6 @@ import SubscriptionBreakdown from '@/components/subscription/SubscriptionBreakdo
 const { t, money, country } = useDisplay()
 const store = useBuilder()
 const auth = useAuth()
-const expanded = ref(false)
 
 const state = computed(() =>
   Object.values(store.sections).includes('error')
@@ -53,21 +52,8 @@ const rows = computed(() => [
       @retry="store.reload"
     />
     <div class="preview-grid">
-      <div class="mobile-customize">
-        <BaseButton
-          variant="secondary"
-          :aria-expanded="expanded"
-          aria-controls="sample-options"
-          @click="expanded = !expanded"
-          >{{
-            expanded ? t('plan_preview_collapse') : t('plan_preview_edit')
-          }}</BaseButton
-        >
-      </div>
-      <div class="preview-editor" :class="{ expanded }" id="sample-options">
-        <div>
-          <PreviewOptions />
-        </div>
+      <div class="preview-editor">
+        <PreviewOptions />
       </div>
       <article v-enter-view id="summary" class="glass preview-summary">
         <div class="preview-label">
@@ -160,15 +146,8 @@ const rows = computed(() => [
   font-size: clamp(1.7rem, 2.4vw, 2.5rem);
   white-space: nowrap;
 }
-.mobile-customize {
-  display: none;
-}
-.preview-editor,
-.preview-editor > div {
+.preview-editor {
   min-width: 0;
-}
-.preview-editor > div {
-  height: 100%;
 }
 .mobile-lines {
   display: none;
@@ -178,33 +157,8 @@ const rows = computed(() => [
   text-align: center;
 }
 @media (max-width: 800px) {
-  .mobile-customize {
-    display: block;
-    margin-bottom: 12px;
-  }
   .preview-editor {
-    display: grid;
-    grid-template-rows: 0fr;
-    visibility: hidden;
-  }
-  .preview-editor.expanded {
-    grid-template-rows: 1fr;
-    visibility: visible;
-  }
-  .preview-editor > div {
-    min-height: 0;
-    height: auto;
-    overflow: hidden;
-  }
-  .preview-editor.expanded + .preview-summary {
-    margin-top: 12px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .preview-editor {
-      transition:
-        grid-template-rows 0.5s ease,
-        visibility 0.5s;
-    }
+    display: none;
   }
   .preview-grid {
     display: block;
