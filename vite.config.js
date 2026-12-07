@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv } from 'vite'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
-import ru from './src/locales/ru.json'
 import tailwind from '@tailwindcss/vite'
 
 export default defineConfig(({ mode }) => {
@@ -33,17 +33,23 @@ export default defineConfig(({ mode }) => {
       {
         name: 'localized-page-description',
         transformIndexHtml() {
+          const localePath = new URL('./src/locales/ru.json', import.meta.url)
+          const messages = JSON.parse(readFileSync(localePath, 'utf8'))
+
           return [
             {
               tag: 'meta',
-              attrs: { name: 'description', content: ru.site_meta_description },
+              attrs: {
+                name: 'description',
+                content: messages.site_meta_description,
+              },
               injectTo: 'head',
             },
           ]
         },
       },
     ],
-    server: { host: env.VITE_DOMAIN, proxy },
+    server: { host: env.VITE_DOMAIN, proxy, hmr: false },
     preview: { host: env.VITE_DOMAIN, proxy },
   }
 })
