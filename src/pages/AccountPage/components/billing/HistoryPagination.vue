@@ -15,13 +15,19 @@ const { t } = useI18n()
 </script>
 <template>
   <nav v-if="totalPages > 1" class="pager" :aria-label="label">
-    <BaseButton :disabled="page <= 1" :aria-label="t('back')" @click="page--">
+    <BaseButton
+      :disabled="page <= 1"
+      :aria-label="t('common_back')"
+      @click="page--"
+    >
       <SvgIcon :icon="ArrowLeftIcon" />
     </BaseButton>
-    <span>{{ t('countOf', { current: page, total: totalPages }) }}</span>
+    <span>{{
+      t('common_count_of', { current: page, total: totalPages })
+    }}</span>
     <BaseButton
       :disabled="page >= totalPages"
-      :aria-label="t('next')"
+      :aria-label="t('common_next')"
       @click="page++"
     >
       <SvgIcon :icon="ArrowRightIcon" />

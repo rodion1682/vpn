@@ -20,14 +20,16 @@ const fields = ref([])
 
 function showMismatch() {
   activeForm.value = 'password'
-  feedback.value = 'mismatch'
+  feedback.value = 'common_mismatch'
   fields.value = ['password_confirmation']
 }
 
 function showSaveError(error) {
   fields.value = error.fields || []
   feedback.value =
-    error.code === 'validation_failed' ? 'validation_failed' : 'error'
+    error.code === 'validation_failed'
+      ? 'common_validation_failed'
+      : 'common_error'
 }
 
 async function save(form, body) {
@@ -49,7 +51,7 @@ async function save(form, body) {
     if (owner !== sessionToken()) return false
     if (form === 'profile' || (form === 'email' && result?.email))
       account.user = result
-    feedback.value = 'cab.saved'
+    feedback.value = 'account_saved'
     return true
   } catch (error) {
     if (owner === sessionToken()) showSaveError(error)
@@ -72,21 +74,21 @@ async function save(form, body) {
     />
     <section v-enter-view class="glass account-panel profile-funds">
       <img src="/art/v2/profile-art.webp" width="160" height="160" alt="" />
-      <h2>{{ t('balance') }}</h2>
+      <h2>{{ t('common_balance') }}</h2>
       <strong v-if="account.balance" class="amount">{{
         money(account.balance)
       }}</strong>
       <BaseAsyncValue v-else :state="account.balanceState" />
       <small v-if="account.balance && account.balanceState !== 'ready'">{{
-        t('lastKnownBalance')
+        t('common_last_known_balance')
       }}</small>
-      <p>{{ t('profileForms.billingHelp') }}</p>
+      <p>{{ t('profile_forms_billing_help') }}</p>
       <div class="profile-fund-actions">
         <BaseButton variant="primary" to="/account/top-ups?fund=1">{{
-          t('cab.addFunds')
+          t('account_add_funds')
         }}</BaseButton>
         <RouterLink class="history-link" to="/account/top-ups?view=statement">{{
-          t('profileForms.historyLink')
+          t('profile_forms_history_link')
         }}</RouterLink>
       </div>
     </section>

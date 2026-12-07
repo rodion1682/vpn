@@ -16,7 +16,7 @@ const { t, money } = useDisplay()
 const paymentMethod = computed(() => {
   const method = props.payment?.payment_method
   return method === 'card' || method === 'sbp'
-    ? t('deposits.' + method)
+    ? t('deposits_' + method)
     : method
 })
 </script>
@@ -27,48 +27,54 @@ const paymentMethod = computed(() => {
     class="payment-state"
     :class="status"
   >
-    {{ t(status) }}
+    {{
+      t(
+        status === 'paymentExpired'
+          ? 'common_payment_expired'
+          : 'common_' + status,
+      )
+    }}
   </h2>
   <p v-if="status === 'failed'" class="payment-description">
-    {{ t('paymentResult.cannotFund') }}
+    {{ t('payment_result_cannot_fund') }}
   </p>
   <div class="receipt">
     <div v-if="payment?.id" class="key-row">
-      <span>{{ t('paymentResult.paymentId') }}</span>
+      <span>{{ t('payment_result_payment_id') }}</span>
       <b>{{ payment.id }}</b>
     </div>
     <div v-if="payment?.amount" class="key-row">
-      <span>{{ t('cab.amount') }}</span>
+      <span>{{ t('account_amount') }}</span>
       <b
         >{{ money(payment.amount)
         }}<template v-if="paymentMethod"> · {{ paymentMethod }}</template></b
       >
     </div>
     <div v-if="status === 'failed'" class="key-row">
-      <span>{{ t('deposits.status') }}</span>
+      <span>{{ t('deposits_status') }}</span>
       <strong class="error-chip" role="status">{{
-        t('deposits.failed')
+        t('deposits_failed')
       }}</strong>
     </div>
     <div v-if="funds" class="key-row">
-      <span>{{ t('balance') }}</span><b>{{ money(funds) }}</b>
+      <span>{{ t('common_balance') }}</span><b>{{ money(funds) }}</b>
     </div>
   </div>
   <p v-if="balanceFailed" role="status">
-    {{ t('paymentResult.balanceUnavailable') }}
+    {{ t('payment_result_balance_unavailable') }}
     <BaseButton @click="emit('reload')">{{
-      t('paymentResult.reload')
+      t('payment_result_reload')
     }}</BaseButton>
   </p>
   <BaseButton
     v-if="status === 'failed' || status === 'paymentExpired'"
     variant="primary"
     to="/account/top-ups"
-    >{{ t('paymentResult.fundAgain') }}</BaseButton
+    >{{ t('payment_result_fund_again') }}</BaseButton
   >
 
   <BaseButton v-if="status === 'pending'" @click="emit('reload')">
-    {{ t('refresh') }}
+    {{ t('common_refresh') }}
   </BaseButton>
 </template>
 <style scoped>

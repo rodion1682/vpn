@@ -77,9 +77,9 @@ onScopeDispose(() => account.$reset())
   <div class="cabinet-layout">
     <div class="cabinet-shell">
       <aside class="glass cabinet-side">
-        <nav :aria-label="t('account')">
+        <nav :aria-label="t('common_account')">
           <RouterLink v-for="item in cabinetNav" :key="item.key" :to="item.path"
-            ><SvgIcon :icon="item.icon" />{{ t('cab.' + item.key)
+            ><SvgIcon :icon="item.icon" />{{ t('account_' + item.key)
             }}<small
               v-if="item.key === 'cart' && account.displayedCartCount"
               class="nav-count"
@@ -91,14 +91,16 @@ onScopeDispose(() => account.$reset())
           <RouterLink to="/contacts" class="side-support">
             <SvgIcon :icon="InfoIcon" />
             <span
-              >{{ t('support')
+              >{{ t('common_support')
               }}<small v-if="site.supportEmail">{{
                 site.supportEmail
               }}</small></span
             >
           </RouterLink>
           <CabinetLogout variant="text"
-            ><SvgIcon :icon="LogoutIcon" />{{ t('signOut') }}</CabinetLogout
+            ><SvgIcon :icon="LogoutIcon" />{{
+              t('common_sign_out')
+            }}</CabinetLogout
           >
         </div>
       </aside>
@@ -110,7 +112,7 @@ onScopeDispose(() => account.$reset())
         <RouterView :key="route.path" />
       </main>
     </div>
-    <nav class="glass cabinet-tabs" :aria-label="t('account')">
+    <nav class="glass cabinet-tabs" :aria-label="t('common_account')">
       <RouterLink
         v-for="item in mobileNav"
         :key="item.key"
@@ -124,7 +126,7 @@ onScopeDispose(() => account.$reset())
       >
         <SvgIcon :icon="item.icon" />
         <span>{{
-          item.key === 'topups' ? t('balance') : t('cab.' + item.key)
+          item.key === 'topups' ? t('common_balance') : t('account_' + item.key)
         }}</span>
       </RouterLink>
     </nav>

@@ -42,37 +42,39 @@ async function resendVerification() {
   }
 }
 
-const steps = [
+const steps = computed(() => [
   {
     image: '/art/v2/wallet.webp',
-    title: t('guide.fund.title'),
-    text: t('onboarding.balanceHelp'),
+    title: t('guide_fund_title'),
+    text: t('onboarding_balance_help'),
     to: '/account/top-ups',
   },
   {
     image: '/art/tier.webp',
-    title: t('guide.configure.title'),
-    text: t('onboarding.buildHelp'),
+    title: t('guide_configure_title'),
+    text: t('onboarding_build_help'),
     to: '/account/buy',
   },
   {
     image: '/art/v2/connect-icon.webp',
-    title: t('onboarding.connect'),
-    text: t('onboarding.connectHelp'),
+    title: t('onboarding_connect'),
+    text: t('onboarding_connect_help'),
     to: '/account/connect',
   },
-]
+])
 </script>
 <template>
   <header v-enter-view class="cabinet-title">
-    <h1>{{ t('cab.overview') }}</h1>
+    <h1>{{ t('account_overview') }}</h1>
     <p>
       {{
         empty
           ? account.user?.first_name
-            ? t('onboarding.greetingByName', { name: account.user.first_name })
-            : t('onboarding.greeting')
-          : t('cab.overviewHint')
+            ? t('onboarding_greeting_by_name', {
+                name: account.user.first_name,
+              })
+            : t('onboarding_greeting')
+          : t('account_overview_hint')
       }}
     </p>
   </header>
@@ -82,34 +84,36 @@ const steps = [
   >
     <SvgIcon :icon="InfoIcon" />
     <div>
-      <b>{{ t('authForm.verifyEmail') }}</b>
+      <b>{{ t('auth_form_verify_email') }}</b>
       <p>
-        {{ t('onboarding.verification', { email: account.user.email }) }}
+        {{ t('onboarding_verification', { email: account.user.email }) }}
       </p>
       <small
         v-if="resendState === 'sent' || resendState === 'error'"
         role="status"
         >{{
-          resendState === 'sent' ? t('onboarding.emailResent') : t('error')
+          resendState === 'sent'
+            ? t('onboarding_email_resent')
+            : t('common_error')
         }}</small
       >
     </div>
     <BaseButton
       :disabled="resendState === 'sending'"
       @click="resendVerification"
-      >{{ t('resend') }}</BaseButton
+      >{{ t('common_resend') }}</BaseButton
     >
   </div>
   <p
     v-if="account.balance && account.balanceState !== 'ready'"
     class="cached-funds"
   >
-    {{ t('lastKnownBalance') }} · <b>{{ money(account.balance) }}</b>
+    {{ t('common_last_known_balance') }} · <b>{{ money(account.balance) }}</b>
   </p>
   <div class="account-grid" :class="{ 'empty-overview': empty }">
     <SubscriptionPanel v-if="account.state === 'ready'" />
     <section v-enter-view v-else class="glass account-panel">
-      <h2>{{ t('sub') }}</h2>
+      <h2>{{ t('common_sub') }}</h2>
       <BaseAsyncValue :state="account.state" />
     </section>
     <RenewalPanel v-if="account.subscription" overview />

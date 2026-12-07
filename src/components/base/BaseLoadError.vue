@@ -30,9 +30,9 @@ function retryFailedLoads() {
     class="notice"
     role="status"
   >
-    {{ failures.size === 1 && message ? message : t('error') }}
+    {{ failures.size === 1 && message ? message : t('common_error') }}
     <BaseButton variant="text" @click="retryFailedLoads">{{
-      t('retry')
+      t('common_retry')
     }}</BaseButton>
   </div>
 </template>

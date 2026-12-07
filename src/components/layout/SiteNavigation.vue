@@ -7,11 +7,11 @@ const { t } = useI18n()
 </script>
 <template>
   <nav>
-    <RouterLink to="/faq">{{ t('footerCopy.faqLink') }}</RouterLink>
-    <RouterLink to="/how-it-works">{{ t('v2.guide') }}</RouterLink>
-    <RouterLink to="/contacts">{{ t('v2.contact') }}</RouterLink>
+    <RouterLink to="/faq">{{ t('footer_copy_faq_link') }}</RouterLink>
+    <RouterLink to="/how-it-works">{{ t('site_guide') }}</RouterLink>
+    <RouterLink to="/contacts">{{ t('site_contact') }}</RouterLink>
     <RouterLink to="/account/buy" class="buy-link">
-      <span><SvgIcon :icon="ShoppingBagIcon" />{{ t('v2.buy') }}</span>
+      <span><SvgIcon :icon="ShoppingBagIcon" />{{ t('site_buy') }}</span>
     </RouterLink>
     <slot />
   </nav>

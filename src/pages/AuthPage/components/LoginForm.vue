@@ -31,7 +31,7 @@ async function login() {
     <AuthEmailField v-model="email" :invalid="invalid.includes('email')" />
     <BaseInput
       v-model="password"
-      :label="$t('password')"
+      :label="$t('common_password')"
       name="password"
       type="password"
       autocomplete="current-password"
@@ -44,12 +44,12 @@ async function login() {
       <template #label-action>
         <RouterLink
           :to="{ name: 'forgot-password', query: { next: route.query.next } }"
-          >{{ $t('forgot') }}</RouterLink
+          >{{ $t('common_forgot') }}</RouterLink
         >
       </template>
     </BaseInput>
     <BaseButton type="submit" variant="primary" wide :disabled="busy">{{
-      $t(busy ? 'loading' : 'signIn')
+      $t(busy ? 'common_loading' : 'common_sign_in')
     }}</BaseButton>
   </form>
   <AuthFeedback :message="message" />

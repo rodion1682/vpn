@@ -18,8 +18,8 @@ const { state, status, funds, balanceFailed, payment, reload } =
     class="auth-screen payment-screen"
     :title="
       state === 'ready' && status === 'failed'
-        ? t('paymentResult.failed')
-        : t('payment')
+        ? t('payment_result_failed')
+        : t('common_payment')
     "
   >
     <template
@@ -30,7 +30,7 @@ const { state, status, funds, balanceFailed, payment, reload } =
         <img src="/art/v2/payment-error.webp" width="108" height="108" alt="" />
       </div>
     </template>
-    <p v-if="state === 'invalid'">{{ t('badToken') }}</p>
+    <p v-if="state === 'invalid'">{{ t('common_bad_token') }}</p>
     <BaseAsyncNotice
       v-else-if="state !== 'ready'"
       :state="state"
@@ -45,10 +45,10 @@ const { state, status, funds, balanceFailed, payment, reload } =
       @reload="reload"
     />
     <BaseButton v-if="status === 'credited'" variant="primary" to="/checkout">{{
-      t('paymentResult.resume')
+      t('payment_result_resume')
     }}</BaseButton>
     <BaseButton class="return-account" to="/account">{{
-      t('returnAccount')
+      t('common_return_account')
     }}</BaseButton>
     <PaymentSupport />
   </BasePagePanel>

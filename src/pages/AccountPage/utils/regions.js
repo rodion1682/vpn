@@ -1,12 +1,12 @@
 const regionLabels = {
-  europe: 'regions.europe',
-  asia: 'regions.asia',
-  north_america: 'regions.northAmerica',
-  south_america: 'regions.southAmerica',
-  middle_east: 'regions.middleEast',
-  africa: 'regions.africa',
-  oceania: 'regions.oceania',
-  other: 'regions.other',
+  europe: 'regions_europe',
+  asia: 'regions_asia',
+  north_america: 'regions_north_america',
+  south_america: 'regions_south_america',
+  middle_east: 'regions_middle_east',
+  africa: 'regions_africa',
+  oceania: 'regions_oceania',
+  other: 'regions_other',
 }
 
 export function regionName(code, t) {

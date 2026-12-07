@@ -67,7 +67,7 @@ const grouped = computed(() =>
 const currency = useCurrencyStore()
 const account = useAccountStore()
 const router = useRouter()
-const { t, te, money, country } = useDisplay()
+const { t, te, money, country, locale } = useDisplay()
 let mounted = true
 
 onScopeDispose(() => {
@@ -223,7 +223,9 @@ const {
 } = useOrderQuote(item, () => currency.selectedCode)
 
 function renewalLineLabel(kind) {
-  const fallback = te('line_' + kind) ? t('line_' + kind) : t('line_other')
+  const fallback = te('quote_line_' + kind)
+    ? t('quote_line_' + kind)
+    : t('quote_line_other')
   if (
     previewState.value !== 'ready' ||
     preview.value?.lines?.filter(line => line.kind === kind).length !== 1
@@ -239,7 +241,7 @@ function renewalLineLabel(kind) {
 function countryPrice(row) {
   if (chosenLocations.value.length === 1 && preview.value)
     return money(preview.value.total)
-  return row.monthly ? money(row.monthly) + t('prices.perMonth') : ''
+  return row.monthly ? money(row.monthly) + t('prices_per_month') : ''
 }
 
 function needsCartReplacement(items) {
@@ -268,7 +270,7 @@ async function add(confirmed = false) {
     const cart = await api('/cart', { privateRequest: true, currency: code })
     if (!isCurrentSelection()) return
     if (!confirmed && needsCartReplacement(cart.items)) {
-      message.value = 'cab.replaceCart'
+      message.value = 'account_replace_cart'
       return
     }
     await api('/cart/items', {
@@ -282,10 +284,10 @@ async function add(confirmed = false) {
     if (!mounted) return
     await router.push('/checkout')
   } catch {
-    message.value = 'error'
+    message.value = 'common_error'
   } finally {
     busy.value = false
-    if (mounted && message.value === 'cab.replaceCart') {
+    if (mounted && message.value === 'account_replace_cart') {
       await nextTick()
       submitButton.value?.$el?.focus()
     }
@@ -326,12 +328,12 @@ function selectOption(key) {
           />
           {{
             {
-              add_locations: t('addOns.countries'),
-              add_devices: t('deviceList.increaseLimit'),
-              add_traffic: t('addOns.singlePurchase'),
-              change_traffic_package: t('addOns.largerPackage'),
-              renewal: t('actions.renewal'),
-            }[kind] || t('actions.' + kind)
+              add_locations: t('add_ons_countries'),
+              add_devices: t('device_list_increase_limit'),
+              add_traffic: t('add_ons_single_purchase'),
+              change_traffic_package: t('add_ons_larger_package'),
+              renewal: t('cart_action_renewal'),
+            }[kind] || t('cart_action_' + kind)
           }}
         </h2>
         <p
@@ -339,24 +341,28 @@ function selectOption(key) {
             kind === 'add_locations' && account.subscription?.days_left != null
           "
         >
-          {{ t('addOns.prorated') }}
-          {{ t('cab.days', account.subscription.days_left) }}.
+          {{ t('add_ons_prorated') }}
+          {{ t('account_days', account.subscription.days_left) }}.
         </p>
         <small v-if="kind === 'renewal' && account.subscription?.expires_at"
-          >{{ t('until') }}
+          >{{ t('common_until') }}
           {{
-            new Date(account.subscription.expires_at).toLocaleDateString('ru', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })
+            new Date(account.subscription.expires_at).toLocaleDateString(
+              locale,
+              {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              },
+            )
           }}</small
         >
         <small
           v-if="
             kind === 'add_devices' && account.subscription?.device_limit != null
           "
-          >{{ t('cab.limit') }} · {{ account.subscription.device_limit }}</small
+          >{{ t('account_limit') }} ·
+          {{ account.subscription.device_limit }}</small
         >
       </header>
       <BaseAsyncNotice
@@ -369,8 +375,8 @@ function selectOption(key) {
           v-if="kind === 'add_locations' && options.length"
           v-model="search"
           type="search"
-          :aria-label="t('addOns.search')"
-          :placeholder="t('addOns.search')"
+          :aria-label="t('add_ons_search')"
+          :placeholder="t('add_ons_search')"
         />
         <div
           v-if="kind === 'add_locations' && regions.length"
@@ -380,7 +386,7 @@ function selectOption(key) {
             variant="pill"
             :aria-pressed="!selectedRegion"
             @click="selectedRegion = ''"
-            >{{ t('v2.filters.all') }}
+            >{{ t('site_filters_all') }}
             <small>{{ options.length }}</small></BaseButton
           >
           <BaseButton
@@ -406,7 +412,7 @@ function selectOption(key) {
             <strong>{{
               trafficLabel(account.subscription.traffic_package_gb)
             }}</strong>
-            <small>{{ t('addOns.currentPackage') }}</small>
+            <small>{{ t('add_ons_current_package') }}</small>
           </div>
           <template v-for="group in groups" :key="group.code">
             <h3 v-if="group.code" class="region-heading">
@@ -452,10 +458,10 @@ function selectOption(key) {
                     data.find(plan => plan.period === o.key)?.is_new
                   "
                   class="term-tag term-new"
-                  >{{ t('periods.newBadge') }}</span
+                  >{{ t('periods_new_badge') }}</span
                 >
                 <span v-if="o.popular" class="term-tag">{{
-                  t('popular')
+                  t('common_popular')
                 }}</span>
                 <BaseCountryFlag v-if="o.flag" :code="o.flag" />
                 <span class="option-copy">
@@ -471,8 +477,10 @@ function selectOption(key) {
                     >Premium</b
                   ><small v-if="o.note" class="option-note">{{ o.note }}</small
                   ><small v-if="o.perMonth"
-                    >{{ money(o.perMonth) }}{{ t('prices.perMonth') }}</small
-                  ><small v-if="o.locked">{{ t('locationUnavailable') }}</small>
+                    >{{ money(o.perMonth) }}{{ t('prices_per_month') }}</small
+                  ><small v-if="o.locked">{{
+                    t('common_location_unavailable')
+                  }}</small>
                 </span>
                 <span
                   class="option-amounts"
@@ -484,7 +492,7 @@ function selectOption(key) {
                     v-if="kind === 'add_devices' && o.key === choice && preview"
                     >{{ money(preview.total) }}</strong
                   ><small v-if="o.monthly" class="option-rate"
-                    >{{ money(o.monthly) }}{{ t('prices.perMonth') }}</small
+                    >{{ money(o.monthly) }}{{ t('prices_per_month') }}</small
                   ></span
                 >
               </BaseButton>
@@ -493,7 +501,7 @@ function selectOption(key) {
           <BaseInput
             v-if="customRules"
             type="number"
-            :label="t('trafficUnits.customMegabytes')"
+            :label="t('traffic_units_custom_megabytes')"
             :min="customRules.min_mb"
             :max="customRules.max_mb"
             :step="customRules.step_mb"
@@ -509,8 +517,8 @@ function selectOption(key) {
         <p v-if="!visible.length && !customRules">
           {{
             kind === 'add_locations' && !options.length
-              ? t('addOns.noCountries')
-              : t('none')
+              ? t('add_ons_no_countries')
+              : t('common_none')
           }}
         </p>
       </template>
@@ -525,17 +533,17 @@ function selectOption(key) {
           <h2>
             {{
               kind === 'renewal'
-                ? t('addOns.renewalTotal')
-                : t('addOns.selected')
+                ? t('add_ons_renewal_total')
+                : t('add_ons_selected')
             }}
           </h2>
           <small v-if="kind === 'add_locations' && chosenLocations.length">{{
-            t('v2.countryCount', chosenLocations.length)
+            t('site_country_count', chosenLocations.length)
           }}</small>
         </header>
         <template v-if="kind === 'add_locations'">
           <p v-if="!chosenLocations.length">
-            {{ t('addOns.selectCountries') }}
+            {{ t('add_ons_select_countries') }}
           </p>
           <div
             v-for="row in chosenLocations"
@@ -574,7 +582,7 @@ function selectOption(key) {
           v-if="preview && kind !== 'add_devices' && kind !== 'add_traffic'"
           class="key-row quote-total"
         >
-          <span>{{ t('total') }}</span>
+          <span>{{ t('common_total') }}</span>
           <strong>{{ money(preview.total) }}</strong>
         </div>
         <p
@@ -584,11 +592,11 @@ function selectOption(key) {
           class="addon-hint traffic-expiry"
         >
           <SvgIcon :icon="InfoIcon" /><span>
-            {{ t('addOns.singleUntil') }}
+            {{ t('add_ons_single_until') }}
             {{
               new Date(
                 account.subscription.traffic.resets_at,
-              ).toLocaleDateString('ru', { day: 'numeric', month: 'long' })
+              ).toLocaleDateString(locale, { day: 'numeric', month: 'long' })
             }}.</span
           >
         </p>
@@ -598,34 +606,41 @@ function selectOption(key) {
           "
           class="addon-hint"
         >
-          {{ t('addOns.surcharge') }}
-          {{ t('cab.days', account.subscription.days_left) }}
-          {{ t('addOns.remainingTermHelp') }}
+          {{ t('add_ons_surcharge') }}
+          {{ t('account_days', account.subscription.days_left) }}
+          {{ t('add_ons_remaining_term_help') }}
         </p>
         <p
           v-if="kind === 'add_locations' && preview?.period_days"
           class="quote-period"
         >
-          {{ t('addOns.surcharge') }} {{ t('cab.days', preview.period_days) }}
+          {{ t('add_ons_surcharge') }}
+          {{ t('account_days', preview.period_days) }}
         </p>
         <p v-if="message" role="status">{{ t(message) }}</p>
         <BaseButton
           ref="submitButton"
           :disabled="!item || !preview || busy"
           variant="primary"
-          @click="add(message === 'cab.replaceCart')"
+          @click="add(message === 'account_replace_cart')"
           >{{
-            t(message === 'cab.replaceCart' ? 'cab.replace' : 'cab.addToCart')
+            t(
+              message === 'account_replace_cart'
+                ? 'account_replace'
+                : 'account_add_to_cart',
+            )
           }}<template
             v-if="
-              kind === 'add_traffic' && preview && message !== 'cab.replaceCart'
+              kind === 'add_traffic' &&
+              preview &&
+              message !== 'account_replace_cart'
             "
           >
             · {{ money(preview.total) }}</template
           ></BaseButton
         >
         <small v-if="grouped && preview" class="review-footnote">{{
-          t('balanceNote')
+          t('common_balance_note')
         }}</small>
       </section>
       <slot></slot>

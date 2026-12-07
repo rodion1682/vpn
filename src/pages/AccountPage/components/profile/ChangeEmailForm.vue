@@ -33,16 +33,16 @@ async function submit() {
 </script>
 <template>
   <form v-enter-view class="glass account-panel" @submit.prevent="submit">
-    <h2>{{ t('profileForms.emailHeading') }}</h2>
+    <h2>{{ t('profile_forms_email_heading') }}</h2>
     <div class="email-summary">
       <b>{{ account.user.email }}</b>
       <small v-if="account.user.is_email_verified" class="verified-email">{{
-        t('profileForms.verified')
+        t('profile_forms_verified')
       }}</small>
       <RouterLink
         v-else-if="account.user.is_email_verified === false"
         to="/verify-email"
-        >{{ t('profileForms.verify') }}</RouterLink
+        >{{ t('profile_forms_verify') }}</RouterLink
       >
     </div>
     <BaseInput
@@ -53,8 +53,8 @@ async function submit() {
       type="email"
       required
       maxlength="255"
-      :placeholder="t('authForm.exampleEmail')"
-      :label="t('profileForms.newEmail')"
+      :placeholder="t('auth_form_example_email')"
+      :label="t('profile_forms_new_email')"
       :aria-invalid="fields.includes('email')"
       autocomplete="email"
     />
@@ -66,16 +66,16 @@ async function submit() {
       :aria-invalid="fields.includes('password')"
       required
       type="password"
-      :label="t('profileForms.accountPassword')"
-      :placeholder="t('profileForms.confirmPlaceholder')"
+      :label="t('profile_forms_account_password')"
+      :placeholder="t('profile_forms_confirm_placeholder')"
       autocomplete="current-password"
     />
     <small class="email-hint"
       ><SvgIcon :icon="InfoIcon" />
-      {{ t('profileForms.verificationHelp') }}</small
+      {{ t('profile_forms_verification_help') }}</small
     >
     <BaseButton variant="primary" type="submit" :disabled="busy">{{
-      t('profileForms.changeEmail')
+      t('profile_forms_change_email')
     }}</BaseButton>
     <p v-if="feedback" id="profile-email-feedback" role="status">
       {{ t(feedback) }}

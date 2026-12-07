@@ -44,14 +44,14 @@ async function loadOrders({ pageNumber }) {
 
 <template>
   <section v-enter-view class="glass account-panel order-history">
-    <h2>{{ t('orders') }}</h2>
+    <h2>{{ t('common_orders') }}</h2>
     <BaseAsyncNotice
       v-if="orderState !== 'ready'"
       :state="orderState"
       @retry="revision++"
     />
     <template v-else>
-      <p v-if="!orders.data.length">{{ t('noOrders') }}</p>
+      <p v-if="!orders.data.length">{{ t('common_no_orders') }}</p>
       <div v-for="row in orders.data" :key="row.id">
         <div class="key-row">
           <button
@@ -59,7 +59,7 @@ async function loadOrders({ pageNumber }) {
             :aria-expanded="selected === row.id"
             @click="selected = selected === row.id ? null : row.id"
           >
-            #{{ row.number }} · {{ t(row.status) }}
+            #{{ row.number }} · {{ t('common_' + row.status) }}
             <SvgIcon :icon="ChevronDownIcon" />
           </button>
           <strong>{{
@@ -80,7 +80,7 @@ async function loadOrders({ pageNumber }) {
       <HistoryPagination
         v-model="page"
         :total-pages="orders.meta.last_page"
-        :label="t('orders')"
+        :label="t('common_orders')"
       />
     </template>
   </section>

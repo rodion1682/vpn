@@ -26,7 +26,7 @@ export function useDisplay() {
     t,
     te,
     locale,
-    money: value => formatPrice(value, locale.value) || t('empty'),
+    money: value => formatPrice(value, locale.value) || t('common_empty'),
     country,
     months: number => unit.value.format(number),
   }

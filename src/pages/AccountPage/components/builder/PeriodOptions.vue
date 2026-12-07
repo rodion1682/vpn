@@ -13,8 +13,8 @@ const store = useBuilder()
 <template>
   <OptionBlock
     id="period"
-    :title="t('term')"
-    :hint="t('periods.choose')"
+    :title="t('common_term')"
+    :hint="t('periods_choose')"
     art="period"
     :step="1"
   >
@@ -23,7 +23,7 @@ const store = useBuilder()
       :state="store.sections.plans"
       @retry="store.reload"
     />
-    <fieldset v-else class="plan-grid" :aria-label="t('term')">
+    <fieldset v-else class="plan-grid" :aria-label="t('common_term')">
       <BaseRadio
         v-for="plan in store.plans"
         :key="plan.period"
@@ -32,20 +32,22 @@ const store = useBuilder()
         v-model="store.choice.period"
         :value="plan.period"
       >
-        <span v-if="plan.is_popular" class="popular">{{ t('popular') }}</span>
+        <span v-if="plan.is_popular" class="popular">{{
+          t('common_popular')
+        }}</span>
         <span v-else-if="plan.is_new" class="popular new-term">{{
-          t('periods.newBadge')
+          t('periods_new_badge')
         }}</span>
         <strong>{{ periodLabel(plan) }}</strong>
         <b>{{ money(plan.price) }}</b>
         <small v-if="plan.price_per_month"
-          >{{ money(plan.price_per_month) }}{{ t('prices.perMonth') }}</small
+          >{{ money(plan.price_per_month) }}{{ t('prices_per_month') }}</small
         >
         <small
           v-else-if="
             plan.duration?.unit === 'week' && plan.duration.value === 1
           "
-          >{{ t('periods.perWeek') }}</small
+          >{{ t('periods_per_week') }}</small
         >
       </BaseRadio>
     </fieldset>

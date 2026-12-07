@@ -56,7 +56,10 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
     class="site-header shell glass"
   >
     <SiteLogo :cabinet="!!route.meta.cabinet" />
-    <SiteNavigation class="main-nav" :aria-label="t('mainNavigation')" />
+    <SiteNavigation
+      class="main-nav"
+      :aria-label="t('common_main_navigation')"
+    />
     <div class="header-actions">
       <HeaderPreferences class="desktop-prefs" />
       <HeaderAccountLinks class="desktop-account" />
@@ -74,8 +77,8 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
           auth.loggedIn
             ? route.meta.cabinet && cabinetFunds
               ? money(cabinetFunds)
-              : t('account')
-            : t('signIn')
+              : t('common_account')
+            : t('common_sign_in')
         }}
       </RouterLink>
       <details
@@ -84,7 +87,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
         class="mobile-menu"
         @keydown.esc="closeFromKeyboard"
       >
-        <summary :aria-label="t('menu')">
+        <summary :aria-label="t('common_menu')">
           <SvgIcon class="menu-open-icon" :icon="MenuIcon" /><SvgIcon
             class="menu-close-icon"
             :icon="CloseIcon"
@@ -93,7 +96,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
         <div class="mobile-flyout">
           <SiteNavigation
             class="glass mobile-links"
-            :aria-label="t('mainNavigation')"
+            :aria-label="t('common_main_navigation')"
             @click="
               event => {
                 if (event.target.closest('a')) closeMenu()

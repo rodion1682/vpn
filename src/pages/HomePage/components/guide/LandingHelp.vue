@@ -11,8 +11,8 @@ const steps = ['country', 'traffic', 'payment']
     <div class="shell">
       <section class="landing-steps" v-enter-view>
         <div class="public-heading">
-          <span class="eyebrow"><i></i>{{ t('v2.guide') }}</span>
-          <h2>{{ t('v2.threeSteps') }}</h2>
+          <span class="eyebrow"><i></i>{{ t('site_guide') }}</span>
+          <h2>{{ t('site_three_steps') }}</h2>
         </div>
         <ol class="step-cards">
           <li v-for="(key, index) in steps" :key="key" class="glass">
@@ -25,13 +25,13 @@ const steps = ['country', 'traffic', 'payment']
               alt=""
             />
             <div>
-              <h3>{{ t('steps.' + key + '.title') }}</h3>
-              <p>{{ t('steps.' + key + '.body') }}</p>
+              <h3>{{ t('home_steps_' + key + '_title') }}</h3>
+              <p>{{ t('home_steps_' + key + '_body') }}</p>
             </div>
           </li>
         </ol>
         <RouterLink class="guide-link" to="/how-it-works"
-          >{{ t('v2.fullGuide') }} →</RouterLink
+          >{{ t('site_full_guide') }} →</RouterLink
         >
       </section>
     </div>
@@ -40,16 +40,16 @@ const steps = ['country', 'traffic', 'payment']
     <div class="shell">
       <section v-enter-view id="faq" tabindex="-1" class="landing-faq">
         <div class="public-heading">
-          <span class="eyebrow"><i></i>{{ t('footerCopy.faqLink') }}</span>
-          <h2>{{ t('faq') }}</h2>
-          <p>{{ t('v2.faqHint') }}</p>
+          <span class="eyebrow"><i></i>{{ t('footer_copy_faq_link') }}</span>
+          <h2>{{ t('common_faq') }}</h2>
+          <p>{{ t('site_faq_hint') }}</p>
           <RouterLink class="wide-faq-link" to="/faq"
-            >{{ t('v2.allFaq') }} →</RouterLink
+            >{{ t('site_all_faq') }} →</RouterLink
           >
         </div>
         <FaqList compact />
         <RouterLink class="mobile-faq-link" to="/faq"
-          >{{ t('v2.allFaq') }} →</RouterLink
+          >{{ t('site_all_faq') }} →</RouterLink
         >
       </section>
       <ContactBanner />

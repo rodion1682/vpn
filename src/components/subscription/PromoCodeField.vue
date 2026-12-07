@@ -46,7 +46,7 @@ function remove() {
     <BaseInput
       ref="field"
       v-model.trim="input"
-      :label="$t('promo.label')"
+      :label="$t('promo_label')"
       name="promo_code"
       :success="!!active && state === 'ready' && !invalid"
       :readonly="!!active && !invalid"
@@ -55,19 +55,19 @@ function remove() {
       :aria-describedby="rejected ? errorId : undefined"
     />
     <BaseButton v-if="!active || invalid" type="submit" :disabled="!canApply">{{
-      $t('promo.apply')
+      $t('promo_apply')
     }}</BaseButton>
     <BaseButton v-if="active" @click="remove">{{
-      $t('promo.clear')
+      $t('promo_clear')
     }}</BaseButton>
     <small
       v-if="active && state === 'ready' && !invalid"
       role="status"
       class="promo-success"
-      >{{ $t('promo.applied') }}</small
+      >{{ $t('promo_applied') }}</small
     >
     <small v-if="rejected" :id="errorId" role="status">{{
-      $t('promo.failed')
+      $t('promo_failed')
     }}</small>
   </form>
 </template>

@@ -9,18 +9,18 @@ const site = useSiteSettings()
   <aside class="payment-help">
     <span class="help-icon"><SvgIcon :icon="InfoIcon" /></span>
     <div>
-      <h2>{{ $t('paymentHelp.heading') }}</h2>
+      <h2>{{ $t('payment_help_heading') }}</h2>
       <i18n-t
         :keypath="
           site.supportEmail
-            ? 'paymentHelp.withEmail'
-            : 'paymentHelp.withContact'
+            ? 'payment_help_with_email'
+            : 'payment_help_with_contact'
         "
         tag="p"
       >
         <template #contact>
           <RouterLink to="/contacts">{{
-            $t('paymentHelp.contact')
+            $t('payment_help_contact')
           }}</RouterLink>
         </template>
         <template #email>

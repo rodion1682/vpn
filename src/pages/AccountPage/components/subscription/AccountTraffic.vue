@@ -51,7 +51,7 @@ function gb(bytes) {
       bytes / 1024 ** 3,
     ) +
     ' ' +
-    t('gb')
+    t('common_gb')
   )
 }
 
@@ -83,7 +83,7 @@ function dayAmount(bytes) {
     : new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(
         bytes / 1024 ** 2,
       ) +
-        (' ' + t('trafficUnits.mb'))
+        (' ' + t('traffic_units_mb'))
 }
 
 function date(value) {
@@ -129,33 +129,33 @@ function date(value) {
             />
           </svg>
           <strong>{{ gb(summary.remaining_bytes) }}</strong>
-          <small>{{ t('cab.available') }}</small>
+          <small>{{ t('account_available') }}</small>
         </div>
         <div class="period-details">
-          <span class="eyebrow"><i></i>{{ t('cab.trafficPeriod') }}</span>
+          <span class="eyebrow"><i></i>{{ t('account_traffic_period') }}</span>
           <div class="period-values">
             <div class="key-row">
-              <span>{{ t('cab.used') }}</span>
+              <span>{{ t('account_used') }}</span>
               <b>{{ gb(summary.used_bytes) }}</b>
             </div>
             <div class="key-row">
-              <span>{{ t('cab.limit') }}</span>
+              <span>{{ t('account_limit') }}</span>
               <b>{{ gb(summary.limit_bytes) }}</b>
             </div>
             <div v-if="summary.resets_at" class="key-row">
-              <span>{{ t('cab.trafficReset') }}</span>
+              <span>{{ t('account_traffic_reset') }}</span>
               <b>{{ date(summary.resets_at) }}</b>
             </div>
           </div>
           <progress
             :max="100"
             :value="percent"
-            :aria-label="t('usageStats.usedTraffic')"
+            :aria-label="t('usage_stats_used_traffic')"
           />
           <div class="period-caption">
             <small v-if="summary.period_started_at && summary.resets_at"
-              >{{ t('usageStats.from') }} {{ date(summary.period_started_at) }}
-              {{ t('topUp.to') }} {{ date(summary.resets_at) }}</small
+              >{{ t('usage_stats_from') }} {{ date(summary.period_started_at) }}
+              {{ t('top_up_to') }} {{ date(summary.resets_at) }}</small
             >
             <small>{{ percent }}%</small>
           </div>
@@ -166,10 +166,10 @@ function date(value) {
   </div>
   <section v-enter-view class="glass account-panel daily-traffic">
     <div class="chart-heading">
-      <h2>{{ t('cab.daily') }}</h2>
+      <h2>{{ t('account_daily') }}</h2>
       <small v-if="dailyAverage" class="chart-average"
-        >{{ t('usageStats.average') }} {{ dailyAverage }}
-        {{ t('usageStats.perDay') }}</small
+        >{{ t('usage_stats_average') }} {{ dailyAverage }}
+        {{ t('usage_stats_per_day') }}</small
       >
       <div class="filter-links">
         <BaseButton
@@ -178,7 +178,7 @@ function date(value) {
           variant="pill"
           :aria-pressed="days === n"
           @click="days = n"
-          >{{ t('cab.days', n) }}</BaseButton
+          >{{ t('account_days', n) }}</BaseButton
         >
       </div>
     </div>
@@ -190,7 +190,10 @@ function date(value) {
             dayAmount(tick * axisStep)
           }}</span>
         </div>
-        <fieldset class="usage-chart" :aria-label="t('usageStats.dailyChart')">
+        <fieldset
+          class="usage-chart"
+          :aria-label="t('usage_stats_daily_chart')"
+        >
           <template v-for="day in slots" :key="day.date">
             <i
               v-if="day.bytes == null"
@@ -228,7 +231,7 @@ function date(value) {
         <time v-if="data.daily.length > 1">{{ date(slots.at(-1).date) }}</time>
       </div>
       <details v-disclosure>
-        <summary>{{ t('cab.daily') }}</summary>
+        <summary>{{ t('account_daily') }}</summary>
         <div>
           <div v-for="day in data.daily" :key="day.date" class="key-row">
             <time :datetime="day.date">{{ date(day.date) }}</time>
@@ -237,7 +240,7 @@ function date(value) {
         </div>
       </details>
     </template>
-    <p v-else>{{ t('empty') }}</p>
+    <p v-else>{{ t('common_empty') }}</p>
   </section>
   <AddOnCard kind="change_traffic_package" />
 </template>

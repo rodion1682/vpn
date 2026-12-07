@@ -60,7 +60,7 @@ const headerBalance = computed(() => {
       <RouterLink
         to="/account/top-ups?fund=1"
         class="balance-plus"
-        :aria-label="t('cab.addFunds')"
+        :aria-label="t('account_add_funds')"
         >+</RouterLink
       >
     </div>
@@ -70,10 +70,10 @@ const headerBalance = computed(() => {
         to="/checkout"
         :aria-label="
           account.displayedCartCount
-            ? t('cab.cart') +
+            ? t('account_cart') +
               ' · ' +
-              t('cab.cartPositions', account.displayedCartCount)
-            : t('cab.cart')
+              t('account_cart_positions', account.displayedCartCount)
+            : t('account_cart')
         "
       >
         <SvgIcon :icon="CartIcon" />
@@ -88,14 +88,14 @@ const headerBalance = computed(() => {
         class="header-profile"
         to="/account/profile"
         :aria-label="
-          [displayName, t('cab.profile')].filter(Boolean).join(' · ')
+          [displayName, t('account_profile')].filter(Boolean).join(' · ')
         "
         ><span
           aria-hidden="true"
           class="avatar"
           :data-initial="displayName.slice(0, 1)"
           ><SvgIcon v-if="!displayName" :icon="UserIcon" /></span
-        >{{ displayName || t('cab.profile') }}</RouterLink
+        >{{ displayName || t('account_profile') }}</RouterLink
       >
     </template>
     <BaseButton
@@ -110,18 +110,18 @@ const headerBalance = computed(() => {
         aria-hidden="true"
         :data-initial="publicInitial"
       ></span>
-      {{ t('account') }}
+      {{ t('common_account') }}
     </BaseButton>
     <template v-else>
       <BaseButton variant="plain" class="account-action" to="/login">
-        {{ t('signIn') }}
+        {{ t('common_sign_in') }}
       </BaseButton>
       <BaseButton
         variant="plain"
         class="account-action register"
         to="/register"
       >
-        {{ t('register') }}
+        {{ t('common_register') }}
       </BaseButton>
     </template>
   </div>

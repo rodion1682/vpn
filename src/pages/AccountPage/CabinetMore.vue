@@ -16,7 +16,7 @@ import { cabinetNav } from './cabinetNav'
 import { useAccountStore } from '@/stores/accountOverview'
 import { useAuth } from '@/stores/auth'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const account = useAccountStore()
 const auth = useAuth()
 
@@ -36,11 +36,11 @@ const sections = [
   'referrals',
   'profile',
 ].map(key => cabinetNav.find(item => item.key === key))
-const publicLinks = [
-  { path: '/faq', label: t('footerCopy.faqLink'), icon: InfoIcon },
-  { path: '/how-it-works', label: t('v2.guide'), icon: InfoIcon },
-  { path: '/contacts', label: t('v2.contact'), icon: MailIcon },
-]
+const publicLinks = computed(() => [
+  { path: '/faq', label: t('footer_copy_faq_link'), icon: InfoIcon },
+  { path: '/how-it-works', label: t('site_guide'), icon: InfoIcon },
+  { path: '/contacts', label: t('site_contact'), icon: MailIcon },
+])
 
 const details = computed(() => {
   const sub = account.subscription
@@ -49,9 +49,9 @@ const details = computed(() => {
       ? [
           sub.tier,
           sub.expires_at &&
-            t('topUp.to') +
+            t('top_up_to') +
               ' ' +
-              new Date(sub.expires_at).toLocaleDateString('ru', {
+              new Date(sub.expires_at).toLocaleDateString(locale.value, {
                 day: 'numeric',
                 month: 'long',
                 year: 'numeric',
@@ -63,30 +63,33 @@ const details = computed(() => {
     countries:
       sub?.locations &&
       t(
-        'v2.countryCount',
+        'site_country_count',
         new Set(sub.locations.map(row => row.country_code)).size,
       ),
     traffic:
       sub?.traffic?.remaining_bytes != null
-        ? t('cab.available') +
+        ? t('account_available') +
           ' ' +
           trafficLabel(sub.traffic.remaining_bytes / 1024 ** 3)
         : '',
 
     devices:
       sub?.devices_count != null && sub.device_limit != null
-        ? t('countOf', { current: sub.devices_count, total: sub.device_limit })
+        ? t('common_count_of', {
+            current: sub.devices_count,
+            total: sub.device_limit,
+          })
         : '',
     cart: account.displayedCartCount
-      ? t('cab.cartPositions', account.displayedCartCount)
+      ? t('account_cart_positions', account.displayedCartCount)
       : '',
-    profile: t('moreMenu.profileHint'),
+    profile: t('more_menu_profile_hint'),
   }
 })
 </script>
 <template>
   <header v-enter-view class="cabinet-title">
-    <h1>{{ t('cab.more') }}</h1>
+    <h1>{{ t('account_more') }}</h1>
   </header>
   <RouterLink
     v-enter-view
@@ -99,19 +102,19 @@ const details = computed(() => {
       ><SvgIcon v-else :icon="UserIcon"
     /></span>
     <div>
-      <strong>{{ name || t('cab.profile') }}</strong>
+      <strong>{{ name || t('account_profile') }}</strong>
       <small v-if="user.email">{{ user.email }}</small>
     </div>
   </RouterLink>
   <nav
     v-enter-view
     class="glass cabinet-more-list account-sections"
-    :aria-label="t('moreMenu.sections')"
+    :aria-label="t('more_menu_sections')"
   >
     <RouterLink v-for="item in sections" :key="item.key" :to="item.path">
       <span class="more-icon"><SvgIcon :icon="item.icon" /></span>
       <span class="more-label"
-        >{{ t('cab.' + item.key)
+        >{{ t('account_' + item.key)
         }}<small v-if="details[item.key]">{{ details[item.key] }}</small></span
       >
       <SvgIcon class="more-arrow" :icon="ChevronDownIcon" />
@@ -120,9 +123,9 @@ const details = computed(() => {
   <nav
     v-enter-view
     class="glass cabinet-more-list website-links"
-    :aria-label="t('moreMenu.website')"
+    :aria-label="t('more_menu_website')"
   >
-    <h2>{{ t('moreMenu.website') }}</h2>
+    <h2>{{ t('more_menu_website') }}</h2>
     <RouterLink v-for="item in publicLinks" :key="item.path" :to="item.path"
       ><span class="more-icon"><SvgIcon :icon="item.icon" /></span
       >{{ item.label }}<SvgIcon class="more-arrow" :icon="ChevronDownIcon"
@@ -130,7 +133,7 @@ const details = computed(() => {
     <HeaderPreferences class="more-prefs" />
   </nav>
   <CabinetLogout class="more-logout" wide
-    ><SvgIcon :icon="LogoutIcon" />{{ t('signOut') }}</CabinetLogout
+    ><SvgIcon :icon="LogoutIcon" />{{ t('common_sign_out') }}</CabinetLogout
   >
 </template>
 <style scoped>

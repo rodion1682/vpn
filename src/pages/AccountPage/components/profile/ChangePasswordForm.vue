@@ -40,7 +40,7 @@ async function submit() {
 </script>
 <template>
   <form v-enter-view class="glass account-panel" @submit.prevent="submit">
-    <h2>{{ t('password') }}</h2>
+    <h2>{{ t('common_password') }}</h2>
     <BaseInput
       v-model="current"
       :aria-describedby="
@@ -51,7 +51,7 @@ async function submit() {
       :aria-invalid="fields.includes('current_password')"
       required
       type="password"
-      :label="t('cab.currentPassword')"
+      :label="t('account_current_password')"
       autocomplete="current-password"
     />
     <BaseInput
@@ -62,15 +62,15 @@ async function submit() {
       :aria-invalid="fields.includes('password')"
       required
       type="password"
-      :label="t('cab.newPassword')"
+      :label="t('account_new_password')"
       autocomplete="new-password"
       pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])\S{8,64}"
-      :hint="t('passwordHint')"
+      :hint="t('common_password_hint')"
       @blur="checkPassword = true"
       @invalid="checkPassword = true"
       :error="
         checkPassword && password && password.length < 8
-          ? t('profileForms.passwordLength')
+          ? t('profile_forms_password_length')
           : undefined
       "
     />
@@ -83,13 +83,13 @@ async function submit() {
       "
       required
       type="password"
-      :label="t('repeat')"
-      :placeholder="t('profileForms.repeatPlaceholder')"
+      :label="t('common_repeat')"
+      :placeholder="t('profile_forms_repeat_placeholder')"
       autocomplete="new-password"
       :aria-invalid="fields.includes('password_confirmation')"
     />
     <BaseButton variant="primary" type="submit" :disabled="busy">{{
-      t('profileForms.changePassword')
+      t('profile_forms_change_password')
     }}</BaseButton>
     <p v-if="feedback" id="profile-password-feedback" role="status">
       {{ t(feedback) }}

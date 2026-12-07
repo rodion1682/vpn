@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { api } from '@/services/apiClient'
 import { afterAuth } from '@/router'
 import { useAuth } from '@/stores/auth'
@@ -15,6 +16,7 @@ import TermsConsent from '@/components/help/TermsConsent.vue'
 const route = useRoute()
 const router = useRouter()
 const auth = useAuth()
+const { locale } = useI18n()
 const email = ref(String(route.query.email || ''))
 const password = ref('')
 const confirmation = ref('')
@@ -26,9 +28,9 @@ const { busy, invalid, message, reject, submit } = useAuthSubmission()
 
 async function signup() {
   if (password.value !== confirmation.value)
-    return reject('mismatch', ['password_confirmation'])
+    return reject('common_mismatch', ['password_confirmation'])
   if (!firstName.value || !lastName.value || !termsAccepted.value)
-    return reject('validation_failed')
+    return reject('common_validation_failed')
   const body = {
     email: email.value,
     password: password.value,
@@ -36,7 +38,7 @@ async function signup() {
     first_name: firstName.value,
     last_name: lastName.value,
     name: [firstName.value, lastName.value].join(' '),
-    locale: 'ru',
+    locale: locale.value,
     terms_accepted: termsAccepted.value,
   }
   if (referralCode.value) body.referral_code = referralCode.value
@@ -56,7 +58,7 @@ async function signup() {
         :aria-invalid="invalid.includes('first_name')"
         autocomplete="given-name"
         :maxlength="Math.max(0, 63 - lastName.length)"
-        :label="$t('payer.first_name')"
+        :label="$t('payer_first_name')"
       />
       <BaseInput
         v-model.trim="lastName"
@@ -65,7 +67,7 @@ async function signup() {
         :aria-invalid="invalid.includes('last_name')"
         autocomplete="family-name"
         :maxlength="Math.max(0, 63 - firstName.length)"
-        :label="$t('payer.last_name')"
+        :label="$t('payer_last_name')"
       />
     </div>
     <AuthEmailField v-model="email" :invalid="invalid.includes('email')" />
@@ -78,11 +80,11 @@ async function signup() {
       v-model.trim="referralCode"
       name="referral_code"
       maxlength="32"
-      :label="$t('v2.referral')"
+      :label="$t('site_referral')"
     />
     <TermsConsent v-model="termsAccepted" />
     <BaseButton variant="primary" type="submit" wide :disabled="busy">{{
-      $t(busy ? 'loading' : 'create')
+      $t(busy ? 'common_loading' : 'common_create')
     }}</BaseButton>
   </form>
   <AuthFeedback :message="message" />

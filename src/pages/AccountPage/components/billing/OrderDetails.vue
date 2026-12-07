@@ -9,23 +9,23 @@ const props = defineProps({ id: { type: [String, Number], required: true } })
 const { data, state, retry } = useAccountResource(
   () => '/orders/' + encodeURIComponent(props.id),
 )
-const { t, te } = useDisplay()
+const { t, te, locale } = useDisplay()
 </script>
 <template>
   <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
   <div v-else class="order-detail">
     <time v-if="data.created_at" :datetime="data.created_at">{{
-      new Date(data.created_at).toLocaleString('ru')
+      new Date(data.created_at).toLocaleString(locale)
     }}</time>
     <ul>
       <li v-for="(item, i) in data.items" :key="i">
         {{
-          te('actions.' + item.type)
-            ? t('actions.' + item.type)
-            : t('orderDetails.item')
+          te('cart_action_' + item.type)
+            ? t('cart_action_' + item.type)
+            : t('order_details_item')
         }}<span v-if="item.tier"> · {{ item.tier }}</span
         ><span v-if="item.device_limit">
-          · {{ t('ticketDevices', item.device_limit) }}</span
+          · {{ t('common_ticket_devices', item.device_limit) }}</span
         ><span v-if="item.traffic_mb || item.traffic_gb">
           ·
           {{

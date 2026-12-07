@@ -7,9 +7,9 @@ export const usePagesStore = defineStore('static-pages', () => {
   const { rows, status, load } = usePublicList('/static-pages')
 
   const configuredLinks = [
-    { titleKey: 'legal.offer', href: webUrl(import.meta.env.VITE_OFFER_URL) },
+    { titleKey: 'legal_offer', href: webUrl(import.meta.env.VITE_OFFER_URL) },
     {
-      titleKey: 'legal.privacy',
+      titleKey: 'legal_privacy',
       href: webUrl(import.meta.env.VITE_PRIVACY_URL),
     },
   ].filter(link => link.href)

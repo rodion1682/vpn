@@ -1,6 +1,6 @@
 import { i18n } from '@/i18n'
 
-const { t } = i18n.global
+const { t, locale } = i18n.global
 
 export function periodLabel(plan, unitDisplay = 'long') {
   const count = plan?.duration?.value ?? plan?.duration_value ?? plan?.months
@@ -11,7 +11,7 @@ export function periodLabel(plan, unitDisplay = 'long') {
     !['day', 'week', 'month', 'year'].includes(unit)
   )
     return ''
-  return new Intl.NumberFormat('ru', {
+  return new Intl.NumberFormat(locale.value, {
     style: 'unit',
     unit,
     unitDisplay,
@@ -22,11 +22,11 @@ export function trafficLabel(gb) {
   if (gb == null) return ''
 
   const megabytes = gb < 1
-  const amount = new Intl.NumberFormat('ru', {
+  const amount = new Intl.NumberFormat(locale.value, {
     maximumFractionDigits: megabytes ? 3 : 4,
   }).format(megabytes ? gb * 1024 : gb)
 
-  return t(megabytes ? 'trafficUnits.megabytes' : 'trafficUnits.gigabytes', {
+  return t(megabytes ? 'traffic_units_megabytes' : 'traffic_units_gigabytes', {
     amount,
   })
 }

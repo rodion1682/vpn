@@ -42,7 +42,7 @@ const summaryPeriod = computed(() => {
   if (store.sections.plans !== 'ready' || !plan) return ''
   const term = periodLabel(plan)
   const unit = plan.duration?.unit ?? plan.duration_unit
-  return term && unit !== 'week' ? t('forTerm', { term }) : term
+  return term && unit !== 'week' ? t('common_for_term', { term }) : term
 })
 
 function edit(id) {
@@ -70,7 +70,7 @@ function checkout() {
     tabindex="-1"
   >
     <div class="summary-heading">
-      <h3 id="summary-title">{{ t('sub') }}</h3>
+      <h3 id="summary-title">{{ t('common_sub') }}</h3>
     </div>
     <SubscriptionBreakdown @edit="edit" />
     <PromoCodeField
@@ -81,14 +81,14 @@ function checkout() {
       :currency="currencyStore.selectedCode"
     />
     <p v-if="store.removed.length" class="notice" role="status">
-      {{ t('removed') }}: {{ store.removed.map(country).join(', ') }}
+      {{ t('common_removed') }}: {{ store.removed.map(country).join(', ') }}
     </p>
     <div
       class="order-total"
       aria-live="polite"
       :aria-busy="store.quoteState === 'loading'"
     >
-      <span>{{ t('summaryTotal') }}</span>
+      <span>{{ t('common_summary_total') }}</span>
       <BaseLoadError
         v-if="store.quoteState === 'error' && !store.invalidPromo"
         @retry="store.retryQuote"
@@ -108,23 +108,24 @@ function checkout() {
     >
       {{
         store.quote
-          ? t('buyFor', { price: money(store.quote.total) })
-          : t('buy')
+          ? t('common_buy_for', { price: money(store.quote.total) })
+          : t('common_buy')
       }}
       <SvgIcon :icon="ArrowRightIcon" />
     </BaseButton>
     <p class="fine">
       {{
         balanceAfter
-          ? t('prices.balanceRemainder') + ' ' + balanceAfter
-          : t('balanceNote')
+          ? t('prices_balance_remainder') + ' ' + balanceAfter
+          : t('common_balance_note')
       }}
     </p>
   </section>
   <div class="mobile-total glass">
     <BaseButton variant="plain" class="summary-link" @click="edit('summary')">
       <small
-        >{{ summaryPeriod || t('openSummary') }} <SvgIcon :icon="ArrowUpIcon"
+        >{{ summaryPeriod || t('common_open_summary') }}
+        <SvgIcon :icon="ArrowUpIcon"
       /></small>
       <strong
         ><BaseAsyncValue
@@ -132,7 +133,9 @@ function checkout() {
           :value="store.quote && money(store.quote.total)"
           width="5ch"
       /></strong>
-      <span v-if="summaryPeriod" class="sr-only">{{ t('openSummary') }}</span>
+      <span v-if="summaryPeriod" class="sr-only">{{
+        t('common_open_summary')
+      }}</span>
     </BaseButton>
     <BaseButton
       variant="primary"
@@ -140,7 +143,7 @@ function checkout() {
       :disabled="!store.quote"
       @click="checkout"
     >
-      {{ t('buy') }} <SvgIcon :icon="ArrowUpRightIcon" />
+      {{ t('common_buy') }} <SvgIcon :icon="ArrowUpRightIcon" />
     </BaseButton>
   </div>
 </template>

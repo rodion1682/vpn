@@ -21,8 +21,8 @@ const filtered = computed(() =>
       row =>
         (props.category === 'all' || props.category === row.category) &&
         (row.question + ' ' + row.answer)
-          .toLocaleLowerCase('ru')
-          .includes(props.query.trim().toLocaleLowerCase('ru')),
+          .toLowerCase()
+          .includes(props.query.trim().toLowerCase()),
     )
     .slice(0, props.compact ? 5 : undefined),
 )
@@ -53,8 +53,8 @@ const filtered = computed(() =>
     >
       {{
         faq.questions.length
-          ? $t('faqMessages.noMatches')
-          : $t('faqMessages.unpublished')
+          ? $t('faq_messages_no_matches')
+          : $t('faq_messages_unpublished')
       }}
     </p>
   </div>

@@ -41,7 +41,7 @@ async function download() {
 </script>
 <template>
   <BaseButton variant="text" :disabled="busy" @click="download">{{
-    $t('invoice.download')
+    $t('invoice_download')
   }}</BaseButton>
-  <small v-if="failed" role="status">{{ $t('invoice.downloadFailed') }}</small>
+  <small v-if="failed" role="status">{{ $t('invoice_download_failed') }}</small>
 </template>

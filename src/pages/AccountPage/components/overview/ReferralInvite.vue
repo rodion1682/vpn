@@ -26,35 +26,35 @@ async function copyCode() {
   <section v-enter-view class="glass account-panel invite-card">
     <h2>
       <img src="/art/v2/referral-icon.webp" width="46" height="46" alt="" />{{
-        $t('cab.invite')
+        $t('account_invite')
       }}
     </h2>
     <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
     <template v-else>
       <p v-if="data.reward_per_friend">
         {{ money(data.reward_per_friend) }}
-        {{ $t('referralInvite.rewardHelp') }}
+        {{ $t('referral_invite_reward_help') }}
       </p>
       <div v-if="data.code" class="invite-code">
         <input
           ref="code"
-          :aria-label="$t('referralInvite.code')"
+          :aria-label="$t('referral_invite_code')"
           readonly
           :value="data.code"
         />
         <BaseButton @click="copyCode"
           ><SvgIcon :icon="CopyIcon" />{{
-            copied ? $t('referralInvite.copied') : $t('connectionHelp.copy')
+            copied ? $t('referral_invite_copied') : $t('connection_help_copy')
           }}</BaseButton
         >
       </div>
       <div class="invite-foot">
         <span
-          >{{ $t('cab.invited') }} {{ data.invited_count }}
-          {{ $t('referralInvite.paid') }} {{ data.paid_count }}</span
+          >{{ $t('account_invited') }} {{ data.invited_count }}
+          {{ $t('referral_invite_paid') }} {{ data.paid_count }}</span
         >
         <RouterLink to="/account/referrals">{{
-          $t('referralInvite.details')
+          $t('referral_invite_details')
         }}</RouterLink>
       </div>
     </template>

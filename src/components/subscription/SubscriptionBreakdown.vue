@@ -34,7 +34,7 @@ function describeCountries(selectedCountries) {
   if (!baseCodes.size || !extraCountries.length)
     return selectedCountries.map(country).join(', ')
   return (
-    t('baseCountriesCount', { count: baseCodes.size }) +
+    t('common_base_countries_count', { count: baseCodes.size }) +
     ' + ' +
     extraCountries.map(country).join(', ')
   )
@@ -52,38 +52,38 @@ function selectionRows() {
     {
       id: 'period',
       kind: 'plan',
-      label: t('term'),
+      label: t('common_term'),
       detail: plan && periodLabel(plan),
     },
     {
       id: 'tier',
       kind: 'tier',
-      label: t('tier'),
+      label: t('common_tier'),
       value: selectedTier?.name,
       included: selectedTier?.price_per_month?.amount === 0,
     },
     {
       id: 'locations',
       kind: 'location',
-      label: t('countries'),
+      label: t('common_countries'),
       value: selectedCountries.length,
-      detail: describeCountries(selectedCountries) || t('noSelection'),
+      detail: describeCountries(selectedCountries) || t('common_no_selection'),
       included: selectedCountries.length > 0 && !choice.location_ids.length,
     },
     {
       id: 'devices',
       kind: 'devices',
-      label: t('devices'),
-      value: device && t('ticketDevices', device.limit),
+      label: t('common_devices'),
+      value: device && t('common_ticket_devices', device.limit),
       included: device?.price_per_month?.amount === 0,
     },
     {
       id: 'traffic',
       kind: 'traffic',
-      label: t('traffic'),
+      label: t('common_traffic'),
       value:
         choice.traffic_gb &&
-        trafficLabel(choice.traffic_gb) + t('prices.perMonth'),
+        trafficLabel(choice.traffic_gb) + t('prices_per_month'),
       included: traffic?.price_per_month?.amount === 0,
     },
   ]
@@ -104,7 +104,7 @@ function applyQuoteLines(row, lines) {
   const matching = lines.filter(line => line.kind === row.kind)
   row.price =
     lineTotal(matching) ||
-    (store.quote && row.included ? t('locationIncluded') : '')
+    (store.quote && row.included ? t('common_location_included') : '')
   if (row.detail || matching.length !== 1) return
   const [line] = matching
   if (line.unit_price && line.quantity > 0) {
@@ -117,9 +117,10 @@ function applyQuoteLines(row, lines) {
 }
 
 function extraLineLabel(kind) {
-  if (kind === 'minimum_charge') return t('line_minimum_charge')
-  if (kind === 'discount' || kind === 'promo_code') return t('line_discount')
-  return t('line_other')
+  if (kind === 'minimum_charge') return t('quote_line_minimum_charge')
+  if (kind === 'discount' || kind === 'promo_code')
+    return t('quote_line_discount')
+  return t('quote_line_other')
 }
 
 const rows = computed(() => {
@@ -146,7 +147,7 @@ const rows = computed(() => {
           variant="plain"
           @click="$emit('edit', row.id)"
         >
-          <span class="sr-only">{{ t('edit') }}: </span>{{ row.label
+          <span class="sr-only">{{ t('common_edit') }}: </span>{{ row.label
           }}<template v-if="row.value != null"> · {{ row.value }}</template>
         </BaseButton>
         <template v-else

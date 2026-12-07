@@ -33,11 +33,14 @@ const actions = ['register', 'fund', 'configure', 'pay']
   <main class="public-page guide-page">
     <div class="shell">
       <header v-enter-view class="public-heading">
-        <span class="eyebrow"><i></i>{{ t('v2.guide') }}</span>
-        <h1>{{ t('v2.guide') }}</h1>
-        <p>{{ t('v2.guideIntro') }}</p>
+        <span class="eyebrow"><i></i>{{ t('site_guide') }}</span>
+        <h1>{{ t('site_guide') }}</h1>
+        <p>{{ t('site_guide_intro') }}</p>
       </header>
-      <nav class="filter-links guide-nav" :aria-label="t('guidePage.sections')">
+      <nav
+        class="filter-links guide-nav"
+        :aria-label="t('guide_page_sections')"
+      >
         <RouterLink
           v-for="(key, i) in stages"
           :key="key"
@@ -45,7 +48,7 @@ const actions = ['register', 'fund', 'configure', 'pay']
           :to="'/how-it-works#guide-' + key"
           :aria-current="route.hash === '#guide-' + key ? 'location' : 'false'"
           ><b>0{{ i + 1 }}</b
-          >{{ t('guide.' + key + '.tab') }}</RouterLink
+          >{{ t('guide_' + key + '_tab') }}</RouterLink
         >
       </nav>
       <section
@@ -57,10 +60,10 @@ const actions = ['register', 'fund', 'configure', 'pay']
       >
         <header v-enter-view class="public-heading">
           <span class="guide-step-label"
-            >{{ t('guidePage.step') }}{{ i + 1 }}</span
+            >{{ t('guide_page_step') }}{{ i + 1 }}</span
           >
-          <h2>{{ t('guide.' + key + '.title') }}</h2>
-          <p>{{ t('guide.' + key + '.intro') }}</p>
+          <h2>{{ t('guide_' + key + '_title') }}</h2>
+          <p>{{ t('guide_' + key + '_intro') }}</p>
         </header>
         <ol v-if="key === 'buy'" v-enter-view class="guide-grid purchase-steps">
           <li v-for="(action, index) in actions" :key="action" class="glass">
@@ -71,8 +74,8 @@ const actions = ['register', 'fund', 'configure', 'pay']
               alt=""
             />
             <b aria-hidden="true">{{ index + 1 }}</b>
-            <h3>{{ t('guide.' + action + '.title') }}</h3>
-            <p>{{ t('guide.' + action + '.body') }}</p>
+            <h3>{{ t('guide_' + action + '_title') }}</h3>
+            <p>{{ t('guide_' + action + '_body') }}</p>
           </li>
         </ol>
         <div
@@ -86,13 +89,13 @@ const actions = ['register', 'fund', 'configure', 'pay']
               src="/art/connection-qr-example.svg"
               width="220"
               height="220"
-              :alt="t('exampleQr')"
+              :alt="t('common_example_qr')"
             />
             <p>
-              {{ t('guidePage.qrLocation') }}
+              {{ t('guide_page_qr_location') }}
             </p>
             <BaseButton to="/account/connect">{{
-              t('guidePage.openConnection')
+              t('guide_page_open_connection')
             }}</BaseButton>
           </aside>
         </div>
@@ -101,7 +104,7 @@ const actions = ['register', 'fund', 'configure', 'pay']
           :state="appState"
           @retry="loadApps"
         />
-        <p v-else-if="!available.length">{{ t('appsMissing') }}</p>
+        <p v-else-if="!available.length">{{ t('common_apps_missing') }}</p>
         <div
           v-else-if="key === 'install'"
           v-enter-view
@@ -110,18 +113,18 @@ const actions = ['register', 'fund', 'configure', 'pay']
           <div>
             <h3>
               {{
-                apps.map(app => app.name).join(' ' + t('guidePage.or') + ' ')
+                apps.map(app => app.name).join(' ' + t('guide_page_or') + ' ')
               }}
             </h3>
             <p>
-              {{ t('guidePage.download') }}
+              {{ t('guide_page_download') }}
             </p>
             <p class="download-note">
-              {{ t('guidePage.officialSources') }}
+              {{ t('guide_page_official_sources') }}
             </p>
           </div>
           <div>
-            <div class="filter-links" :aria-label="t('guidePage.platform')">
+            <div class="filter-links" :aria-label="t('guide_page_platform')">
               <BaseButton
                 v-for="os in available"
                 :key="os"
@@ -173,11 +176,11 @@ const actions = ['register', 'fund', 'configure', 'pay']
       <div v-enter-view class="glass guide-end">
         <img src="/art/v2/guide-pay.webp" width="150" height="150" alt="" />
         <div>
-          <h2>{{ t('v2.ready') }}</h2>
-          <p>{{ t('guidePage.buyHelp') }}</p>
+          <h2>{{ t('site_ready') }}</h2>
+          <p>{{ t('guide_page_buy_help') }}</p>
         </div>
         <BaseButton to="/account/buy" variant="primary"
-          >{{ t('v2.buy') }} →</BaseButton
+          >{{ t('site_buy') }} →</BaseButton
         >
       </div>
     </div>

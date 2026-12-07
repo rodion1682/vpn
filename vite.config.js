@@ -36,7 +36,7 @@ export default defineConfig(({ mode }) => {
           return [
             {
               tag: 'meta',
-              attrs: { name: 'description', content: ru.meta.description },
+              attrs: { name: 'description', content: ru.site_meta_description },
               injectTo: 'head',
             },
           ]

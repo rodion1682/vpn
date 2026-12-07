@@ -13,11 +13,11 @@ const term = computed(
   () =>
     periodLabel(sub.value) ||
     {
-      week: t('subscriptionHero.week'),
-      month: t('subscriptionHero.month'),
-      quarter: t('subscriptionHero.threeMonths'),
-      half_year: t('subscriptionHero.sixMonths'),
-      year: t('subscriptionHero.year'),
+      week: t('subscription_hero_week'),
+      month: t('subscription_hero_month'),
+      quarter: t('subscription_hero_three_months'),
+      half_year: t('subscription_hero_six_months'),
+      year: t('subscription_hero_year'),
     }[sub.value?.period] ||
     '',
 )
@@ -45,15 +45,15 @@ const totalDays = computed(() =>
     />
     <div class="subscription-copy">
       <span class="eyebrow" :data-status="sub.status"
-        ><i></i>{{ t(sub.status) }}</span
+        ><i></i>{{ t('common_' + sub.status) }}</span
       >
       <p class="tier-name">
         {{ sub.tier }}<template v-if="term"> · {{ term }}</template>
       </p>
       <h2>
         <span v-if="sub.status === 'active'" class="active-word"
-          >{{ t('active') }} </span>{{
-          sub.status === 'active' ? t('topUp.to') : t('until')
+          >{{ t('common_active') }} </span>{{
+          sub.status === 'active' ? t('top_up_to') : t('common_until')
         }}
         {{
           new Date(sub.expires_at)
@@ -67,57 +67,59 @@ const totalDays = computed(() =>
       </h2>
       <div v-if="sub.days_left != null" class="subscription-progress">
         <div>
-          <span>{{ t('cab.available') }}</span>
-          <b>{{ t('cab.days', sub.days_left) }}</b>
+          <span>{{ t('account_available') }}</span>
+          <b>{{ t('account_days', sub.days_left) }}</b>
           <small v-if="totalDays > 0"
-            >{{ t('overviewCounts.of') }} {{ totalDays }}</small
+            >{{ t('overview_counts_of') }} {{ totalDays }}</small
           >
         </div>
         <progress
           v-if="totalDays > 0"
           :value="sub.days_left"
           :max="totalDays"
-          :aria-label="t('cab.available')"
+          :aria-label="t('account_available')"
         />
       </div>
       <div class="subscription-tags">
-        <span>{{ t('v2.countryCount', sub.locations?.length ?? 0) }}</span>
+        <span>{{ t('site_country_count', sub.locations?.length ?? 0) }}</span>
         <span
-          ><span class="desktop-word">{{ t('topUp.to') }} </span
-          >{{ t('subscriptionHero.deviceLimit', sub.device_limit) }}</span
+          ><span class="desktop-word">{{ t('top_up_to') }} </span
+          >{{ t('subscription_hero_device_limit', sub.device_limit) }}</span
         >
         <span
           >{{ trafficLabel(sub.traffic_package_gb) }}
           <span class="desktop-word">{{
-            t('subscriptionHero.monthly')
+            t('subscription_hero_monthly')
           }}</span><span class="mobile-word">{{
-            t('subscriptionHero.perMonth')
+            t('subscription_hero_per_month')
           }}</span></span
         >
         <span class="tier-tag">{{ sub.tier }}</span>
       </div>
       <div class="subscription-actions">
         <BaseButton to="/account/subscription" variant="primary">{{
-          t('subscriptionHero.renew')
+          t('subscription_hero_renew')
         }}</BaseButton>
         <BaseButton v-if="sub.status === 'active'" to="/account/countries">{{
-          t('subscriptionHero.buyOptions')
+          t('subscription_hero_buy_options')
         }}</BaseButton>
       </div>
     </div>
   </section>
   <section v-enter-view v-else class="glass account-panel no-subscription">
-    <span class="eyebrow"><i></i>{{ t('subscriptionHero.emptyStatus') }}</span>
+    <span class="eyebrow"
+      ><i></i>{{ t('subscription_hero_empty_status') }}</span
+    >
     <h2>
-      {{ t('subscriptionHero.create') }}<br /><em>{{
-        t('subscriptionHero.yourSubscription')
+      {{ t('subscription_hero_create') }}<br /><em>{{
+        t('subscription_hero_your_subscription')
       }}</em>
     </h2>
     <p>
-      {{ t('subscriptionHero.chooseHelp') }}
+      {{ t('subscription_hero_choose_help') }}
     </p>
     <BaseButton to="/account/buy" variant="primary">{{
-      t('subscriptionHero.openBuilder')
+      t('subscription_hero_open_builder')
     }}</BaseButton>
   </section>
 </template>

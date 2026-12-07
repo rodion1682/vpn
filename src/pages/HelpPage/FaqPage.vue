@@ -23,9 +23,9 @@ const category = ref('all')
   <main class="public-page faq-page">
     <div class="shell">
       <header v-enter-view class="public-heading">
-        <span class="eyebrow"><i></i>{{ t('footerCopy.faqLink') }}</span>
-        <h1>{{ t('faq') }}</h1>
-        <p>{{ t('v2.faqIntro') }}</p>
+        <span class="eyebrow"><i></i>{{ t('footer_copy_faq_link') }}</span>
+        <h1>{{ t('common_faq') }}</h1>
+        <p>{{ t('site_faq_intro') }}</p>
       </header>
       <div v-enter-view v-if="faq.questions.length" class="faq-tools">
         <div class="filter-links">
@@ -36,25 +36,25 @@ const category = ref('all')
             :aria-pressed="category === tab"
             @click="category = tab"
             >{{
-              te('v2.filters.' + tab) ? t('v2.filters.' + tab) : tab
+              te('site_filters_' + tab) ? t('site_filters_' + tab) : tab
             }}</BaseButton
           >
         </div>
         <BaseInput
           v-model="search"
           type="search"
-          :aria-label="t('v2.searchFaq')"
-          :placeholder="t('v2.searchFaq')"
+          :aria-label="t('site_search_faq')"
+          :placeholder="t('site_search_faq')"
         />
       </div>
       <div class="help-columns">
         <FaqList :category="category" :query="search" />
         <aside v-enter-view class="glass help-aside">
           <img src="/art/v2/contact.webp" width="100" height="100" alt="" />
-          <h2>{{ t('v2.missingAnswer') }}</h2>
-          <p>{{ t('v2.faqContact') }}</p>
+          <h2>{{ t('site_missing_answer') }}</h2>
+          <p>{{ t('site_faq_contact') }}</p>
           <BaseButton variant="primary" to="/contacts">{{
-            t('v2.contact')
+            t('site_contact')
           }}</BaseButton>
           <a v-if="site.supportEmail" :href="'mailto:' + site.supportEmail">{{
             site.supportEmail

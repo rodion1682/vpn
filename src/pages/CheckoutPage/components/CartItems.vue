@@ -21,7 +21,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['remove', 'remove-selection', 'change-subscription'])
 
-const { t, money, country } = useDisplay()
+const { t, money, country, locale } = useDisplay()
 const { data: subscription } = useAccountResource(() =>
   props.addOns ? '/subscription' : null,
 )
@@ -47,9 +47,9 @@ function remove(item) {
 
 function removeLabel(item) {
   if (!props.canRemove) return
-  if (item === draftItem.value) return t('checkoutScreen.removeSelection')
-  if (isSubscriptionItem(item)) return t('cab.remove')
-  return t('checkoutScreen.removeOption', { option: itemTitle(item) })
+  if (item === draftItem.value) return t('checkout_screen_remove_selection')
+  if (isSubscriptionItem(item)) return t('account_remove')
+  return t('checkout_screen_remove_option', { option: itemTitle(item) })
 }
 
 function changeSubscription(item, config) {
@@ -71,20 +71,22 @@ function trafficSize(megabytes, gigabytes) {
 function itemTitle(item) {
   if (item.type === 'add_locations' && item.locations?.length) {
     const key =
-      item.locations.length === 1 ? 'cartLines.country' : 'cartLines.countries'
+      item.locations.length === 1
+        ? 'cart_lines_country'
+        : 'cart_lines_countries'
     return t(key, { names: item.locations.map(country).join(', ') })
   }
   if (item.type === 'add_devices' && item.device_limit)
-    return t('cartLines.deviceLimit', { value: item.device_limit })
+    return t('cart_lines_device_limit', { value: item.device_limit })
   const size = trafficSize(item.traffic_mb, item.traffic_gb)
   if (item.type === 'change_traffic_package' && size)
-    return t('cartLines.traffic', { value: trafficLabel(size) })
-  return t('actions.' + item.type)
+    return t('cart_lines_traffic', { value: trafficLabel(size) })
+  return t('cart_action_' + item.type)
 }
 
 function itemDetail(item) {
   if (item.type === 'add_devices' && subscription.value?.device_limit)
-    return t('cartLines.previousLimit', {
+    return t('cart_lines_previous_limit', {
       value: subscription.value.device_limit,
     })
 
@@ -92,7 +94,7 @@ function itemDetail(item) {
   if (item.type === 'change_traffic_package' && sub) {
     const previous = trafficSize(sub.traffic_package_mb, sub.traffic_package_gb)
     if (previous)
-      return t('cartLines.previous', { value: trafficLabel(previous) })
+      return t('cart_lines_previous', { value: trafficLabel(previous) })
   }
 
   const cities = item.locations
@@ -101,7 +103,7 @@ function itemDetail(item) {
     .join(', ')
   const details = [cities, item.tier]
   if (item.type !== 'add_devices' && item.device_limit)
-    details.push(t('ticketDevices', item.device_limit))
+    details.push(t('common_ticket_devices', item.device_limit))
   const size = trafficSize(item.traffic_mb, item.traffic_gb)
   if (item.type !== 'change_traffic_package' && size)
     details.push(trafficLabel(size))
@@ -118,14 +120,17 @@ function validUntil(item) {
 
   if (!date) return ''
 
-  const end = new Date(date).toLocaleDateString('ru', {
+  const end = new Date(date).toLocaleDateString(locale.value, {
     day: 'numeric',
     month: 'long',
   })
 
   return item.type !== 'add_traffic' && sub.days_left != null
-    ? t('cartLines.forPeriod', { days: t('cab.days', sub.days_left), end })
-    : t('cartLines.until', { end })
+    ? t('cart_lines_for_period', {
+        days: t('account_days', sub.days_left),
+        end,
+      })
+    : t('cart_lines_until', { end })
 }
 </script>
 <template>
@@ -134,10 +139,10 @@ function validUntil(item) {
       <img src="/art/v2/cart-icon.webp" width="48" height="48" alt="" />
       <h2>{{ cartName }}</h2>
       <small v-if="items.length">{{
-        t('cab.cartPositions', items.length)
+        t('account_cart_positions', items.length)
       }}</small>
     </header>
-    <p v-if="state === 'loading'">{{ t('loading') }}</p>
+    <p v-if="state === 'loading'">{{ t('common_loading') }}</p>
     <template v-else-if="state === 'ready'">
       <template v-for="item in items" :key="item.id ?? item.type">
         <SubscriptionCartRows
@@ -167,13 +172,15 @@ function validUntil(item) {
         />
       </template>
       <p v-if="!items.length">
-        {{ t('cart_empty') }}
+        {{ t('common_cart_empty') }}
       </p>
     </template>
     <p v-if="addOns" class="cart-terms">
-      <SvgIcon :icon="InfoIcon" />{{ t('cartLines.terms') }}
+      <SvgIcon :icon="InfoIcon" />{{ t('cart_lines_terms') }}
     </p>
-    <BaseButton v-else to="/account/buy">{{ t('navBuilder') }}</BaseButton>
+    <BaseButton v-else to="/account/buy">{{
+      t('common_nav_builder')
+    }}</BaseButton>
   </section>
 </template>
 <style scoped>

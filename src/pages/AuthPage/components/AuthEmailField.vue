@@ -8,8 +8,8 @@ const email = defineModel({ type: String, required: true })
 <template>
   <BaseInput
     v-model.trim="email"
-    :label="$t('email')"
-    :placeholder="$t('authForm.exampleEmail')"
+    :label="$t('common_email')"
+    :placeholder="$t('auth_form_example_email')"
     type="email"
     name="email"
     autocomplete="email"

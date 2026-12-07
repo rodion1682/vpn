@@ -64,7 +64,7 @@ async function loadPolicy({ slug }) {
       />
       <template v-else>
         <header v-enter-view class="public-heading">
-          <span class="eyebrow"><i></i>{{ $t('v2.documents') }}</span>
+          <span class="eyebrow"><i></i>{{ $t('site_documents') }}</span>
           <h1>{{ page.title }}</h1>
         </header>
         <div
@@ -75,9 +75,9 @@ async function loadPolicy({ slug }) {
             <nav
               v-if="headings.length"
               class="glass policy-nav"
-              :aria-label="$t('documents.contents')"
+              :aria-label="$t('documents_contents')"
             >
-              <h2>{{ $t('documents.contents') }}</h2>
+              <h2>{{ $t('documents_contents') }}</h2>
               <a
                 v-for="(item, index) in headings"
                 :key="item.id"
@@ -89,9 +89,9 @@ async function loadPolicy({ slug }) {
             <nav
               v-if="pages.links.length"
               class="related"
-              :aria-label="$t('documents.related')"
+              :aria-label="$t('documents_related')"
             >
-              <h2>{{ $t('documents.related') }}</h2>
+              <h2>{{ $t('documents_related') }}</h2>
               <a
                 v-for="link in pages.links"
                 :key="link.href"
@@ -113,7 +113,7 @@ async function loadPolicy({ slug }) {
               <p v-else><PolicyText :parts="block.parts" /></p>
             </template>
             <p v-if="!page.blocks.length">
-              {{ $t('documents.unpublished') }}
+              {{ $t('documents_unpublished') }}
             </p>
           </article>
         </div>

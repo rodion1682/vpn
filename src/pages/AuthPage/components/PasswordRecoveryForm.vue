@@ -18,7 +18,7 @@ const { busy, done, invalid, message, reject, submit } = useAuthSubmission()
 
 async function recover() {
   if (props.reset && password.value !== confirmation.value)
-    return reject('mismatch', ['password_confirmation'])
+    return reject('common_mismatch', ['password_confirmation'])
   const body = { email: email.value }
   if (props.reset)
     Object.assign(body, {
@@ -30,7 +30,7 @@ async function recover() {
     method: 'POST',
     body,
   })
-  message.value = props.reset ? 'resetDone' : 'sent'
+  message.value = props.reset ? 'common_reset_done' : 'common_sent'
   done.value = true
 }
 </script>
@@ -44,7 +44,7 @@ async function recover() {
       :invalid="invalid"
     />
     <BaseButton type="submit" variant="primary" wide :disabled="busy">{{
-      $t(busy ? 'loading' : reset ? 'reset' : 'send')
+      $t(busy ? 'common_loading' : reset ? 'common_reset' : 'common_send')
     }}</BaseButton>
   </form>
   <AuthFeedback :message="message" />

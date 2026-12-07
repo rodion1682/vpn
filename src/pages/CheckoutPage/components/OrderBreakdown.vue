@@ -22,9 +22,9 @@ const difference = computed(() =>
   <template v-if="addOns && baseTotal && difference != null">
     <div class="summary-row">
       <span
-        >{{ t('orderReview.addOns')
+        >{{ t('order_review_add_ons')
         }}<small v-if="itemCount">{{
-          t('cab.cartPositions', itemCount)
+          t('account_cart_positions', itemCount)
         }}</small></span
       >
       <strong>{{ money(baseTotal) }}</strong>
@@ -35,7 +35,9 @@ const difference = computed(() =>
       :class="{ discount: difference < 0 }"
     >
       <span>{{
-        difference < 0 ? t('line_discount') : t('orderReview.priceChange')
+        difference < 0
+          ? t('quote_line_discount')
+          : t('order_review_price_change')
       }}</span>
       <strong>{{
         money({ amount: difference, currency: total.currency })
@@ -46,7 +48,9 @@ const difference = computed(() =>
     <div v-for="(line, index) in lines" :key="index" class="summary-row">
       <span>{{
         line.label ||
-        ($te('line_' + line.kind) ? t('line_' + line.kind) : t('line_other'))
+        ($te('quote_line_' + line.kind)
+          ? t('quote_line_' + line.kind)
+          : t('quote_line_other'))
       }}</span>
       <strong>{{ money(line.amount) }}</strong>
     </div>

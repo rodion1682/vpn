@@ -31,9 +31,9 @@ const regions = computed(() => [
 const included = computed(() => store.locations.filter(row => row.is_included))
 const includedHint = computed(() => {
   if (store.sections.locations !== 'ready') return ''
-  if (!included.value.length) return t('noIncludedCountries')
+  if (!included.value.length) return t('common_no_included_countries')
   const countries = new Set(included.value.map(country))
-  return t('includedCountries', {
+  return t('common_included_countries', {
     countries: new Intl.ListFormat(locale.value).format(countries),
   })
 })
@@ -72,13 +72,13 @@ function chipName(row) {
 <template>
   <OptionBlock
     id="locations"
-    :title="t('countries')"
+    :title="t('common_countries')"
     :hint="includedHint"
     art="locations"
     :step="3"
   >
     <template #heading
-      >{{ t('countries')
+      >{{ t('common_countries')
       }}<span class="phone-country-count">
         · {{ store.selectedCountries.length }}</span
       ></template
@@ -86,7 +86,7 @@ function chipName(row) {
     <template #hint>
       <span class="desktop-country-hint">{{ includedHint }}</span>
       <span class="phone-country-count"
-        >{{ t('countryPicker.baseCountries') }} {{ included.length }}</span
+        >{{ t('country_picker_base_countries') }} {{ included.length }}</span
       >
     </template>
     <BaseAsyncNotice
@@ -99,8 +99,8 @@ function chipName(row) {
         <BaseInput
           v-model="query"
           type="search"
-          :aria-label="t('search')"
-          :placeholder="t('search')"
+          :aria-label="t('common_search')"
+          :placeholder="t('common_search')"
         />
       </div>
       <div v-if="regions.length" class="filter-links">
@@ -108,7 +108,7 @@ function chipName(row) {
           variant="pill"
           :aria-pressed="!region"
           @click="region = ''"
-          >{{ t('v2.filters.all') }}</BaseButton
+          >{{ t('site_filters_all') }}</BaseButton
         >
         <BaseButton
           v-for="code in regions"
@@ -123,13 +123,13 @@ function chipName(row) {
         >
       </div>
       <div v-if="selected.length" class="chips">
-        <span>{{ t('selected') }}</span>
+        <span>{{ t('common_selected') }}</span>
         <BaseButton
           variant="plain"
           v-for="row in selected"
           :key="row.id"
           type="button"
-          :aria-label="t('removeCountry', { country: chipName(row) })"
+          :aria-label="t('common_remove_country', { country: chipName(row) })"
           @click="store.toggleLocation(row)"
         >
           <BaseCountryFlag :code="row.country_code" /> {{ chipName(row) }}
@@ -144,7 +144,7 @@ function chipName(row) {
       >
         <LocationChoice v-for="row in filtered" :key="row.id" :row="row" />
       </div>
-      <p v-else class="muted" role="status">{{ t('none') }}</p>
+      <p v-else class="muted" role="status">{{ t('common_none') }}</p>
       <BaseButton
         v-if="filtered.length > 6 && !query.trim()"
         class="expand-countries"
@@ -154,10 +154,10 @@ function chipName(row) {
         @click="expanded = !expanded"
         >{{
           expanded
-            ? t('countryPicker.collapse')
-            : t('countryPicker.showMore') +
+            ? t('country_picker_collapse')
+            : t('country_picker_show_more') +
               ' ' +
-              t('v2.countryCount', filtered.length - 6)
+              t('site_country_count', filtered.length - 6)
         }}</BaseButton
       >
     </template>

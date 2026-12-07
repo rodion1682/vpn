@@ -48,7 +48,7 @@ const addOns = computed(
     !cart.value.items.some(isSubscriptionItem),
 )
 const cartName = computed(() =>
-  addOns.value ? t('checkoutScreen.addOnCart') : t('cab.cart'),
+  addOns.value ? t('checkout_screen_add_on_cart') : t('account_cart'),
 )
 const confirmedPrice = computed(
   () => pending.value ?? (draft.value ? null : price.value),
@@ -89,7 +89,7 @@ function showShortfallDialog() {
   <header v-enter-view class="cabinet-title">
     <h1>{{ cartName }}</h1>
     <p>
-      {{ addOns ? t('checkoutScreen.subtitle') : t('checkoutHelp') }}
+      {{ addOns ? t('checkout_screen_subtitle') : t('common_checkout_help') }}
     </p>
   </header>
   <div class="checkout-grid">
@@ -106,7 +106,9 @@ function showShortfallDialog() {
       @change-subscription="changeSubscription"
     />
     <section v-enter-view class="glass checkout-panel">
-      <h2>{{ addOns ? t('checkoutScreen.total') : t('summaryTotal') }}</h2>
+      <h2>
+        {{ addOns ? t('checkout_screen_total') : t('common_summary_total') }}
+      </h2>
       <BaseAsyncNotice
         v-if="state !== 'ready'"
         :state="state"
@@ -114,13 +116,13 @@ function showShortfallDialog() {
       />
       <template v-else>
         <div v-if="selection || !price" class="key-row">
-          <span>{{ t('balance') }}</span>
+          <span>{{ t('common_balance') }}</span>
           <b>{{ money(balance) }}</b>
         </div>
         <template v-if="selection">
-          <p v-if="cart?.items.length">{{ t('confirmReplace') }}</p>
+          <p v-if="cart?.items.length">{{ t('common_confirm_replace') }}</p>
           <div class="key-row selection-total">
-            <span>{{ t('total') }}</span>
+            <span>{{ t('common_total') }}</span>
             <strong>{{ money(selection.total) }}</strong>
           </div>
           <BaseButton
@@ -129,7 +131,7 @@ function showShortfallDialog() {
             :disabled="busy"
             @click="applyDraft"
           >
-            {{ t('useConfig') }}
+            {{ t('common_use_config') }}
           </BaseButton>
         </template>
         <OrderBreakdown
@@ -163,28 +165,28 @@ function showShortfallDialog() {
           @purchase="purchase"
         />
         <div v-if="shortfall" class="notice" role="status">
-          {{ t('shortfall') }} · {{ money(shortfall) }}
+          {{ t('common_shortfall') }} · {{ money(shortfall) }}
           <RouterLink
             :to="{
               path: '/account/top-ups',
               query: { amount: shortfall.amount, currency: shortfall.currency },
             }"
-            >{{ t('cab.topups') }} →</RouterLink
+            >{{ t('account_topups') }} →</RouterLink
           >
         </div>
         <p v-else-if="message" class="notice" role="status">{{ t(message) }}</p>
         <BaseButton
-          v-if="message === 'email_not_verified'"
+          v-if="message === 'common_email_not_verified'"
           variant="text"
           :disabled="busy"
           @click="resend"
         >
-          {{ t('resend') }}
+          {{ t('common_resend') }}
         </BaseButton>
       </template>
       <nav v-if="!cart?.items.length || draft" class="form-links">
-        <RouterLink to="/account/buy">{{ t('navBuilder') }}</RouterLink>
-        <RouterLink to="/account">{{ t('account') }}</RouterLink>
+        <RouterLink to="/account/buy">{{ t('common_nav_builder') }}</RouterLink>
+        <RouterLink to="/account">{{ t('common_account') }}</RouterLink>
       </nav>
     </section>
     <TopUpDialog

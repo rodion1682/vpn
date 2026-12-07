@@ -61,16 +61,16 @@ const year = computed(
     tabindex="-1"
     class="site-footer"
     :class="{ compact }"
-    :aria-label="t('footerNavigation')"
+    :aria-label="t('common_footer_navigation')"
   >
     <div class="shell">
       <div v-enter-view v-if="!compact" class="footer-columns">
         <div class="footer-brand">
           <SiteLogo />
           <p>
-            {{ t('footerCopy.description') }}
+            {{ t('footer_copy_description') }}
             <span class="desktop-brand-copy">
-              {{ t('footerCopy.clients') }}</span
+              {{ t('footer_copy_clients') }}</span
             >
           </p>
           <div class="social-links">
@@ -89,16 +89,16 @@ const year = computed(
             >
           </div>
         </div>
-        <nav :aria-label="t('v2.nav')">
-          <h2>{{ t('v2.nav') }}</h2>
-          <RouterLink to="/">{{ t('home') }}</RouterLink>
-          <RouterLink to="/faq">{{ t('footerCopy.faqLink') }}</RouterLink>
-          <RouterLink to="/how-it-works">{{ t('v2.guide') }}</RouterLink>
-          <RouterLink to="/contacts">{{ t('v2.contact') }}</RouterLink>
-          <RouterLink to="/account/buy">{{ t('v2.buy') }}</RouterLink>
+        <nav :aria-label="t('site_nav')">
+          <h2>{{ t('site_nav') }}</h2>
+          <RouterLink to="/">{{ t('common_home') }}</RouterLink>
+          <RouterLink to="/faq">{{ t('footer_copy_faq_link') }}</RouterLink>
+          <RouterLink to="/how-it-works">{{ t('site_guide') }}</RouterLink>
+          <RouterLink to="/contacts">{{ t('site_contact') }}</RouterLink>
+          <RouterLink to="/account/buy">{{ t('site_buy') }}</RouterLink>
         </nav>
-        <nav v-if="legalLinks.length" :aria-label="t('v2.documents')">
-          <h2>{{ t('v2.documents') }}</h2>
+        <nav v-if="legalLinks.length" :aria-label="t('site_documents')">
+          <h2>{{ t('site_documents') }}</h2>
           <a v-for="link in legalLinks" :key="link.href" :href="link.href">{{
             link.titleKey ? t(link.titleKey) : link.title
           }}</a>
@@ -108,16 +108,16 @@ const year = computed(
             details.length || site.supportEmail || site.settings?.requisites
           "
         >
-          <h2>{{ t('v2.company') }}</h2>
+          <h2>{{ t('site_company') }}</h2>
           <dl>
             <div v-for="[key, value] in details" :key="key">
               <dt>
-                {{ key === 'phone' ? t('payer.phone') : t('v2.' + key) }}
+                {{ key === 'phone' ? t('payer_phone') : t('site_' + key) }}
               </dt>
               <dd>{{ value }}</dd>
             </div>
             <div v-if="site.supportEmail">
-              <dt>{{ t('email') }}</dt>
+              <dt>{{ t('common_email') }}</dt>
               <dd>
                 <a :href="'mailto:' + site.supportEmail">{{
                   site.supportEmail
@@ -132,14 +132,14 @@ const year = computed(
         <BaseAsyncValue v-if="site.status === 'loading'" state="loading" />
         <BaseLoadError
           v-if="site.status === 'error'"
-          :message="t('companyDetailsUnavailable')"
+          :message="t('common_company_details_unavailable')"
           @retry="site.retry"
         />
         <div
           v-if="footerImages.length || methods.length"
           class="footer-payment"
         >
-          <span>{{ t('v2.payments') }}</span>
+          <span>{{ t('site_payments') }}</span>
           <template v-if="footerImages.length">
             <img
               v-for="(image, index) in footerImages"
@@ -161,23 +161,23 @@ const year = computed(
             >
           </template>
           <p>
-            {{ t('footerCopy.paymentInfo') }}
+            {{ t('footer_copy_payment_info') }}
           </p>
         </div>
       </template>
       <div class="footer-bottom">
         <p v-if="!compact" class="footer-note">
-          {{ t('footerCopy.requirements') }}
+          {{ t('footer_copy_requirements') }}
         </p>
         <div class="footer-credit">
           <span v-if="copyright">{{ copyright }}</span>
           <span v-else>
             © {{ year }} TunnelVPN<template v-if="!compact"
-              >. {{ t('v2.copyright') }}</template
+              >. {{ t('site_copyright') }}</template
             >
           </span>
           <RouterLink v-if="compact" to="/contacts">{{
-            t('v2.contact')
+            t('site_contact')
           }}</RouterLink><a
             v-for="link in compact ? legalLinks : []"
             :key="link.href"

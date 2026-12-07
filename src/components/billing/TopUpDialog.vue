@@ -20,7 +20,7 @@ const props = defineProps({
   limits: Object,
 })
 
-const { t, money } = useDisplay()
+const { t, money, locale } = useDisplay()
 const modal = ref(null)
 const amount = ref('')
 const method = ref('')
@@ -90,7 +90,9 @@ defineExpose({ showModal })
 
 const currencyTitle = computed(() =>
   currency.value
-    ? new Intl.DisplayNames('ru', { type: 'currency' }).of(currency.value) +
+    ? new Intl.DisplayNames(locale.value, { type: 'currency' }).of(
+        currency.value,
+      ) +
       ' · ' +
       currency.value
     : '',
@@ -112,10 +114,10 @@ function paymentErrorMessage(error, fields) {
     'phone',
   ]
   if (error.status === 422 && fields.some(field => payerFields.includes(field)))
-    return 'shortFormUnavailable'
+    return 'common_short_form_unavailable'
   if (error.code === 'email_not_verified' || error.code === 'validation_failed')
-    return error.code
-  return 'error'
+    return 'common_' + error.code
+  return 'common_error'
 }
 
 async function submit() {
@@ -130,7 +132,7 @@ async function submit() {
     minor.value < props.limits.min_amount.amount ||
     minor.value > props.limits.max_amount.amount
   ) {
-    message.value = 'cab.amountRange'
+    message.value = 'account_amount_range'
     return
   }
   busy.value = true
@@ -163,16 +165,16 @@ async function submit() {
     ref="modal"
     class="glass topup-modal"
     @close="emit('closed')"
-    :aria-label="t('cab.addFunds')"
+    :aria-label="t('account_add_funds')"
     @cancel="busy && $event.preventDefault()"
   >
     <div class="dialog-heading">
-      <h2>{{ t('cab.addFunds') }}</h2>
+      <h2>{{ t('account_add_funds') }}</h2>
       <BaseButton
         class="close-topup"
         variant="plain"
         :disabled="busy"
-        :aria-label="t('cab.close')"
+        :aria-label="t('account_close')"
         @click="modal.close()"
       >
         <SvgIcon :icon="CloseIcon" />
@@ -185,12 +187,12 @@ async function submit() {
       class="shortfall-note"
     >
       <SvgIcon :icon="InfoIcon" /><span
-        >{{ t('topUp.shortfall') }} <b>{{ money(shortfall) }}</b>.<template
+        >{{ t('top_up_shortfall') }} <b>{{ money(shortfall) }}</b>.<template
           v-if="suggestedAmount()"
         >
-          {{ t('topUp.amountPrefilled') }}</template
+          {{ t('top_up_amount_prefilled') }}</template
         >
-        {{ t('topUp.confirmAfterFunding') }}</span
+        {{ t('top_up_confirm_after_funding') }}</span
       >
     </p>
     <BaseAsyncNotice
@@ -205,7 +207,7 @@ async function submit() {
             <div class="amount-entry">
               <BaseAmountInput
                 v-model="amount"
-                :label="t('cab.amount')"
+                :label="t('account_amount')"
                 :aria-invalid="invalid.includes('amount')"
                 :aria-describedby="'topup-range'"
                 autofocus
@@ -225,7 +227,7 @@ async function submit() {
               >
             </div>
             <small id="topup-range">{{
-              t('topUp.range', {
+              t('top_up_range', {
                 minimum: money(limits.min_amount),
                 maximum: money(limits.max_amount),
               })
@@ -242,10 +244,10 @@ async function submit() {
           </div>
         </template>
         <div class="currency-field">
-          <span id="topup-currency">{{ t('currency') }}</span>
+          <span id="topup-currency">{{ t('common_currency') }}</span>
           <BaseSelect
             v-if="currencies.currencies.length > 1"
-            :label="t('currency')"
+            :label="t('common_currency')"
             :model-value="currencies.selectedCode"
             :options="
               currencies.currencies.map(c => ({ value: c.code, label: c.code }))
@@ -265,16 +267,16 @@ async function submit() {
           />
           <p v-if="message" role="status">{{ t(message) }}</p>
           <BaseButton type="submit" variant="primary" wide :disabled="busy"
-            >{{ t(busy ? 'loading' : 'cab.toPayment')
+            >{{ t(busy ? 'common_loading' : 'account_to_payment')
             }}<template v-if="payable && !busy">
               · {{ payable }}</template
             ></BaseButton
           >
           <small class="payment-note"
-            ><SvgIcon :icon="LockIcon" /> {{ t('topUp.secureEntry') }}</small
+            ><SvgIcon :icon="LockIcon" /> {{ t('top_up_secure_entry') }}</small
           >
         </template>
-        <p v-else>{{ t('topUp.unsupportedCurrency') }}</p>
+        <p v-else>{{ t('top_up_unsupported_currency') }}</p>
       </fieldset>
     </form>
   </dialog>

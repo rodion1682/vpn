@@ -16,13 +16,13 @@ const { t, money, country } = useDisplay()
 const devices = computed(() =>
   store.options.device_limits.map(row => ({
     value: row.limit,
-    label: t('ticketDevices', row.limit),
+    label: t('common_ticket_devices', row.limit),
   })),
 )
 const traffic = computed(() =>
   store.options.traffic_packages.map(row => ({
     value: row.gb,
-    label: trafficLabel(row.gb) + t('prices.perMonth'),
+    label: trafficLabel(row.gb) + t('prices_per_month'),
   })),
 )
 </script>
@@ -31,10 +31,10 @@ const traffic = computed(() =>
   <article
     v-enter-view
     class="glass preview-options"
-    :aria-label="t('previewOptions.configure')"
+    :aria-label="t('preview_options_configure')"
   >
     <fieldset>
-      <legend>{{ t('term') }}</legend>
+      <legend>{{ t('common_term') }}</legend>
       <BaseAsyncNotice
         v-if="store.sections.plans !== 'ready'"
         :state="store.sections.plans"
@@ -49,19 +49,19 @@ const traffic = computed(() =>
           v-model="store.choice.period"
         >
           <span v-if="plan.is_popular" class="preview-badge">{{
-            t('popular')
+            t('common_popular')
           }}</span>
           <span>{{ periodLabel(plan) }}</span>
           <strong>{{ money(plan.price) }}</strong>
           <small v-if="plan.price_per_month"
             >{{ money(plan.price_per_month) }}
-            {{ t('subscriptionHero.perMonth') }}</small
+            {{ t('subscription_hero_per_month') }}</small
           >
         </BaseRadio>
       </div>
     </fieldset>
     <fieldset>
-      <legend>{{ t('tier') }}</legend>
+      <legend>{{ t('common_tier') }}</legend>
       <BaseAsyncNotice
         v-if="store.sections.options !== 'ready'"
         :state="store.sections.options"
@@ -80,8 +80,8 @@ const traffic = computed(() =>
           <small
             ><b v-if="tier.price_per_month">{{
               tier.price_per_month.amount
-                ? '+' + money(tier.price_per_month) + t('prices.perMonth')
-                : t('prices.included')
+                ? '+' + money(tier.price_per_month) + t('prices_per_month')
+                : t('prices_included')
             }}</b>
             {{ tier.description || tier.features?.[0] }}</small
           >
@@ -90,7 +90,7 @@ const traffic = computed(() =>
     </fieldset>
     <fieldset>
       <legend>
-        {{ t('countries') }} · {{ store.selectedCountries.length }}
+        {{ t('common_countries') }} · {{ store.selectedCountries.length }}
       </legend>
       <BaseAsyncNotice
         v-if="store.sections.locations !== 'ready'"
@@ -112,7 +112,7 @@ const traffic = computed(() =>
           @click="store.toggleLocation(row)"
         >
           <BaseCountryFlag :code="row.country_code" />{{ country(row) }}
-          <small v-if="row.is_included">{{ t('prices.included') }}</small><span
+          <small v-if="row.is_included">{{ t('prices_included') }}</small><span
             v-else-if="!row.available_tiers.includes(store.choice.tier)"
             class="tier-note"
             >Premium</span
@@ -120,35 +120,35 @@ const traffic = computed(() =>
         </BaseButton>
       </div>
       <p v-if="store.removed.length" role="status" class="tier-feedback">
-        {{ t('previewOptions.unavailable') }}
+        {{ t('preview_options_unavailable') }}
         {{ store.removed.map(row => country(row)).join(', ') }}.
       </p>
     </fieldset>
     <div v-if="store.sections.options === 'ready'" class="preview-limits">
       <div>
-        <span>{{ t('devices') }}</span>
+        <span>{{ t('common_devices') }}</span>
         <BaseSelect
           v-if="devices.length"
           v-model="store.choice.device_limit"
           :options="devices"
-          :label="t('devices')"
+          :label="t('common_devices')"
         >
-          <b>{{ t('ticketDevices', store.choice.device_limit) }}</b>
+          <b>{{ t('common_ticket_devices', store.choice.device_limit) }}</b>
         </BaseSelect>
       </div>
       <div>
-        <span>{{ t('traffic') }}</span>
+        <span>{{ t('common_traffic') }}</span>
         <BaseSelect
           v-if="traffic.length"
           :model-value="store.choice.traffic_gb ?? ''"
           @update:model-value="store.choice.traffic_gb = $event"
           :options="traffic"
-          :label="t('traffic')"
+          :label="t('common_traffic')"
         >
           <b>{{
             store.choice.traffic_gb
-              ? trafficLabel(store.choice.traffic_gb) + t('prices.perMonth')
-              : t('previewOptions.selectVolume')
+              ? trafficLabel(store.choice.traffic_gb) + t('prices_per_month')
+              : t('preview_options_select_volume')
           }}</b>
         </BaseSelect>
       </div>

@@ -42,7 +42,9 @@ export function useCheckout() {
     if (error.name === 'AbortError') return
     if (error.fields?.includes('promo_code')) promo.invalidPromo.value = true
     checkout.shortfall.value = error.details?.shortfall
-    message.value = checkoutErrors.has(error.code) ? error.code : 'error'
+    message.value = checkoutErrors.has(error.code)
+      ? 'common_' + error.code
+      : 'common_error'
   }
 
   async function applyDraft() {
@@ -98,7 +100,7 @@ export function useCheckout() {
 
   async function resendVerificationEmail() {
     await checkout.request('/auth/email/resend', { method: 'POST' })
-    return 'sent'
+    return 'common_sent'
   }
 
   return {

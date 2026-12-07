@@ -14,15 +14,15 @@ const store = useBuilder()
 <template>
   <OptionBlock
     id="tier"
-    :title="t('tier')"
-    :hint="t('tierHelp')"
+    :title="t('common_tier')"
+    :hint="t('common_tier_help')"
     art="tier"
     :step="2"
   >
     <template #hint
-      ><span class="tier-hint">{{ t('tierHelp') }}</span
+      ><span class="tier-hint">{{ t('common_tier_help') }}</span
       ><span class="phone-tier-detail">{{
-        store.selectedTier?.description || t('tierHelp')
+        store.selectedTier?.description || t('common_tier_help')
       }}</span></template
     >
     <BaseAsyncNotice
@@ -30,7 +30,7 @@ const store = useBuilder()
       :state="store.sections.options"
       @retry="store.reload"
     />
-    <fieldset v-else class="tier-grid" :aria-label="t('tier')">
+    <fieldset v-else class="tier-grid" :aria-label="t('common_tier')">
       <BaseRadio
         v-for="tier in store.options.tiers"
         :key="tier.tier"
@@ -44,15 +44,17 @@ const store = useBuilder()
           <span class="tier-name">
             <strong>{{ tier.name }}</strong>
             <span v-if="tier.is_popular" class="popular">{{
-              t('popular')
+              t('common_popular')
             }}</span>
           </span>
           <b v-if="tier.price_per_month.amount > 0" class="tier-price">{{
-            t('monthlySurcharge', { price: money(tier.price_per_month) })
+            t('common_monthly_surcharge', {
+              price: money(tier.price_per_month),
+            })
           }}</b><b
             v-else-if="tier.price_per_month.amount === 0"
             class="tier-price included-price"
-            >{{ t('prices.included') }}</b
+            >{{ t('prices_included') }}</b
           >
         </span>
         <span v-if="tier.description" class="tier-description">{{

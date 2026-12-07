@@ -16,7 +16,7 @@ const clientNames = computed(() =>
   ),
 )
 
-const captions = { happ: 'happHint', hiddify: 'hiddifyHint' }
+const captions = { happ: 'common_happ_hint', hiddify: 'common_hiddify_hint' }
 </script>
 
 <template>
@@ -37,18 +37,18 @@ const captions = { happ: 'happHint', hiddify: 'hiddifyHint' }
         alt=""
       />
       <div class="connection-copy">
-        <span class="eyebrow"><i></i>{{ t('navApps') }}</span>
-        <h2 id="apps-title">{{ t('connectTitle') }}</h2>
-        <p>{{ t('connectIntro') }}</p>
+        <span class="eyebrow"><i></i>{{ t('common_nav_apps') }}</span>
+        <h2 id="apps-title">{{ t('common_connect_title') }}</h2>
+        <p>{{ t('common_connect_intro') }}</p>
         <ol class="connection-steps" role="list">
           <li v-for="(step, index) in ['pay', 'install', 'open']" :key="step">
             <span class="step-number" aria-hidden="true">{{ index + 1 }}</span>
             <div>
-              <strong>{{ t('connectSteps.' + step + '.title') }}</strong>
+              <strong>{{ t('home_connect_steps_' + step + '_title') }}</strong>
               <small>{{
                 step === 'install' && clientNames
                   ? clientNames
-                  : t('connectSteps.' + step + '.hint')
+                  : t('home_connect_steps_' + step + '_hint')
               }}</small>
             </div>
           </li>
@@ -60,7 +60,7 @@ const captions = { happ: 'happHint', hiddify: 'hiddifyHint' }
           :state="appState"
           @retry="$emit('retry')"
         />
-        <p v-else-if="!apps.length">{{ t('appsMissing') }}</p>
+        <p v-else-if="!apps.length">{{ t('common_apps_missing') }}</p>
         <article
           v-for="app in appState === 'ready' ? apps : []"
           :key="app.client"
@@ -87,14 +87,16 @@ const captions = { happ: 'happHint', hiddify: 'hiddifyHint' }
             src="/art/connection-qr-example.svg"
             width="84"
             height="84"
-            :alt="t('exampleQr')"
+            :alt="t('common_example_qr')"
             loading="lazy"
             decoding="async"
           />
           <div>
-            <strong>{{ t('connectionQrTitle') }}</strong>
-            <small class="wide-qr-hint">{{ t('connectionQrHint') }}</small>
-            <small class="mobile-qr-hint">{{ t('v2.qrHintShort') }}</small>
+            <strong>{{ t('common_connection_qr_title') }}</strong>
+            <small class="wide-qr-hint">{{
+              t('common_connection_qr_hint')
+            }}</small>
+            <small class="mobile-qr-hint">{{ t('site_qr_hint_short') }}</small>
           </div>
         </div>
       </div>

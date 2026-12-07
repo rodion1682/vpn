@@ -8,19 +8,19 @@ const props = defineProps({ platform: String })
 
 const steps = computed(() => [
   [
-    t('connectSteps.install.title'),
+    t('home_connect_steps_install_title'),
     props.platform === 'ios'
-      ? t('connectionGuide.iosDownload')
-      : t('connectionGuide.download'),
+      ? t('connection_guide_ios_download')
+      : t('connection_guide_download'),
   ],
-  [t('connectionGuide.addSubscription'), t('connectionGuide.importHelp')],
+  [t('connection_guide_add_subscription'), t('connection_guide_import_help')],
   [
-    t('connectionGuide.allowVpn'),
+    t('connection_guide_allow_vpn'),
     props.platform === 'ios'
-      ? t('connectionGuide.iosPermission')
-      : t('connectionGuide.systemPermission'),
+      ? t('connection_guide_ios_permission')
+      : t('connection_guide_system_permission'),
   ],
-  [t('connectionGuide.selectLocation'), t('connectionGuide.switchHelp')],
+  [t('connection_guide_select_location'), t('connection_guide_switch_help')],
 ])
 </script>
 <template>

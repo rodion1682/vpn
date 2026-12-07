@@ -16,27 +16,28 @@ const { busy, done, message, reject, submit } = useAuthSubmission()
 
 const awaitingVerification = computed(() => !route.query.token && auth.loggedIn)
 const title = computed(() => {
-  if (done.value) return 'verified'
-  if (message.value === 'badToken') return 'authForm.invalidVerification'
-  return 'authForm.verifyEmail'
+  if (done.value) return 'common_verified'
+  if (message.value === 'common_bad_token')
+    return 'auth_form_invalid_verification'
+  return 'auth_form_verify_email'
 })
 
 function resend() {
   return submit(async () => {
     await api('/auth/email/resend', { method: 'POST', privateRequest: true })
-    message.value = 'sent'
+    message.value = 'common_sent'
   })
 }
 
 onMounted(() => {
   if (awaitingVerification.value) return
-  if (!route.query.token) return reject('badToken')
+  if (!route.query.token) return reject('common_bad_token')
   submit(async () => {
     await api('/auth/email/verify', {
       method: 'POST',
       body: { token: route.query.token },
     })
-    message.value = 'verified'
+    message.value = 'common_verified'
     done.value = true
   })
 })
@@ -54,39 +55,39 @@ onMounted(() => {
       </div>
     </template>
     <p v-if="awaitingVerification" class="verify-instructions">
-      {{ $t('authForm.verificationInstructions') }}
+      {{ $t('auth_form_verification_instructions') }}
     </p>
     <p v-else-if="busy" role="status" class="verify-instructions">
-      {{ $t('authForm.checkingLink') }}
+      {{ $t('auth_form_checking_link') }}
     </p>
     <p v-if="done" class="verification-feedback success" role="status">
-      <SvgIcon :icon="CheckIcon" />{{ $t('authForm.verificationComplete') }}
+      <SvgIcon :icon="CheckIcon" />{{ $t('auth_form_verification_complete') }}
     </p>
     <div
       v-else-if="message"
       class="verification-feedback"
-      :class="message === 'sent' ? 'success' : 'issue'"
+      :class="message === 'common_sent' ? 'success' : 'issue'"
     >
-      <SvgIcon :icon="message === 'sent' ? CheckIcon : InfoIcon" /><AuthFeedback
-        :message="message"
-      />
+      <SvgIcon
+        :icon="message === 'common_sent' ? CheckIcon : InfoIcon"
+      /><AuthFeedback :message="message" />
     </div>
     <BaseButton
       v-if="awaitingVerification"
       variant="primary"
       :disabled="busy"
       @click="resend"
-      >{{ $t('resend') }}</BaseButton
+      >{{ $t('common_resend') }}</BaseButton
     >
     <BaseButton
       v-if="awaitingVerification || done || (auth.loggedIn && message)"
       :variant="awaitingVerification ? 'secondary' : 'primary'"
       to="/account"
-      >{{ $t('returnAccount') }}</BaseButton
+      >{{ $t('common_return_account') }}</BaseButton
     >
     <nav v-if="!auth.loggedIn" class="form-links">
       <RouterLink :to="{ name: 'login', query: { next: route.query.next } }">{{
-        $t('login')
+        $t('common_login')
       }}</RouterLink>
     </nav>
   </BasePagePanel>

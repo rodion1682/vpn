@@ -80,7 +80,7 @@ defineExpose({ reset })
 <template>
   <div ref="container"></div>
   <p v-if="failed" class="notice" role="status">
-    {{ $t('captcha.loadFailed') }}
-    <BaseButton @click="retry">{{ $t('retry') }}</BaseButton>
+    {{ $t('captcha_load_failed') }}
+    <BaseButton @click="retry">{{ $t('common_retry') }}</BaseButton>
   </p>
 </template>

@@ -13,7 +13,7 @@ const account = useAccountStore()
     <section v-enter-view class="glass account-panel">
       <h2>
         <img src="/art/v2/countries-icon.webp" alt="" width="42" height="42" />
-        {{ t('cabinetPage.myCountries') }}
+        {{ t('cabinet_page_my_countries') }}
         {{ account.subscription.locations?.length ?? 0 }}
       </h2>
       <div class="account-locations">
@@ -34,14 +34,14 @@ const account = useAccountStore()
             :class="{ included: row.is_included }"
             >{{
               row.is_included
-                ? t('prices.included')
-                : t('cabinetPage.purchased')
+                ? t('prices_included')
+                : t('cabinet_page_purchased')
             }}</small
           >
         </div>
       </div>
       <p v-if="!account.subscription.locations?.length">
-        {{ t('noSelection') }}
+        {{ t('common_no_selection') }}
       </p>
     </section>
   </AddOnCard>

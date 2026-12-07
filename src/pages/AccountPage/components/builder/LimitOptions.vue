@@ -43,7 +43,7 @@ const { t, money } = useDisplay()
         }}</small><small
           v-else-if="option.price_per_month?.amount === 0"
           class="included-rate"
-          >{{ t('prices.included') }}</small
+          >{{ t('prices_included') }}</small
         >
       </BaseRadio>
     </fieldset>

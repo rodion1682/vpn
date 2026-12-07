@@ -8,10 +8,10 @@ import EmailVerification from './components/EmailVerification.vue'
 
 const route = useRoute()
 const titles = {
-  login: 'v2.welcome',
-  register: 'register',
-  'forgot-password': 'forgot',
-  'reset-password': 'reset',
+  login: 'site_welcome',
+  register: 'common_register',
+  'forgot-password': 'common_forgot',
+  'reset-password': 'common_reset',
 }
 </script>
 <template>
@@ -23,7 +23,9 @@ const titles = {
     :title="$t(titles[route.name])"
   >
     <p v-if="route.name === 'login' || route.name === 'register'">
-      {{ $t(route.name === 'login' ? 'v2.loginIntro' : 'v2.registerIntro') }}
+      {{
+        $t(route.name === 'login' ? 'site_login_intro' : 'site_register_intro')
+      }}
     </p>
     <LoginForm v-if="route.name === 'login'" />
     <SignupForm v-else-if="route.name === 'register'" />
@@ -32,13 +34,13 @@ const titles = {
       <RouterLink
         v-if="route.name !== 'login'"
         :to="{ name: 'login', query: { next: route.query.next } }"
-        >{{ $t('login') }}</RouterLink
+        >{{ $t('common_login') }}</RouterLink
       >
       <template v-else>
-        {{ $t('authForm.noAccount') }}
+        {{ $t('auth_form_no_account') }}
         <RouterLink
           :to="{ name: 'register', query: { next: route.query.next } }"
-          >{{ $t('register') }}</RouterLink
+          >{{ $t('common_register') }}</RouterLink
         >
       </template>
     </nav>

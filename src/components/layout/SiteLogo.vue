@@ -7,7 +7,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <RouterLink class="site-logo" to="/" :aria-label="t('logoHome')">
+  <RouterLink class="site-logo" to="/" :aria-label="t('common_logo_home')">
     <picture>
       <source
         :media="cabinet ? '(max-width: 820px)' : '(max-width: 375px)'"

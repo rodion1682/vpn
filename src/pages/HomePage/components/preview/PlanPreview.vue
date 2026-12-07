@@ -24,27 +24,28 @@ const state = computed(() =>
       : 'ready',
 )
 const rows = computed(() => [
-  [t('term'), store.plan && periodLabel(store.plan)],
-  [t('tier'), store.selectedTier?.name],
-  [t('countries'), store.selectedCountries.length],
+  [t('common_term'), store.plan && periodLabel(store.plan)],
+  [t('common_tier'), store.selectedTier?.name],
+  [t('common_countries'), store.selectedCountries.length],
   [
-    t('devices'),
-    store.choice.device_limit && t('ticketDevices', store.choice.device_limit),
+    t('common_devices'),
+    store.choice.device_limit &&
+      t('common_ticket_devices', store.choice.device_limit),
   ],
   [
-    t('traffic'),
+    t('common_traffic'),
     store.choice.traffic_gb &&
-      trafficLabel(store.choice.traffic_gb) + t('prices.perMonth'),
+      trafficLabel(store.choice.traffic_gb) + t('prices_per_month'),
   ],
 ])
 </script>
 <template>
   <section id="builder" tabindex="-1" class="shell preview-section">
     <header v-enter-view class="public-heading">
-      <span class="eyebrow"><i></i>{{ t('navBuilder') }}</span>
-      <h2>{{ t('v2.previewTitle') }}</h2>
-      <p class="desktop-copy">{{ t('v2.previewIntro') }}</p>
-      <p class="mobile-copy">{{ t('v2.previewIntroShort') }}</p>
+      <span class="eyebrow"><i></i>{{ t('common_nav_builder') }}</span>
+      <h2>{{ t('site_preview_title') }}</h2>
+      <p class="desktop-copy">{{ t('site_preview_intro') }}</p>
+      <p class="mobile-copy">{{ t('site_preview_intro_short') }}</p>
     </header>
     <BaseAsyncNotice
       v-if="state === 'error'"
@@ -59,7 +60,7 @@ const rows = computed(() => [
           aria-controls="sample-options"
           @click="expanded = !expanded"
           >{{
-            expanded ? t('planPreview.collapse') : t('planPreview.edit')
+            expanded ? t('plan_preview_collapse') : t('plan_preview_edit')
           }}</BaseButton
         >
       </div>
@@ -70,9 +71,9 @@ const rows = computed(() => [
       </div>
       <article v-enter-view id="summary" class="glass preview-summary">
         <div class="preview-label">
-          <h3 class="desktop-copy">{{ t('sub') }}</h3>
-          <h3 class="mobile-copy">{{ t('v2.sample') }}</h3>
-          <small class="desktop-copy">{{ t('v2.preview') }}</small>
+          <h3 class="desktop-copy">{{ t('common_sub') }}</h3>
+          <h3 class="mobile-copy">{{ t('site_sample') }}</h3>
+          <small class="desktop-copy">{{ t('site_preview') }}</small>
           <span class="mobile-flags"
             ><BaseCountryFlag
               v-for="row in store.selectedCountries.slice(0, 7)"
@@ -95,8 +96,8 @@ const rows = computed(() => [
         <div class="preview-total">
           <span>{{
             store.plan
-              ? t('ticketTotal', { term: periodLabel(store.plan) })
-              : t('summaryTotal')
+              ? t('common_ticket_total', { term: periodLabel(store.plan) })
+              : t('common_summary_total')
           }}</span>
           <strong
             ><BaseAsyncValue
@@ -110,14 +111,14 @@ const rows = computed(() => [
           @retry="store.retryQuote"
         />
         <BaseButton variant="primary" wide to="/account/buy"
-          >{{ t('v2.buy') }} <span aria-hidden="true">→</span></BaseButton
+          >{{ t('site_buy') }} <span aria-hidden="true">→</span></BaseButton
         >
         <p v-if="auth.loggedIn" class="fine">
-          {{ t('planPreview.review') }}
+          {{ t('plan_preview_review') }}
         </p>
-        <p v-else class="fine desktop-copy">{{ t('v2.buyHint') }}</p>
+        <p v-else class="fine desktop-copy">{{ t('site_buy_hint') }}</p>
         <p v-if="!auth.loggedIn" class="fine mobile-copy">
-          {{ t('v2.buyHintShort') }}
+          {{ t('site_buy_hint_short') }}
         </p>
       </article>
     </div>

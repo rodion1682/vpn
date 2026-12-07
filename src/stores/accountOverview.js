@@ -44,11 +44,11 @@ export const useAccountStore = defineStore('account-overview', {
           confirmedBalance?.currency === currency &&
           confirmedBalance.token === token
         )
-          return { balance: confirmedBalance.balance, label: 'balance' }
+          return { balance: confirmedBalance.balance, label: 'common_balance' }
 
         const cached = lastBalance(currency)
         return cached?.currency === currency
-          ? { balance: cached, label: 'lastKnownBalance' }
+          ? { balance: cached, label: 'common_last_known_balance' }
           : null
       }
     },

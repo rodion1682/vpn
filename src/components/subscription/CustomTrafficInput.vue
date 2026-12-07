@@ -15,7 +15,7 @@ function changeTraffic(event) {
   <BaseInput
     v-if="store.options.custom_traffic?.enabled"
     class="custom-traffic-field"
-    :label="$t('trafficUnits.customMegabytes')"
+    :label="$t('traffic_units_custom_megabytes')"
     type="number"
     inputmode="numeric"
     :min="store.options.custom_traffic.min_mb"

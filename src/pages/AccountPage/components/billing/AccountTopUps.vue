@@ -22,7 +22,7 @@ function clearFundingQuery() {
   router.replace({ path: route.path, query, hash: route.hash })
 }
 
-const { t, money } = useDisplay()
+const { t, money, locale } = useDisplay()
 const site = useSiteSettings()
 const account = useAccountStore()
 const dialog = ref(null)
@@ -33,9 +33,9 @@ function openTopUp(event, preset) {
 }
 
 const histories = [
-  { id: 'statement', title: t('funds.statement'), component: BalanceHistory },
-  { id: 'deposits', title: t('funds.deposits'), component: DepositHistory },
-  { id: 'orders', title: t('funds.orders'), component: OrderHistory },
+  { id: 'statement', title: 'funds_statement', component: BalanceHistory },
+  { id: 'deposits', title: 'funds_deposits', component: DepositHistory },
+  { id: 'orders', title: 'funds_orders', component: OrderHistory },
 ]
 const activeHistory = shallowRef(
   histories.find(tab => tab.id === route.query.view) || histories[1],
@@ -84,19 +84,19 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
   <div class="account-grid">
     <section v-enter-view class="glass account-panel wallet-panel">
       <img src="/art/v2/wallet.webp" alt="" width="230" height="230" />
-      <p class="funds-label">{{ t('funds.available') }}</p>
+      <p class="funds-label">{{ t('funds_available') }}</p>
       <p class="amount" v-if="account.balance">{{ money(account.balance) }}</p>
       <BaseAsyncValue v-else :state="account.balanceState" />
       <small v-if="account.balance && account.balanceState !== 'ready'">{{
-        t('lastKnownBalance')
+        t('common_last_known_balance')
       }}</small>
-      <p class="wallet-description">{{ t('funds.description') }}</p>
+      <p class="wallet-description">{{ t('funds_description') }}</p>
       <div class="topup-actions">
         <BaseButton
           v-if="methods.length && site.settings?.custom_top_up"
           variant="primary"
           @click="openTopUp"
-          >{{ t('cab.addFunds') }}</BaseButton
+          >{{ t('account_add_funds') }}</BaseButton
         >
         <template v-if="methods.length">
           <BaseButton
@@ -108,10 +108,10 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
         </template>
       </div>
       <p v-if="site.status === 'ready' && !methods.length">
-        {{ t('cab.noMethods') }}
+        {{ t('account_no_methods') }}
       </p>
       <p v-for="row in unavailable" :key="row.code" class="muted">
-        {{ row.title }} {{ t('funds.currencyUnavailable') }}
+        {{ row.title }} {{ t('funds_currency_unavailable') }}
       </p>
     </section>
     <section
@@ -121,13 +121,13 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
     >
       <h2 class="charge-heading">
         <img src="/art/period.webp" alt="" width="50" height="50" />{{
-          t('funds.nextCharge')
+          t('funds_next_charge')
         }}
       </h2>
       <template v-if="account.nextCharge">
         <p>
           {{
-            new Date(account.nextCharge.at).toLocaleDateString('ru', {
+            new Date(account.nextCharge.at).toLocaleDateString(locale, {
               day: 'numeric',
               month: 'long',
               year: 'numeric',
@@ -139,39 +139,39 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
           {{
             account.balance?.currency === account.nextCharge.amount.currency &&
             account.balance.amount >= account.nextCharge.amount.amount
-              ? t('funds.sufficientWithRemainder', {
+              ? t('funds_sufficient_with_remainder', {
                   remainder: money({
                     ...account.balance,
                     amount:
                       account.balance.amount - account.nextCharge.amount.amount,
                   }),
                 })
-              : t('funds.sufficient')
+              : t('funds_sufficient')
           }}
         </p>
         <p v-else-if="account.nextCharge.shortfall">
-          {{ t('funds.shortfall') }} {{ money(account.nextCharge.shortfall) }}
+          {{ t('funds_shortfall') }} {{ money(account.nextCharge.shortfall) }}
         </p>
       </template>
       <p v-else>
         {{
           account.subscription.auto_renew
-            ? t('funds.renewalEnabled')
-            : t('funds.renewalDisabled')
+            ? t('funds_renewal_enabled')
+            : t('funds_renewal_disabled')
         }}
       </p>
       <RouterLink to="/account/subscription">{{
-        t('funds.configureRenewal')
+        t('funds_configure_renewal')
       }}</RouterLink>
     </section>
   </div>
   <section v-enter-view class="glass account-panel funds-history">
     <div class="history-heading">
-      <h2>{{ t('funds.history') }}</h2>
+      <h2>{{ t('funds_history') }}</h2>
       <div
         ref="historyTabs"
         role="tablist"
-        :aria-label="t('funds.activity')"
+        :aria-label="t('funds_activity')"
         class="history-tabs"
       >
         <BaseButton
@@ -187,7 +187,7 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
           @click="activeHistory = tab"
           @keydown="navigateHistory($event, index)"
         >
-          {{ tab.title }}
+          {{ t(tab.title) }}
         </BaseButton>
       </div>
     </div>

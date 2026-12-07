@@ -89,23 +89,23 @@ function date(value) {
         ><i></i
         >{{
           remaining != null
-            ? t('deviceList.freeSlots') + ' ' + remaining
-            : t('devices')
+            ? t('device_list_free_slots') + ' ' + remaining
+            : t('common_devices')
         }}</span
       >
       <h2>
         {{
           used != null && limit != null
-            ? t('countOf', { current: used, total: limit }) +
-              (' ' + t('subscriptionHero.devices'))
-            : t('devices')
+            ? t('common_count_of', { current: used, total: limit }) +
+              (' ' + t('subscription_hero_devices'))
+            : t('common_devices')
         }}
       </h2>
       <div
         v-if="used != null && limit > 0 && limit <= 10"
         class="device-meter"
         role="meter"
-        :aria-label="t('deviceList.usedSlots')"
+        :aria-label="t('device_list_used_slots')"
         :aria-valuenow="used"
         :aria-valuemax="limit"
         aria-valuemin="0"
@@ -116,15 +116,15 @@ function date(value) {
         v-else-if="used != null && limit > 0"
         :value="used"
         :max="limit"
-        :aria-label="t('deviceList.usedSlots')"
+        :aria-label="t('device_list_used_slots')"
       />
-      <p>{{ t('cab.devicesHelp') }}</p>
+      <p>{{ t('account_devices_help') }}</p>
       <div class="device-actions">
         <BaseButton v-if="canUpgrade" variant="primary" @click="focusUpgrade">{{
-          t('deviceList.increaseLimit')
+          t('device_list_increase_limit')
         }}</BaseButton>
         <BaseButton to="/account/connect">{{
-          t('deviceList.connect')
+          t('device_list_connect')
         }}</BaseButton>
       </div>
     </section>
@@ -135,18 +135,18 @@ function date(value) {
     />
   </div>
   <section v-enter-view class="glass account-panel device-list">
-    <h2>{{ t('cab.connectedDevices') }}</h2>
+    <h2>{{ t('account_connected_devices') }}</h2>
     <BaseAsyncNotice
       v-if="state === 'loading' || state === 'error'"
       :state="state"
       @retry="retry"
     />
-    <p v-else-if="!data?.length">{{ t('cab.noDevices') }}</p>
+    <p v-else-if="!data?.length">{{ t('account_no_devices') }}</p>
     <div v-if="data?.length" class="device-head" aria-hidden="true">
-      <span>{{ t('deviceList.device') }}</span>
-      <span>{{ t('deviceList.app') }}</span>
-      <span>{{ t('selected') }}</span>
-      <span>{{ t('deviceList.lastSeen') }}</span>
+      <span>{{ t('device_list_device') }}</span>
+      <span>{{ t('device_list_app') }}</span>
+      <span>{{ t('common_selected') }}</span>
+      <span>{{ t('device_list_last_seen') }}</span>
     </div>
     <article v-for="device in data" :key="device.id" class="account-list-row">
       <div class="device-name">
@@ -168,21 +168,21 @@ function date(value) {
         </div>
       </div>
       <span class="device-meta"
-        ><small>{{ t('deviceList.app') }}</small
+        ><small>{{ t('device_list_app') }}</small
         ><i v-if="device.app" class="app-mark" aria-hidden="true">{{
           device.app[0]
         }}</i
         >{{ device.app || '—' }}</span
       >
       <span class="device-meta"
-        ><small>{{ t('selected') }}</small
+        ><small>{{ t('common_selected') }}</small
         ><time v-if="device.added_at" :datetime="device.added_at">{{
           date(device.added_at)
         }}</time
         ><template v-else>—</template></span
       >
       <span class="device-meta"
-        ><small>{{ t('deviceList.lastSeen') }}</small
+        ><small>{{ t('device_list_last_seen') }}</small
         ><time v-if="device.last_seen_at" :datetime="device.last_seen_at">{{
           date(device.last_seen_at)
         }}</time
@@ -191,8 +191,8 @@ function date(value) {
       <BaseButton
         class="remove-device"
         variant="plain"
-        :aria-label="t('cab.remove')"
-        :title="t('cab.remove') + ' · ' + (device.model || device.platform)"
+        :aria-label="t('account_remove')"
+        :title="t('account_remove') + ' · ' + (device.model || device.platform)"
         :disabled="busy"
         @click="confirmRemoval(device, $event)"
       >
@@ -208,12 +208,12 @@ function date(value) {
       @cancel="busy && $event.preventDefault()"
     >
       <template v-if="selected">
-        <h2 id="remove-device-title">{{ t('deviceList.removeTitle') }}</h2>
+        <h2 id="remove-device-title">{{ t('device_list_remove_title') }}</h2>
         <BaseButton
           variant="plain"
           class="close-device-dialog"
           :disabled="busy"
-          :aria-label="t('cab.close')"
+          :aria-label="t('account_close')"
           @click="dialog.close()"
           ><SvgIcon :icon="CloseIcon"
         /></BaseButton>
@@ -237,18 +237,18 @@ function date(value) {
           </div>
         </div>
         <p>
-          {{ t('deviceList.removalHelp') }}
+          {{ t('device_list_removal_help') }}
         </p>
-        <p v-if="failed" role="alert">{{ t('error') }}</p>
+        <p v-if="failed" role="alert">{{ t('common_error') }}</p>
         <div class="dialog-actions">
           <BaseButton autofocus :disabled="busy" @click="dialog.close()">{{
-            t('cab.cancel')
+            t('account_cancel')
           }}</BaseButton>
           <BaseButton
             :disabled="busy"
             class="confirm-remove"
             @click="remove(selected)"
-            ><SvgIcon :icon="TrashIcon" />{{ t('cab.remove') }}</BaseButton
+            ><SvgIcon :icon="TrashIcon" />{{ t('account_remove') }}</BaseButton
           >
         </div>
       </template>
@@ -262,10 +262,10 @@ function date(value) {
         ><span aria-hidden="true">+</span
         >{{
           remaining > 10 && n === 10
-            ? t('deviceList.extraSlots') + ' ' + (remaining - 9)
-            : t('deviceList.emptySlot')
+            ? t('device_list_extra_slots') + ' ' + (remaining - 9)
+            : t('device_list_empty_slot')
         }}
-        {{ t('deviceList.connectHint') }}</RouterLink
+        {{ t('device_list_connect_hint') }}</RouterLink
       >
     </template>
   </section>

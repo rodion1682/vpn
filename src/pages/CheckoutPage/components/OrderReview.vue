@@ -25,7 +25,7 @@ const after = computed(() =>
 </script>
 <template>
   <div class="order-total">
-    <span>{{ t('total') }}</span>
+    <span>{{ t('common_total') }}</span>
     <strong>{{ money(total) }}</strong>
   </div>
   <BaseButton
@@ -34,16 +34,16 @@ const after = computed(() =>
     wide
     :disabled="busy"
     @click="$emit('purchase')"
-    >{{ t(busy ? 'busyOrder' : 'confirm')
+    >{{ t(busy ? 'common_busy_order' : 'common_confirm')
     }}<template v-if="!busy"> · {{ money(total) }}</template></BaseButton
   >
   <small v-if="balance" class="balance-after">{{
     after
-      ? t('funds.balanceAfter', {
+      ? t('funds_balance_after', {
           balance: money(balance),
           remainder: money(after),
         })
-      : t('funds.balanceNow', { balance: money(balance) })
+      : t('funds_balance_now', { balance: money(balance) })
   }}</small>
 </template>
 <style scoped>

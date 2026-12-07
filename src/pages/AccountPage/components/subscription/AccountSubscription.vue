@@ -15,16 +15,16 @@ const account = useAccountStore()
   <AddOnCard v-if="account.subscription" kind="renewal">
     <template #before-review>
       <section v-enter-view class="glass account-panel current-subscription">
-        <h2>{{ t('subscriptionInfo.current') }}</h2>
+        <h2>{{ t('subscription_info_current') }}</h2>
         <div class="current-details">
           <div class="current-line">
             <b class="current-tier">{{ account.subscription.tier }}</b>
             <span class="eyebrow"
-              ><i></i>{{ t(account.subscription.status) }}</span
+              ><i></i>{{ t('common_' + account.subscription.status) }}</span
             >
           </div>
           <div class="key-row">
-            <span>{{ t('until') }}</span>
+            <span>{{ t('common_until') }}</span>
             <b>{{
               new Date(account.subscription.expires_at).toLocaleDateString(
                 locale,
@@ -32,12 +32,15 @@ const account = useAccountStore()
             }}</b>
           </div>
           <small
-            >{{ t('ticketDevices', account.subscription.device_limit) }} ·
+            >{{ t('common_ticket_devices', account.subscription.device_limit) }}
+            ·
             {{ trafficLabel(account.subscription.traffic_package_gb) }}
-            {{ t('subscriptionHero.perMonth') }}</small
+            {{ t('subscription_hero_per_month') }}</small
           >
         </div>
-        <BaseButton to="/account/connect">{{ t('navApps') }}</BaseButton>
+        <BaseButton to="/account/connect">{{
+          t('common_nav_apps')
+        }}</BaseButton>
       </section>
       <OrderHistory v-if="apiFeatures.invoices" class="subscription-orders" />
     </template>

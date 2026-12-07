@@ -61,7 +61,7 @@ const optionRows = computed(() => {
     tariffRow(includedOption(options?.tiers)?.tier),
     device_limit && {
       key: 'devices',
-      title: t('cartLines.deviceLimit', { value: device_limit }),
+      title: t('cart_lines_device_limit', { value: device_limit }),
       icon: LaptopIcon,
       change:
         includedDeviceLimit != null && includedDeviceLimit !== device_limit
@@ -71,7 +71,9 @@ const optionRows = computed(() => {
     },
     traffic_mb != null && {
       key: 'traffic',
-      title: t('cartLines.traffic', { value: trafficLabel(traffic_mb / 1024) }),
+      title: t('cart_lines_traffic', {
+        value: trafficLabel(traffic_mb / 1024),
+      }),
       icon: ChartIcon,
       change:
         includedTrafficMb != null && includedTrafficMb !== traffic_mb
@@ -122,10 +124,12 @@ function tariffRow(includedTier) {
   const blocked = canReset && !locationsAllowTier(includedTier)
   return {
     key: 'tier',
-    title: t('tier'),
+    title: t('common_tier'),
     detail: tier.value?.name || selectedTier,
     note:
-      canChange.value && blocked ? t('checkoutScreen.tierBlocked') : undefined,
+      canChange.value && blocked
+        ? t('checkout_screen_tier_blocked')
+        : undefined,
     icon: StarIcon,
     change: canReset && !blocked ? { tier: includedTier } : null,
     included: tier.value?.price_per_month?.amount === 0,
@@ -140,7 +144,7 @@ function locationsAllowTier(tierCode) {
 }
 
 function amountFor(kind, included = false) {
-  if (included) return t('locationIncluded')
+  if (included) return t('common_location_included')
   const amount = props.lines?.find(line => line.kind === kind)?.amount
   return amount ? money(amount) : ''
 }
@@ -152,7 +156,7 @@ function changeConfiguration(fields) {
 function countryRemovalLabel(location) {
   if (!canChange.value || location.is_included) return
   if (selectedLocationIds.value.includes(location.id))
-    return t('checkoutScreen.removeOption', { option: country(location) })
+    return t('checkout_screen_remove_option', { option: country(location) })
 }
 
 function removeCountry(location) {
@@ -164,7 +168,7 @@ function removeCountry(location) {
 
 <template>
   <CheckoutRow
-    :title="t('actions.' + item.type)"
+    :title="t('cart_action_' + item.type)"
     :detail="periodLabel(plan) || plan?.name || selection.period"
     :icon="CartIcon"
     :amount="amountFor('plan')"
@@ -175,10 +179,10 @@ function removeCountry(location) {
   <CheckoutRow
     v-for="location in locations"
     :key="location.id"
-    :title="t('cartLines.country', { names: country(location) })"
+    :title="t('cart_lines_country', { names: country(location) })"
     :detail="location.city"
     :country-code="location.country_code"
-    :amount="location.is_included ? t('locationIncluded') : undefined"
+    :amount="location.is_included ? t('common_location_included') : undefined"
     :remove-label="countryRemovalLabel(location)"
     :busy="busy"
     @remove="removeCountry(location)"
@@ -193,7 +197,7 @@ function removeCountry(location) {
     :amount="amountFor(row.key, row.included)"
     :remove-label="
       canChange && row.change
-        ? t('checkoutScreen.resetOption', { option: row.title })
+        ? t('checkout_screen_reset_option', { option: row.title })
         : undefined
     "
     :busy="busy"

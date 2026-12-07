@@ -45,9 +45,9 @@ const details = computed(() =>
   <main class="public-page contacts-page">
     <div class="shell">
       <header v-enter-view class="public-heading">
-        <span class="eyebrow"><i></i>{{ t('v2.contacts') }}</span>
-        <h1>{{ t('v2.contactTitle') }}</h1>
-        <p>{{ t('v2.contactIntro') }}</p>
+        <span class="eyebrow"><i></i>{{ t('site_contacts') }}</span>
+        <h1>{{ t('site_contact_title') }}</h1>
+        <p>{{ t('site_contact_intro') }}</p>
       </header>
       <BaseAsyncNotice
         v-if="site.status !== 'ready'"
@@ -63,12 +63,12 @@ const details = computed(() =>
         </section>
         <aside>
           <section v-enter-view v-if="details.length" class="glass">
-            <h2>{{ t('v2.companyDetails') }}</h2>
+            <h2>{{ t('site_company_details') }}</h2>
             <dl>
               <div v-for="[key, value] in details" :key="key">
                 <dt>
                   <SvgIcon :icon="icons[key]" />{{
-                    key === 'phone' ? t('payer.phone') : t('v2.' + key)
+                    key === 'phone' ? t('payer_phone') : t('site_' + key)
                   }}
                 </dt>
                 <dd>
@@ -81,9 +81,11 @@ const details = computed(() =>
             </dl>
           </section>
           <section v-enter-view class="glass">
-            <h2><SvgIcon :icon="InfoIcon" /> {{ t('contactPage.fastest') }}</h2>
+            <h2>
+              <SvgIcon :icon="InfoIcon" /> {{ t('contact_page_fastest') }}
+            </h2>
             <p>
-              {{ t('contactPage.paymentHelp') }}
+              {{ t('contact_page_payment_help') }}
             </p>
           </section>
         </aside>

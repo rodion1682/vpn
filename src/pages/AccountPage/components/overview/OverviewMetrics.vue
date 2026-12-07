@@ -25,7 +25,7 @@ const availableTraffic = computed(() =>
     : new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(
         sub.value.traffic.remaining_bytes / 1024 ** 3,
       ) +
-      (' ' + t('gb')),
+      (' ' + t('common_gb')),
 )
 </script>
 <template>
@@ -33,7 +33,7 @@ const availableTraffic = computed(() =>
     v-enter-view
     v-if="sub"
     class="overview-tiles"
-    :aria-label="t('cab.subscription')"
+    :aria-label="t('account_subscription')"
   >
     <RouterLink
       v-for="key in ['countries', 'devices', 'traffic', 'connect']"
@@ -48,11 +48,11 @@ const availableTraffic = computed(() =>
           width="56"
           height="56"
         />
-        <span>{{ t('cab.' + key) }}</span>
+        <span>{{ t('account_' + key) }}</span>
         <small aria-hidden="true">›</small>
       </div>
       <template v-if="key === 'countries'">
-        <b>{{ t('v2.countryCount', sub.locations?.length ?? 0) }}</b>
+        <b>{{ t('site_country_count', sub.locations?.length ?? 0) }}</b>
         <div class="tile-flags">
           <BaseCountryFlag
             v-for="row in sub.locations?.slice(0, 7)"
@@ -61,26 +61,29 @@ const availableTraffic = computed(() =>
           />
         </div>
         <small class="metric-note compact-detail">{{
-          t('overviewCounts.countrySummary', {
+          t('overview_counts_country_summary', {
             included,
             extra: (sub.locations?.length ?? 0) - included,
           })
         }}</small>
         <small class="metric-note full-detail"
-          >{{ t('overviewCounts.base') }} {{ included }}<br />{{
-            t('overviewCounts.purchased')
+          >{{ t('overview_counts_base') }} {{ included }}<br />{{
+            t('overview_counts_purchased')
           }}
           {{ (sub.locations?.length ?? 0) - included }}</small
         >
       </template>
       <template v-else-if="key === 'devices'">
         <b>{{
-          t('countOf', { current: sub.devices_count, total: sub.device_limit })
+          t('common_count_of', {
+            current: sub.devices_count,
+            total: sub.device_limit,
+          })
         }}</b>
         <div
           v-if="sub.device_limit > 0 && sub.device_limit <= 10"
           class="device-segments"
-          :aria-label="t('devices')"
+          :aria-label="t('common_devices')"
         >
           <i
             v-for="n in sub.device_limit"
@@ -92,7 +95,7 @@ const availableTraffic = computed(() =>
           v-else
           :value="sub.devices_count"
           :max="sub.device_limit"
-          :aria-label="t('devices')"
+          :aria-label="t('common_devices')"
         />
         <small
           v-if="sub.devices_count != null && sub.device_limit != null"
@@ -100,14 +103,14 @@ const availableTraffic = computed(() =>
         >
           <span class="full-detail"
             >{{
-              t('overviewCounts.deviceOccupancy', {
+              t('overview_counts_device_occupancy', {
                 used: sub.devices_count,
                 total: sub.device_limit,
               })
             }}<br
           /></span>
           {{
-            t('overviewCounts.slotsAvailable', {
+            t('overview_counts_slots_available', {
               count: Math.max(0, sub.device_limit - sub.devices_count),
             })
           }}
@@ -121,20 +124,20 @@ const availableTraffic = computed(() =>
           used === null
             ? trafficLabel(sub.traffic_package_gb)
             : used +
-              (' ' + t('overviewCounts.of') + ' ') +
+              (' ' + t('overview_counts_of') + ' ') +
               trafficLabel(sub.traffic_package_gb)
         }}</b>
         <progress
           v-if="sub.traffic?.limit_bytes > 0"
           :value="sub.traffic.used_bytes"
           :max="sub.traffic.limit_bytes"
-          :aria-label="t('traffic')"
+          :aria-label="t('common_traffic')"
         />
         <small v-if="availableTraffic" class="metric-note"
-          >{{ t('cab.available') }} {{ availableTraffic
+          >{{ t('account_available') }} {{ availableTraffic
           }}<span v-if="sub.traffic?.resets_at" class="full-detail"
             ><br />{{
-              t('overviewCounts.trafficReset', {
+              t('overview_counts_traffic_reset', {
                 date: new Date(sub.traffic.resets_at).toLocaleDateString(
                   locale,
                   { day: 'numeric', month: 'long' },
@@ -146,14 +149,18 @@ const availableTraffic = computed(() =>
       </template>
       <template v-else>
         <b class="full-detail">{{
-          sub.status === 'active' ? t('cab.linkActive') : t(sub.status)
+          sub.status === 'active'
+            ? t('account_link_active')
+            : t('common_' + sub.status)
         }}</b>
-        <b class="compact-detail">{{ t(sub.status) }}</b>
+        <b class="compact-detail">{{ t('common_' + sub.status) }}</b>
         <div v-if="sub.status === 'active'" class="client-tags">
           <span>Happ</span>
           <span>Hiddify</span>
         </div>
-        <small class="metric-note">{{ t('overviewCounts.qrAndLink') }}</small>
+        <small class="metric-note">{{
+          t('overview_counts_qr_and_link')
+        }}</small>
       </template>
     </RouterLink>
   </nav>

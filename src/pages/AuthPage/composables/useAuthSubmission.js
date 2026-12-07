@@ -7,8 +7,8 @@ const knownErrors = new Set([
 ])
 
 function authErrorMessage(code, fields) {
-  if (fields.includes('token')) return 'badToken'
-  return knownErrors.has(code) ? code : 'error'
+  if (fields.includes('token')) return 'common_bad_token'
+  return knownErrors.has(code) ? 'common_' + code : 'common_error'
 }
 
 export function useAuthSubmission() {

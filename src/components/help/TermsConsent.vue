@@ -11,7 +11,7 @@ pages.load()
 <template>
   <div class="terms-consent">
     <BaseCheckbox v-model="accepted" name="terms_accepted" required>{{
-      $t('consent.acceptTerms')
+      $t('consent_accept_terms')
     }}</BaseCheckbox>
     <div v-if="pages.links.length">
       <a

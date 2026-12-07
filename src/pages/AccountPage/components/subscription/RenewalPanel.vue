@@ -118,14 +118,16 @@ async function toggle(
   >
     <div class="renewal-head">
       <img src="/art/v2/renew-icon.webp" width="54" height="54" alt="" />
-      <h2>{{ t(sub ? 'cab.autoRenew' : 'balance') }}</h2>
+      <h2>{{ t(sub ? 'account_auto_renew' : 'common_balance') }}</h2>
       <BaseButton
         v-if="sub"
         variant="plain"
         class="renew-switch"
         role="switch"
         :aria-checked="sub.auto_renew"
-        :aria-label="t(sub.auto_renew ? 'cab.disableRenew' : 'cab.enableRenew')"
+        :aria-label="
+          t(sub.auto_renew ? 'account_disable_renew' : 'account_enable_renew')
+        "
         :disabled="busy"
         @click="toggle()"
       >
@@ -133,20 +135,20 @@ async function toggle(
       </BaseButton>
     </div>
     <p v-if="!overview && upcomingCharge" class="renew-explanation">
-      {{ t('renewal.explanation') }}
+      {{ t('renewal_explanation') }}
     </p>
-    <p v-if="sub && !sub.auto_renew">{{ t('cab.disabled') }}</p>
+    <p v-if="sub && !sub.auto_renew">{{ t('account_disabled') }}</p>
     <p
       v-if="!upcomingCharge && isPrice(sub?.renewal_price)"
       class="renew-estimate"
     >
-      {{ t('renewal.estimate', { sum: money(sub.renewal_price) }) }}
+      {{ t('renewal_estimate', { sum: money(sub.renewal_price) }) }}
     </p>
     <fieldset
       v-if="!overview && sub && plans.length"
       class="renew-period-selector"
     >
-      <legend>{{ t('renewal.renewalPeriod') }}</legend>
+      <legend>{{ t('renewal_renewal_period') }}</legend>
       <div>
         <BaseRadio
           v-for="plan in plans"
@@ -164,9 +166,9 @@ async function toggle(
       </div>
     </fieldset>
     <p v-if="overview && upcomingCharge">
-      {{ t('renewal.nextCharge') }}
+      {{ t('renewal_next_charge') }}
       {{
-        new Date(upcomingCharge.at).toLocaleDateString('ru', {
+        new Date(upcomingCharge.at).toLocaleDateString(locale, {
           day: 'numeric',
           month: 'long',
           year: 'numeric',
@@ -176,7 +178,7 @@ async function toggle(
     </p>
     <div v-if="!overview && upcomingCharge" class="funds-row next-debit">
       <span>{{
-        t('renewal.debitOn', {
+        t('renewal_debit_on', {
           date: new Date(upcomingCharge.at).toLocaleDateString(locale, {
             day: 'numeric',
             month: 'long',
@@ -187,14 +189,14 @@ async function toggle(
       <b class="amount">{{ money(upcomingCharge.amount) }}</b>
       <small :class="{ covered: upcomingCharge.covered }">{{
         upcomingCharge.covered
-          ? t('renewal.sufficient')
+          ? t('renewal_sufficient')
           : upcomingCharge.shortfall
-            ? t('funds.shortfall') + ' ' + money(upcomingCharge.shortfall)
+            ? t('funds_shortfall') + ' ' + money(upcomingCharge.shortfall)
             : ''
       }}</small>
     </div>
     <div v-if="overview || !upcomingCharge" class="funds-row">
-      <span>{{ t('balance') }}</span>
+      <span>{{ t('common_balance') }}</span>
       <b v-if="account.balance" class="amount">{{ money(account.balance) }}</b>
       <BaseAsyncValue v-else :state="account.balanceState" />
       <small
@@ -202,30 +204,30 @@ async function toggle(
         :class="{ covered: upcomingCharge.covered }"
         >{{
           upcomingCharge.covered
-            ? t('funds.sufficient')
+            ? t('funds_sufficient')
             : upcomingCharge.shortfall
-              ? t('funds.shortfall') + ' ' + money(upcomingCharge.shortfall)
+              ? t('funds_shortfall') + ' ' + money(upcomingCharge.shortfall)
               : ''
         }}</small
       >
     </div>
     <small v-if="account.balance && account.balanceState !== 'ready'">{{
-      t('lastKnownBalance')
+      t('common_last_known_balance')
     }}</small>
-    <p v-if="failed" role="status">{{ t('error') }}</p>
+    <p v-if="failed" role="status">{{ t('common_error') }}</p>
     <BaseButton
       v-if="overview"
       variant="text"
       class="renew-link"
       to="/account/subscription"
-      >{{ t('renewal.changePeriod') }}</BaseButton
+      >{{ t('renewal_change_period') }}</BaseButton
     >
     <div v-else class="renew-settings-footer">
       <small v-if="upcomingCharge && account.balance"
-        >{{ t('balance') }} · {{ money(account.balance) }}</small
+        >{{ t('common_balance') }} · {{ money(account.balance) }}</small
       >
       <BaseButton variant="text" to="/account/top-ups"
-        >{{ t('cab.addFunds') }} →</BaseButton
+        >{{ t('account_add_funds') }} →</BaseButton
       >
     </div>
   </section>

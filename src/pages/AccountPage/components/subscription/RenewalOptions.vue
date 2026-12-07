@@ -66,7 +66,7 @@ const packages = computed(() =>
       label:
         trafficLabel(row.gb) +
         (row.price_per_month?.amount
-          ? ' · +' + money(row.price_per_month) + t('prices.perMonth')
+          ? ' · +' + money(row.price_per_month) + t('prices_per_month')
           : ''),
     })),
 )
@@ -76,10 +76,10 @@ const selectedLabels = computed(() => {
   return {
     tier: tiers.value.find(row => row.value === tier.value)?.label,
     devices: limits.value.some(row => row.value === devices.value)
-      ? t('cartLines.deviceLimit', { value: devices.value })
+      ? t('cart_lines_device_limit', { value: devices.value })
       : '',
     traffic: packages.value.some(row => row.value === traffic.value)
-      ? t('cartLines.traffic', { value: trafficLabel(traffic.value) })
+      ? t('cart_lines_traffic', { value: trafficLabel(traffic.value) })
       : '',
   }
 })
@@ -142,8 +142,8 @@ function toggle(id) {
 <template>
   <div class="renew-options">
     <header class="limits-heading">
-      <h3>{{ t('cab.renewOptions') }}</h3>
-      <p>{{ t('cab.renewHint') }}</p>
+      <h3>{{ t('account_renew_options') }}</h3>
+      <p>{{ t('account_renew_hint') }}</p>
     </header>
     <BaseAsyncNotice
       v-if="status !== 'ready'"
@@ -153,9 +153,9 @@ function toggle(id) {
     <div v-else class="renew-limits">
       <div v-if="tiers.length" class="renew-row">
         <div>
-          <b>{{ t('tier') }}</b>
+          <b>{{ t('common_tier') }}</b>
         </div>
-        <fieldset class="renew-segments" :aria-label="t('tier')">
+        <fieldset class="renew-segments" :aria-label="t('common_tier')">
           <BaseRadio
             v-for="row in tiers"
             :key="row.value"
@@ -166,16 +166,16 @@ function toggle(id) {
             <b>{{ row.label }}</b>
             <small v-if="row.price">{{
               row.price.amount
-                ? '+' + money(row.price) + t('prices.perMonth')
-                : t('prices.included')
+                ? '+' + money(row.price) + t('prices_per_month')
+                : t('prices_included')
             }}</small>
           </BaseRadio>
         </fieldset>
       </div>
       <div v-if="extras.length" class="renew-row">
         <div>
-          <b>{{ t('cab.countries') }}</b>
-          <small>{{ t('renewalOptions.baseIncluded') }}</small>
+          <b>{{ t('account_countries') }}</b>
+          <small>{{ t('renewal_options_base_included') }}</small>
         </div>
         <div class="renew-countries">
           <BaseButton
@@ -193,10 +193,10 @@ function toggle(id) {
       </div>
       <div v-if="limits.length" class="renew-row">
         <div>
-          <b>{{ t('devices') }}</b>
-          <small>{{ t('renewalOptions.connections') }}</small>
+          <b>{{ t('common_devices') }}</b>
+          <small>{{ t('renewal_options_connections') }}</small>
         </div>
-        <fieldset class="renew-segments" :aria-label="t('devices')">
+        <fieldset class="renew-segments" :aria-label="t('common_devices')">
           <BaseRadio
             v-for="row in limits"
             :key="row.value"
@@ -206,19 +206,19 @@ function toggle(id) {
           >
             <b>{{ row.label }}</b>
             <small v-if="row.price">{{
-              row.price.amount ? '+' + money(row.price) : t('prices.included')
+              row.price.amount ? '+' + money(row.price) : t('prices_included')
             }}</small>
           </BaseRadio>
         </fieldset>
       </div>
       <div v-if="packages.length" class="renew-row">
         <div>
-          <b>{{ t('traffic') }}</b>
-          <small>{{ t('renewalOptions.monthlyVolume') }}</small>
+          <b>{{ t('common_traffic') }}</b>
+          <small>{{ t('renewal_options_monthly_volume') }}</small>
         </div>
         <BaseSelect
           v-model="traffic"
-          :label="t('traffic')"
+          :label="t('common_traffic')"
           :options="packages"
         />
       </div>

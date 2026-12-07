@@ -99,8 +99,8 @@ defineExpose({
         :disabled="$attrs.disabled"
         :aria-label="
           visible
-            ? $t('passwordVisibility.hide')
-            : $t('passwordVisibility.show')
+            ? $t('password_visibility_hide')
+            : $t('password_visibility_show')
         "
         :aria-controls="id || generatedId"
         @click="visible = !visible"

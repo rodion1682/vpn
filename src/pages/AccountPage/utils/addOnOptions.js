@@ -46,7 +46,7 @@ function deviceOptions({ catalog, subscription, t }) {
     .filter(row => row.limit > subscription.device_limit)
     .map(row => ({
       key: row.limit,
-      label: t('ticketDevices', row.limit),
+      label: t('common_ticket_devices', row.limit),
       monthly: row.price_per_month,
       body: { device_limit: row.limit },
     }))

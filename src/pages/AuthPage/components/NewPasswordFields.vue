@@ -12,13 +12,13 @@ const confirmation = defineModel('confirmation', {
 <template>
   <BaseInput
     v-model="password"
-    :label="$t('password')"
+    :label="$t('common_password')"
     name="password"
     type="password"
     autocomplete="new-password"
     required
     pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])\S{8,64}$"
-    :hint="$t('passwordHint')"
+    :hint="$t('common_password_hint')"
     :aria-invalid="invalid.includes('password')"
     :aria-describedby="
       invalid.includes('password') ? 'auth-feedback' : undefined
@@ -26,7 +26,7 @@ const confirmation = defineModel('confirmation', {
   />
   <BaseInput
     v-model="confirmation"
-    :label="$t('repeat')"
+    :label="$t('common_repeat')"
     name="password_confirmation"
     type="password"
     autocomplete="new-password"

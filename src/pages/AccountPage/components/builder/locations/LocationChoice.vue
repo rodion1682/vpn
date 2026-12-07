@@ -42,16 +42,18 @@ const tierNames = computed(() =>
       <span class="location-meta">
         <small class="location-city" :title="row.city">{{ row.city }}</small>
         <span v-if="!row.is_included" class="location-price">{{
-          t('monthlySurcharge', { price: money(row.price_per_month) })
+          t('common_monthly_surcharge', { price: money(row.price_per_month) })
         }}</span>
-        <span v-else class="location-price">{{ t('locationIncluded') }}</span>
+        <span v-else class="location-price">{{
+          t('common_location_included')
+        }}</span>
       </span>
       <small v-if="locked" class="location-tier"
         ><SvgIcon :icon="LockIcon" />
         {{
           tierNames
-            ? t('locationTiers', { tiers: tierNames })
-            : t('locationUnavailable')
+            ? t('common_location_tiers', { tiers: tierNames })
+            : t('common_location_unavailable')
         }}</small
       >
     </span>

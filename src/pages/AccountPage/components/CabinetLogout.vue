@@ -25,7 +25,7 @@ async function signOut() {
 </script>
 <template>
   <BaseButton v-bind="$attrs" :disabled="state === 'loading'" @click="signOut">
-    <slot>{{ t('signOut') }}</slot>
+    <slot>{{ t('common_sign_out') }}</slot>
   </BaseButton>
-  <p v-if="state === 'error'" role="status">{{ t('logoutFailed') }}</p>
+  <p v-if="state === 'error'" role="status">{{ t('common_logout_failed') }}</p>
 </template>

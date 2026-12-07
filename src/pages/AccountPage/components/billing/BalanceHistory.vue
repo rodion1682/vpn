@@ -8,14 +8,14 @@ import HistoryPagination from './HistoryPagination.vue'
 const props = defineProps({ recent: Boolean })
 
 const page = ref(1)
-const { t, money } = useDisplay()
-const labels = {
-  top_up: t('statement.deposit'),
-  purchase: t('guide.buy.tab'),
-  refund: t('statement.refund'),
-  referral_bonus: t('statement.referral'),
-  adjustment: t('statement.adjustment'),
-}
+const { t, money, locale } = useDisplay()
+const labels = computed(() => ({
+  top_up: t('statement_deposit'),
+  purchase: t('guide_buy_tab'),
+  refund: t('statement_refund'),
+  referral_bonus: t('statement_referral'),
+  adjustment: t('statement_adjustment'),
+}))
 const { data, state, retry } = useAccountResource(
   () => '/balance/transactions?page=' + page.value,
 )
@@ -28,15 +28,15 @@ const rows = computed(() => {
 <template>
   <section v-enter-view class="glass account-panel">
     <header class="balance-heading">
-      <h2>{{ recent ? t('statement.recent') : t('statement.title') }}</h2>
+      <h2>{{ recent ? t('statement_recent') : t('statement_title') }}</h2>
       <RouterLink v-if="recent" to="/account/top-ups?view=statement">{{
-        t('statement.all')
+        t('statement_all')
       }}</RouterLink>
     </header>
     <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
     <template v-else>
       <p v-if="!data.data?.length" class="empty-statement">
-        {{ t('statement.empty') }}
+        {{ t('statement_empty') }}
       </p>
       <div v-for="row in rows" :key="row.id" class="key-row">
         <span
@@ -47,14 +47,14 @@ const rows = computed(() => {
         >
         <div class="operation-text">
           <b>{{
-            labels[row.type] || row.description || t('statement.operation')
+            labels[row.type] || row.description || t('statement_operation')
           }}</b>
           <small v-if="row.description && labels[row.type]">{{
             row.description
           }}</small>
         </div>
         <time :datetime="row.created_at">{{
-          new Date(row.created_at).toLocaleDateString('ru', {
+          new Date(row.created_at).toLocaleDateString(locale, {
             day: 'numeric',
             month: 'long',
           })
@@ -65,7 +65,7 @@ const rows = computed(() => {
             }}{{ money(row.amount) }}</strong
           >
           <small v-if="row.balance_after"
-            >{{ t('balance') }} {{ money(row.balance_after) }}</small
+            >{{ t('common_balance') }} {{ money(row.balance_after) }}</small
           >
         </div>
       </div>
@@ -73,7 +73,7 @@ const rows = computed(() => {
         v-if="!recent"
         v-model="page"
         :total-pages="data.meta?.last_page || 1"
-        :label="t('funds.statement')"
+        :label="t('funds_statement')"
       />
     </template>
   </section>

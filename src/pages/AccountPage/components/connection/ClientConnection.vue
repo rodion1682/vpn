@@ -113,7 +113,7 @@ onMounted(() => {
 <template>
   <div class="connect-box">
     <BaseButton v-if="state === 'idle'" variant="primary" @click="load"
-      >{{ t('navApps') }} →</BaseButton
+      >{{ t('common_nav_apps') }} →</BaseButton
     >
     <BaseAsyncNotice
       v-else-if="state !== 'ready'"
@@ -128,8 +128,8 @@ onMounted(() => {
       <header>
         <img src="/art/v2/connect-icon.webp" width="42" height="42" alt="" />
         <div>
-          <h2>{{ t('cab.connect') }}</h2>
-          <small>{{ t('cab.linkActive') }}</small>
+          <h2>{{ t('account_connect') }}</h2>
+          <small>{{ t('account_link_active') }}</small>
         </div>
       </header>
       <template v-for="(app, index) in connection.apps" :key="app.client">
@@ -138,7 +138,7 @@ onMounted(() => {
           :href="app.deep_link"
           :variant="index === 0 ? 'primary' : 'secondary'"
           wide
-          >{{ t('openClient', { name: app.name }) }}</BaseButton
+          >{{ t('common_open_client', { name: app.name }) }}</BaseButton
         >
       </template>
       <BaseButton
@@ -147,14 +147,14 @@ onMounted(() => {
         variant="text"
         @click="copy"
         ><SvgIcon :icon="CopyIcon" />{{
-          t(copied ? 'copied' : 'copyLink')
+          t(copied ? 'common_copied' : 'common_copy_link')
         }}</BaseButton
       >
       <BaseInput
         v-if="manualFallback"
         ref="manual"
         :model-value="connection.subscription_url"
-        :label="t('linkManual')"
+        :label="t('common_link_manual')"
         readonly
       />
     </section>
@@ -165,16 +165,16 @@ onMounted(() => {
           v-enter-view
           class="glass account-panel open-on-phone"
         >
-          <span class="eyebrow"><i></i>{{ t('cab.linkActive') }}</span>
-          <h2>{{ t('connectionHelp.phone') }}</h2>
-          <p>{{ t('connectionHelp.openInstalled') }}</p>
+          <span class="eyebrow"><i></i>{{ t('account_link_active') }}</span>
+          <h2>{{ t('connection_help_phone') }}</h2>
+          <p>{{ t('connection_help_open_installed') }}</p>
           <template v-for="(app, index) in connection.apps" :key="app.client">
             <BaseButton
               v-if="canOpen(app)"
               :variant="index ? 'secondary' : 'primary'"
               :href="app.deep_link"
               wide
-              >{{ t('openClient', { name: app.name }) }}</BaseButton
+              >{{ t('common_open_client', { name: app.name }) }}</BaseButton
             >
           </template>
         </section>
@@ -184,47 +184,49 @@ onMounted(() => {
               :src="connection.qr_code"
               width="232"
               height="232"
-              :alt="t('scan')"
+              :alt="t('common_scan')"
             />
             <BaseButton
               v-if="downloadableQr"
               :href="downloadableQr"
               download="TunnelVPN-QR"
               ><SvgIcon :icon="DownloadIcon" />{{
-                t('connectionHelp.downloadQr')
+                t('connection_help_download_qr')
               }}</BaseButton
             >
           </div>
           <div class="link-details">
             <span class="eyebrow desktop-link"
-              ><i></i>{{ t('cab.linkActive') }}</span
+              ><i></i>{{ t('account_link_active') }}</span
             >
-            <h2 class="desktop-link">{{ t('connectionHelp.scanQr') }}</h2>
+            <h2 class="desktop-link">{{ t('connection_help_scan_qr') }}</h2>
             <p class="desktop-link">
-              {{ t('connectionHelp.scanInstructions') }}
+              {{ t('connection_help_scan_instructions') }}
             </p>
-            <h2 class="phone-link-title">{{ t('connectionHelp.appLink') }}</h2>
+            <h2 class="phone-link-title">
+              {{ t('connection_help_app_link') }}
+            </h2>
             <div class="link-copy">
               <BaseInput
                 ref="manual"
                 :icon="LinkIcon"
-                :label="t('connectionHelp.copyInstead')"
+                :label="t('connection_help_copy_instead')"
                 readonly
                 :model-value="connection.subscription_url"
                 @focus="$event.target.select()"
               />
               <BaseButton
                 variant="primary"
-                :aria-label="t('cab.copyReferral')"
+                :aria-label="t('account_copy_referral')"
                 @click="copy"
               >
                 <SvgIcon :icon="CopyIcon" />
-                <span>{{ t('connectionHelp.copy') }}</span>
+                <span>{{ t('connection_help_copy') }}</span>
               </BaseButton>
             </div>
-            <small v-if="copied" role="status">{{ t('copied') }}</small>
+            <small v-if="copied" role="status">{{ t('common_copied') }}</small>
             <p class="phone-link-title manual-hint">
-              {{ t('connectionHelp.pasteHint') }}
+              {{ t('connection_help_paste_hint') }}
             </p>
             <div class="desktop-link client-actions">
               <template
@@ -235,7 +237,7 @@ onMounted(() => {
                   v-if="canOpen(app)"
                   :href="app.deep_link"
                   :variant="index ? 'secondary' : 'primary'"
-                  >{{ t('openClient', { name: app.name }) }}</BaseButton
+                  >{{ t('common_open_client', { name: app.name }) }}</BaseButton
                 >
               </template>
             </div>
@@ -246,10 +248,10 @@ onMounted(() => {
           v-enter-view
           class="glass account-panel phone-qr"
         >
-          <h2>{{ t('connectionHelp.otherDevice') }}</h2>
+          <h2>{{ t('connection_help_other_device') }}</h2>
           <img
             :src="connection.qr_code"
-            :alt="t('scan')"
+            :alt="t('common_scan')"
             width="200"
             height="200"
           />
@@ -259,38 +261,38 @@ onMounted(() => {
             download="TunnelVPN-QR"
             wide
             ><SvgIcon :icon="DownloadIcon" />{{
-              t('connectionHelp.downloadQr')
+              t('connection_help_download_qr')
             }}</BaseButton
           >
         </section>
         <section v-enter-view class="glass account-panel reset-link">
           <header class="reset-title">
             <img src="/art/v2/reset-key.webp" width="54" height="54" alt="" />
-            <h2>{{ t('connectionHelp.reissue') }}</h2>
+            <h2>{{ t('connection_help_reissue') }}</h2>
           </header>
-          <p>{{ t('cab.resetHint') }}</p>
+          <p>{{ t('account_reset_hint') }}</p>
           <template v-if="resetState === 'confirm' || resetState === 'loading'">
             <BaseButton :disabled="resetState === 'loading'" @click="reset">{{
-              t('cab.confirmReset')
+              t('account_confirm_reset')
             }}</BaseButton>
             <BaseButton
               :disabled="resetState === 'loading'"
               @click="resetState = 'idle'"
-              >{{ t('cab.cancel') }}</BaseButton
+              >{{ t('account_cancel') }}</BaseButton
             >
           </template>
           <BaseButton v-else @click="resetState = 'confirm'">{{
-            t('cab.resetLink')
+            t('account_reset_link')
           }}</BaseButton>
           <p
             v-if="resetState === 'ready' || resetState === 'error'"
             role="status"
           >
-            {{ t(resetState === 'ready' ? 'cab.saved' : 'error') }}
+            {{ t(resetState === 'ready' ? 'account_saved' : 'common_error') }}
           </p>
         </section>
         <section v-enter-view class="glass account-panel connection-apps">
-          <h2>{{ t('cab.appsGuide') }}</h2>
+          <h2>{{ t('account_apps_guide') }}</h2>
           <div class="filter-links">
             <BaseButton
               v-for="name in platforms"
@@ -307,7 +309,7 @@ onMounted(() => {
           <div class="instructions-body">
             <div class="connection-clients">
               <p class="client-caption">
-                {{ t('connectionHelp.downloadFor') }}
+                {{ t('connection_help_download_for') }}
                 {{ platformInfo[platform]?.name || platform }}
               </p>
               <article
@@ -333,7 +335,7 @@ onMounted(() => {
             <div class="platform-instructions">
               <p v-if="platform" class="client-caption">
                 {{
-                  t('connectionHelp.instructionsFor', {
+                  t('connection_help_instructions_for', {
                     platform: platformInfo[platform]
                       ? t(platformInfo[platform].devicesKey)
                       : platform,
@@ -344,7 +346,7 @@ onMounted(() => {
             </div>
           </div>
           <RouterLink to="/how-it-works#guide-connect"
-            >{{ t('v2.fullGuide') }} →</RouterLink
+            >{{ t('site_full_guide') }} →</RouterLink
           >
         </section>
       </div>

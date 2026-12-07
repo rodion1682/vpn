@@ -5,26 +5,26 @@ import BaseInput from '@/components/base/BaseInput.vue'
 import { useDisplay } from '@/composables/useDisplay'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CopyIcon, LinkIcon, TagIcon } from '@/components/icons'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useAccountResource } from '@/composables/useAccountResource'
 
 function displayDate(value) {
-  return new Date(value).toLocaleDateString('ru', {
+  return new Date(value).toLocaleDateString(locale.value, {
     day: 'numeric',
     month: 'long',
   })
 }
 
-const { t, money } = useDisplay()
+const { t, money, locale } = useDisplay()
 const copied = ref('')
 const codeInput = ref(null)
 const linkInput = ref(null)
 const { data, state, retry } = useAccountResource('/referral')
-const rewardLabels = {
-  pending: t('referralsPage.pending'),
-  credited: t('referralsPage.credited'),
-  cancelled: t('referralsPage.cancelled'),
-}
+const rewardLabels = computed(() => ({
+  pending: t('referrals_page_pending'),
+  credited: t('referrals_page_credited'),
+  cancelled: t('referrals_page_cancelled'),
+}))
 
 async function copy(key) {
   try {
@@ -45,29 +45,29 @@ async function copy(key) {
         <img src="/art/v2/gift.webp" alt="" width="230" height="230" />
         <h2 v-if="data.reward_per_friend">
           {{ money(data.reward_per_friend) }}
-          {{ t('referralsPage.perFriend') }}
-          <em>{{ t('referralsPage.invitedFriend') }}</em>
+          {{ t('referrals_page_per_friend') }}
+          <em>{{ t('referrals_page_invited_friend') }}</em>
         </h2>
-        <h2 v-else>{{ t('cab.invite') }}</h2>
+        <h2 v-else>{{ t('account_invite') }}</h2>
         <p>
-          {{ t('referralsPage.howItWorks') }}
+          {{ t('referrals_page_how_it_works') }}
         </p>
         <div v-if="data.link" class="copy-field">
           <BaseInput
             ref="linkInput"
             :icon="LinkIcon"
-            :label="t('cab.inviteLink')"
+            :label="t('account_invite_link')"
             :model-value="data.link"
             readonly
           />
           <BaseButton
             variant="primary"
-            :aria-label="t('cab.copyReferral')"
+            :aria-label="t('account_copy_referral')"
             @click="copy('link')"
           >
             <SvgIcon :icon="CopyIcon" />
             <span>{{
-              copied === 'link' ? t('copied') : t('connectionHelp.copy')
+              copied === 'link' ? t('common_copied') : t('connection_help_copy')
             }}</span>
           </BaseButton>
         </div>
@@ -75,26 +75,26 @@ async function copy(key) {
           <BaseInput
             ref="codeInput"
             :icon="TagIcon"
-            :label="t('referralsPage.orCode')"
+            :label="t('referrals_page_or_code')"
             :model-value="data.code"
             readonly
           />
           <BaseButton
-            :aria-label="t('referralsPage.copyCode')"
+            :aria-label="t('referrals_page_copy_code')"
             @click="copy('code')"
           >
             <SvgIcon :icon="CopyIcon" />
             <span>{{
-              copied === 'code' ? t('copied') : t('connectionHelp.copy')
+              copied === 'code' ? t('common_copied') : t('connection_help_copy')
             }}</span>
           </BaseButton>
         </div>
         <span v-if="copied" role="status" class="sr-only">{{
-          t('copied')
+          t('common_copied')
         }}</span>
       </section>
       <section v-enter-view class="glass account-panel referral-statistics">
-        <h2>{{ t('referralsPage.statistics') }}</h2>
+        <h2>{{ t('referrals_page_statistics') }}</h2>
         <article
           v-for="[label, value, art] in [
             ['invited', data.invited_count, 'person-icon'],
@@ -111,24 +111,26 @@ async function copy(key) {
             alt=""
           />
           <small>{{
-            label === 'bonus' ? t('referralsPage.total') : t('cab.' + label)
+            label === 'bonus'
+              ? t('referrals_page_total')
+              : t('account_' + label)
           }}</small>
           <strong>{{ value }}</strong>
         </article>
         <p class="reward-explainer">
-          {{ t('referralsPage.refundHelp') }}
+          {{ t('referrals_page_refund_help') }}
         </p>
       </section>
     </div>
     <section v-enter-view class="glass account-panel friends-panel">
-      <h2>{{ t('referralsPage.friends') }}</h2>
-      <p v-if="!data.rewards.length">{{ t('cab.noRewards') }}</p>
+      <h2>{{ t('referrals_page_friends') }}</h2>
+      <p v-if="!data.rewards.length">{{ t('account_no_rewards') }}</p>
       <div v-if="data.rewards.length" class="reward-table">
         <div class="reward-row reward-head">
-          <span>{{ t('referralsPage.friend') }}</span>
-          <span>{{ t('referralsPage.registered') }}</span>
-          <span>{{ t('referralsPage.bonusStatus') }}</span>
-          <span>{{ t('referralsPage.bonus') }}</span>
+          <span>{{ t('referrals_page_friend') }}</span>
+          <span>{{ t('referrals_page_registered') }}</span>
+          <span>{{ t('referrals_page_bonus_status') }}</span>
+          <span>{{ t('referrals_page_bonus') }}</span>
         </div>
         <article class="reward-row" v-for="row in data.rewards" :key="row.id">
           <span class="reward-friend"

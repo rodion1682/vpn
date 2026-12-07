@@ -45,10 +45,10 @@ function open(event) {
 <template>
   <section v-enter-view class="delete-account glass account-panel">
     <div>
-      <h2>{{ t('profileForms.deletion') }}</h2>
-      <p>{{ t('cab.deleteWarning') }}</p>
+      <h2>{{ t('profile_forms_deletion') }}</h2>
+      <p>{{ t('account_delete_warning') }}</p>
     </div>
-    <BaseButton @click="open">{{ t('cab.deleteAccount') }}</BaseButton>
+    <BaseButton @click="open">{{ t('account_delete_account') }}</BaseButton>
     <dialog
       v-dismiss-on-backdrop="!busy"
       ref="dialog"
@@ -58,27 +58,29 @@ function open(event) {
       @cancel="busy && $event.preventDefault()"
     >
       <header class="delete-heading">
-        <h2 id="delete-title">{{ t('cab.confirmDelete') }}</h2>
+        <h2 id="delete-title">{{ t('account_confirm_delete') }}</h2>
         <BaseButton
           variant="plain"
           class="delete-close"
-          :aria-label="t('cab.close')"
+          :aria-label="t('account_close')"
           :disabled="busy"
           @click="dialog.close()"
           ><SvgIcon :icon="CloseIcon"
         /></BaseButton>
       </header>
-      <p id="delete-description">{{ t('cab.deleteWarning') }}</p>
-      <p v-if="failed" role="status">{{ t('error') }}</p>
+      <p id="delete-description">{{ t('account_delete_warning') }}</p>
+      <p v-if="failed" role="status">{{ t('common_error') }}</p>
       <div class="remove-actions">
         <BaseButton autofocus :disabled="busy" @click="dialog.close()">{{
-          t('cab.cancel')
+          t('account_cancel')
         }}</BaseButton>
         <BaseButton
           class="remove-button"
           :disabled="busy"
           @click="removeAccount"
-          ><SvgIcon :icon="TrashIcon" />{{ t('cab.deleteAccount') }}</BaseButton
+          ><SvgIcon :icon="TrashIcon" />{{
+            t('account_delete_account')
+          }}</BaseButton
         >
       </div>
     </dialog>

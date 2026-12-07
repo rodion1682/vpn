@@ -18,7 +18,7 @@ import AccountCountries from './components/subscription/AccountCountries.vue'
 
 const props = defineProps({ section: { type: String, required: true } })
 
-const { t } = useDisplay()
+const { t, locale } = useDisplay()
 const account = useAccountStore()
 
 const key = computed(() =>
@@ -27,19 +27,19 @@ const key = computed(() =>
 const subtitle = computed(() => {
   const { subscription, user } = account
   if (props.section === 'connect' && subscription?.device_limit) {
-    return t('cabinetPage.deviceLink', { limit: subscription.device_limit })
+    return t('cabinet_page_device_link', { limit: subscription.device_limit })
   }
   if (props.section === 'subscription' && subscription?.expires_at) {
     return subscriptionSubtitle(subscription)
   }
   if (props.section === 'profile' && user) return profileSubtitle(user)
-  return t('cab.' + key.value + 'Hint')
+  return t('account_' + key.value + '_hint')
 })
 
 const purchaseCompleted = window.history.state?.purchaseCompleted === true
 
 function formatDate(value) {
-  return new Date(value).toLocaleDateString('ru', {
+  return new Date(value).toLocaleDateString(locale.value, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -49,14 +49,14 @@ function formatDate(value) {
 function subscriptionSubtitle(subscription) {
   const { tier, status, expires_at, days_left } = subscription
   const plan = tier && tier[0].toUpperCase() + tier.slice(1)
-  const expiry = t('cabinetPage.subscriptionEnds', {
-    status: t(status),
+  const expiry = t('cabinet_page_subscription_ends', {
+    status: t('common_' + status),
     date: formatDate(expires_at),
   })
   const remaining =
     days_left != null &&
-    t('cabinetPage.remaining', {
-      days: t('cab.days', days_left),
+    t('cabinet_page_remaining', {
+      days: t('account_days', days_left),
     })
   return [plan, expiry, remaining].filter(Boolean).join(' · ')
 }
@@ -66,7 +66,7 @@ function profileSubtitle(user) {
     [user.first_name, user.last_name].filter(Boolean).join(' ') || user.name
   const joined =
     user.created_at &&
-    t('cabinetPage.memberSince', { date: formatDate(user.created_at) })
+    t('cabinet_page_member_since', { date: formatDate(user.created_at) })
   return [name, user.email, joined].filter(Boolean).join(' · ')
 }
 </script>
@@ -76,14 +76,14 @@ function profileSubtitle(user) {
     role="status"
     class="notice"
   >
-    {{ t('cabinetPage.purchaseSuccess') }}
+    {{ t('cabinet_page_purchase_success') }}
   </p>
   <header v-enter-view class="cabinet-title">
-    <h1>{{ t('cab.' + key) }}</h1>
+    <h1>{{ t('account_' + key) }}</h1>
     <p>{{ subtitle }}</p>
     <CabinetLogout v-if="section === 'profile'" class="profile-logout"
       ><SvgIcon :icon="LogoutIcon" />{{
-        t('cabinetPage.logout')
+        t('cabinet_page_logout')
       }}</CabinetLogout
     >
   </header>
@@ -103,9 +103,9 @@ function profileSubtitle(user) {
     class="glass account-panel empty-sub"
   >
     <img src="/art/v2/step-payment.webp" width="84" height="84" alt="" />
-    <h2>{{ t('noSub') }}</h2>
+    <h2>{{ t('common_no_sub') }}</h2>
     <BaseButton variant="primary" to="/account/buy">{{
-      t('v2.buy')
+      t('site_buy')
     }}</BaseButton>
   </section>
   <AccountDevices v-else-if="section === 'devices'" />
@@ -113,7 +113,7 @@ function profileSubtitle(user) {
   <AccountSubscription v-else-if="section === 'subscription'" />
   <div v-else-if="section === 'connect'">
     <ClientConnection v-if="account.subscription.status === 'active'" open />
-    <p v-else>{{ t(account.subscription.status) }}</p>
+    <p v-else>{{ t('common_' + account.subscription.status) }}</p>
   </div>
   <AccountCountries v-else-if="section === 'countries'" />
 </template>

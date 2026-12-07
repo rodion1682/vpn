@@ -13,7 +13,7 @@ const props = defineProps({
   fields: { type: Array, default: () => [] },
 })
 
-const { t } = useDisplay()
+const { t, locale } = useDisplay()
 const { user } = storeToRefs(useAccountStore())
 const firstName = ref('')
 const lastName = ref('')
@@ -32,7 +32,7 @@ function submit() {
     name: [firstName.value, lastName.value].join(' '),
     first_name: firstName.value,
     last_name: lastName.value,
-    locale: 'ru',
+    locale: user.value?.locale ?? locale.value,
   })
 }
 </script>
@@ -40,7 +40,7 @@ function submit() {
   <form v-enter-view class="glass account-panel" @submit.prevent="submit">
     <h2 class="personal-heading">
       <img src="/art/v2/person-icon.webp" width="48" height="48" alt="" />{{
-        t('cab.personal')
+        t('account_personal')
       }}
     </h2>
     <div class="profile-names">
@@ -53,7 +53,7 @@ function submit() {
         "
         :aria-invalid="fields.includes('first_name') || fields.includes('name')"
         required
-        :label="t('payer.first_name')"
+        :label="t('payer_first_name')"
         autocomplete="given-name"
         :maxlength="Math.max(0, 63 - lastName.length)"
       />
@@ -66,13 +66,13 @@ function submit() {
         "
         :aria-invalid="fields.includes('last_name') || fields.includes('name')"
         required
-        :label="t('payer.last_name')"
+        :label="t('payer_last_name')"
         autocomplete="family-name"
         :maxlength="Math.max(0, 63 - firstName.length)"
       />
     </div>
     <BaseButton type="submit" variant="primary" :disabled="busy">{{
-      t('save')
+      t('common_save')
     }}</BaseButton>
     <p v-if="feedback" id="profile-personal-feedback" role="status">
       {{ t(feedback) }}

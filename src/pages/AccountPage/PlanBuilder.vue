@@ -22,8 +22,8 @@ const store = useBuilder()
   >
     <div class="shell">
       <header v-enter-view class="cabinet-title">
-        <h1 id="builder-title">{{ t('v2.buy') }}</h1>
-        <p>{{ t('builderIntro') }}</p>
+        <h1 id="builder-title">{{ t('site_buy') }}</h1>
+        <p>{{ t('common_builder_intro') }}</p>
       </header>
       <div class="builder-grid">
         <div class="builder-options">
@@ -34,8 +34,8 @@ const store = useBuilder()
             <LimitOptions
               id="devices"
               v-model="store.choice.device_limit"
-              :title="t('devices')"
-              :hint="t('devicesHelp')"
+              :title="t('common_devices')"
+              :hint="t('common_devices_help')"
               :step="4"
               :options="store.options.device_limits"
               value-key="limit"
@@ -45,14 +45,14 @@ const store = useBuilder()
             <LimitOptions
               id="traffic"
               v-model="store.choice.traffic_gb"
-              :title="t('traffic')"
-              :hint="t('monthTraffic')"
+              :title="t('common_traffic')"
+              :hint="t('common_month_traffic')"
               :step="5"
               :options="store.options.traffic_packages"
               value-key="gb"
               :state="store.sections.options"
               @retry="store.reload"
-              :unit="t('gb')"
+              :unit="t('common_gb')"
             >
               <CustomTrafficInput />
             </LimitOptions>
@@ -63,7 +63,7 @@ const store = useBuilder()
           <div class="glass info-card">
             <SvgIcon :icon="InfoIcon" />
             <p>
-              {{ t('builderHelp.activation') }}
+              {{ t('builder_help_activation') }}
             </p>
           </div>
         </aside>

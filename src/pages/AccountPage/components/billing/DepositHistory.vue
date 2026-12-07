@@ -13,7 +13,7 @@ import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import InvoiceDownload from './InvoiceDownload.vue'
 
-const { t, money } = useDisplay()
+const { t, money, locale } = useDisplay()
 const page = ref(1)
 const filters = ref({
   status: '',
@@ -25,26 +25,32 @@ const filters = ref({
   sort_by: 'date_desc',
 })
 const applied = ref({})
-const statuses = [
-  { value: '', label: t('deposits.allStatuses') },
-  { value: 'pending', label: t('deposits.pending') },
-  { value: 'paid', label: t('deposits.paid') },
-  { value: 'failed', label: t('deposits.failed') },
-  { value: 'expired', label: t('deposits.expired') },
-]
-const sortOptions = [
-  { value: 'date_desc', label: t('deposits.newest') },
-  { value: 'date_asc', label: t('deposits.oldest') },
-  { value: 'amount_desc', label: t('deposits.amountDescending') },
-  { value: 'amount_asc', label: t('deposits.amountAscending') },
-]
-const paymentLabels = { card: t('deposits.card'), sbp: t('deposits.sbp') }
-const dateTime = new Intl.DateTimeFormat('ru', {
-  day: 'numeric',
-  month: 'long',
-  hour: '2-digit',
-  minute: '2-digit',
-})
+const statuses = computed(() => [
+  { value: '', label: t('deposits_all_statuses') },
+  { value: 'pending', label: t('deposits_pending') },
+  { value: 'paid', label: t('deposits_paid') },
+  { value: 'failed', label: t('deposits_failed') },
+  { value: 'expired', label: t('deposits_expired') },
+])
+const sortOptions = computed(() => [
+  { value: 'date_desc', label: t('deposits_newest') },
+  { value: 'date_asc', label: t('deposits_oldest') },
+  { value: 'amount_desc', label: t('deposits_amount_descending') },
+  { value: 'amount_asc', label: t('deposits_amount_ascending') },
+])
+const paymentLabels = computed(() => ({
+  card: t('deposits_card'),
+  sbp: t('deposits_sbp'),
+}))
+const dateTime = computed(
+  () =>
+    new Intl.DateTimeFormat(locale.value, {
+      day: 'numeric',
+      month: 'long',
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+)
 
 const invalidAmountRange = computed(() => {
   const { amount_min, amount_max } = filters.value
@@ -84,7 +90,7 @@ const { state, data, retry } = useAccountResource(endpoint)
 </script>
 <template>
   <section v-enter-view class="glass account-panel">
-    <h2>{{ t('deposits.history') }}</h2>
+    <h2>{{ t('deposits_history') }}</h2>
     <form
       v-if="apiFeatures.depositHistory"
       class="history-filters"
@@ -92,21 +98,21 @@ const { state, data, retry } = useAccountResource(endpoint)
     >
       <BaseSelect
         v-model="filters.status"
-        :label="t('deposits.status')"
+        :label="t('deposits_status')"
         :options="statuses"
       />
       <BaseInput
         v-model.trim="filters.transaction_id"
-        :label="t('deposits.transactionId')"
+        :label="t('deposits_transaction_id')"
         maxlength="255"
       />
       <BaseAmountInput
         v-model="filters.amount_min"
-        :label="t('deposits.amountMin')"
+        :label="t('deposits_amount_min')"
       />
       <BaseAmountInput
         v-model="filters.amount_max"
-        :label="t('deposits.amountMax')"
+        :label="t('deposits_amount_max')"
         :aria-invalid="invalidAmountRange"
         :aria-describedby="
           invalidAmountRange ? 'deposit-amount-range' : undefined
@@ -114,50 +120,50 @@ const { state, data, retry } = useAccountResource(endpoint)
       />
       <BaseInput
         v-model="filters.date_from"
-        :label="t('deposits.dateFrom')"
+        :label="t('deposits_date_from')"
         type="date"
         :max="filters.date_to || undefined"
       />
       <BaseInput
         v-model="filters.date_to"
-        :label="t('deposits.dateTo')"
+        :label="t('deposits_date_to')"
         type="date"
         :min="filters.date_from || undefined"
       />
       <BaseSelect
         v-model="filters.sort_by"
-        :label="t('deposits.sort')"
+        :label="t('deposits_sort')"
         :options="sortOptions"
       />
       <BaseButton type="submit" :disabled="invalidAmountRange">{{
-        t('promo.apply')
+        t('promo_apply')
       }}</BaseButton>
       <small v-if="invalidAmountRange" id="deposit-amount-range" role="status">
-        {{ t('deposits.invalidAmountRange') }}
+        {{ t('deposits_invalid_amount_range') }}
       </small>
     </form>
     <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
     <template v-else>
-      <p v-if="!data.data.length">{{ t('deposits.empty') }}</p>
+      <p v-if="!data.data.length">{{ t('deposits_empty') }}</p>
       <table v-if="data.data.length" class="deposit-list">
         <thead>
           <tr>
             <th v-if="apiFeatures.depositHistory" scope="col">
-              {{ t('deposits.number') }}
+              {{ t('deposits_number') }}
             </th>
-            <th scope="col">{{ t('deposits.date') }}</th>
-            <th scope="col">{{ t('cab.amount') }}</th>
-            <th scope="col">{{ t('currency') }}</th>
+            <th scope="col">{{ t('deposits_date') }}</th>
+            <th scope="col">{{ t('account_amount') }}</th>
+            <th scope="col">{{ t('common_currency') }}</th>
             <template v-if="apiFeatures.depositHistory">
-              <th scope="col">{{ t('deposits.method') }}</th>
-              <th scope="col">{{ t('deposits.status') }}</th>
+              <th scope="col">{{ t('deposits_method') }}</th>
+              <th scope="col">{{ t('deposits_status') }}</th>
             </template>
-            <th v-else scope="col">{{ t('statement.operation') }}</th>
+            <th v-else scope="col">{{ t('statement_operation') }}</th>
             <th
               v-if="apiFeatures.depositHistory && apiFeatures.invoices"
               scope="col"
             >
-              {{ t('deposits.invoice') }}
+              {{ t('deposits_invoice') }}
             </th>
           </tr>
         </thead>
@@ -165,24 +171,26 @@ const { state, data, retry } = useAccountResource(endpoint)
           <tr v-for="row in data.data" :key="row.id">
             <td
               v-if="apiFeatures.depositHistory"
-              :data-label="t('deposits.number')"
+              :data-label="t('deposits_number')"
             >
               <b>{{ row.order_nr || row.transaction_id || '—' }}</b>
               <small v-if="row.order_nr && row.transaction_id">
-                {{ t('deposits.transactionId') }} {{ row.transaction_id }}
+                {{ t('deposits_transaction_id') }} {{ row.transaction_id }}
               </small>
             </td>
-            <td :data-label="t('deposits.date')">
+            <td :data-label="t('deposits_date')">
               <time :datetime="row.created_at">{{
                 dateTime.format(new Date(row.created_at))
               }}</time>
             </td>
-            <td :data-label="t('cab.amount')">
+            <td :data-label="t('account_amount')">
               <strong>{{ money(row.amount) }}</strong>
             </td>
-            <td :data-label="t('currency')">{{ row.amount.currency }}</td>
+            <td :data-label="t('common_currency')">
+              {{ row.amount.currency }}
+            </td>
             <template v-if="apiFeatures.depositHistory">
-              <td :data-label="t('deposits.method')">
+              <td :data-label="t('deposits_method')">
                 <span class="deposit-method"
                   ><SvgIcon
                     v-if="paymentLabels[row.payment_method]"
@@ -196,19 +204,19 @@ const { state, data, retry } = useAccountResource(endpoint)
                   }}</span
                 >
               </td>
-              <td :data-label="t('deposits.status')">
+              <td :data-label="t('deposits_status')">
                 <span class="deposit-status" :class="row.status">{{
                   statuses.find(s => s.value === row.status)?.label ||
                   row.status
                 }}</span>
               </td>
             </template>
-            <td v-else :data-label="t('statement.operation')">
-              {{ row.description || t('statement.deposit') }}
+            <td v-else :data-label="t('statement_operation')">
+              {{ row.description || t('statement_deposit') }}
             </td>
             <td
               v-if="apiFeatures.depositHistory && apiFeatures.invoices"
-              :data-label="t('deposits.invoice')"
+              :data-label="t('deposits_invoice')"
             >
               <InvoiceDownload
                 v-if="row.status === 'paid'"
@@ -223,7 +231,7 @@ const { state, data, retry } = useAccountResource(endpoint)
       <HistoryPagination
         v-model="page"
         :total-pages="data.meta.last_page"
-        :label="t('deposits.history')"
+        :label="t('deposits_history')"
       />
     </template>
   </section>

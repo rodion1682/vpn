@@ -31,21 +31,21 @@ export function useCheckoutPurchase(checkout, promo, currencyStore) {
     const cart = await checkout.request('/cart', {
       currency: selection.currency,
     })
-    if (!selectionIsCurrent(selection)) return 'changed'
+    if (!selectionIsCurrent(selection)) return 'common_changed'
     if (cartChanged(cart, expectedCart)) {
       checkout.acceptCart(cart, selection.currency)
-      return 'changed'
+      return 'common_changed'
     }
     if (
       selection.promoCode &&
       (await promoQuoteChanged(cart.items, selection))
     ) {
       promo.retryPromo()
-      return 'changed'
+      return 'common_changed'
     }
     if (!cart.items.length) {
       checkout.acceptCart(cart, selection.currency)
-      return 'cart_empty'
+      return 'common_cart_empty'
     }
 
     const intent = saveNewIntent(cart, selection)
@@ -56,14 +56,14 @@ export function useCheckoutPurchase(checkout, promo, currencyStore) {
     if (Date.now() - intent.created >= intentLifetime) {
       discardIntent(intent)
       checkout.reload()
-      return 'orderExpired'
+      return 'common_order_expired'
     }
 
     const cart = await checkout.request('/cart', { currency: intent.currency })
     if (cartChanged(cart, intent.cart)) {
       checkout.acceptCart(cart, intent.currency)
       discardIntent(intent)
-      return 'changed'
+      return 'common_changed'
     }
 
     await placeOrder(intent)

@@ -21,19 +21,19 @@ const countries = computed(
     <div class="shell">
       <div v-enter-view class="hero-copy">
         <span class="eyebrow"
-          ><i></i><span class="wide-copy">{{ t('v2.heroTag') }}</span
-          ><span class="short-copy">{{ t('v2.heroTagShort') }}</span></span
+          ><i></i><span class="wide-copy">{{ t('home_hero_tag') }}</span
+          ><span class="short-copy">{{ t('home_hero_short_tag') }}</span></span
         >
         <h1>
-          {{ t('headline') }} <span>{{ t('headlineEnd') }}</span>
+          {{ t('common_headline') }} <span>{{ t('common_headline_end') }}</span>
         </h1>
-        <p class="wide-copy">{{ t('v2.heroIntro') }}</p>
-        <p class="short-copy">{{ t('v2.heroIntroShort') }}</p>
+        <p class="wide-copy">{{ t('home_hero_intro') }}</p>
+        <p class="short-copy">{{ t('site_hero_intro_short') }}</p>
         <div class="actions">
           <BaseButton to="/account/buy" variant="primary"
-            >{{ t('v2.buy') }} <SvgIcon :icon="ArrowRightIcon"
+            >{{ t('site_buy') }} <SvgIcon :icon="ArrowRightIcon"
           /></BaseButton>
-          <BaseButton to="/how-it-works">{{ t('v2.guide') }}</BaseButton>
+          <BaseButton to="/how-it-works">{{ t('site_guide') }}</BaseButton>
         </div>
       </div>
       <div v-enter-view class="feature-stats">
@@ -43,8 +43,8 @@ const countries = computed(
             ><b
               ><BaseAsyncValue
                 :state="store.sections.locations"
-                :value="t('v2.countryCount', countries)" /></b
-            ><small>{{ t('countryCount') }}</small></span
+                :value="t('site_country_count', countries)" /></b
+            ><small>{{ t('common_country_count') }}</small></span
           >
         </div>
         <div>
@@ -54,7 +54,7 @@ const countries = computed(
               ><BaseAsyncValue
                 :state="store.sections.options"
                 :value="store.selectedTier?.name" /></b
-            ><small>{{ t('tier') }}</small></span
+            ><small>{{ t('common_tier') }}</small></span
           >
         </div>
         <div>
@@ -63,8 +63,8 @@ const countries = computed(
             ><b
               ><BaseAsyncValue
                 :state="appState"
-                :value="platforms + ' · ' + t('platforms')" /></b
-            ><small>Happ {{ t('v2.and') }} Hiddify</small></span
+                :value="platforms + ' · ' + t('common_platforms')" /></b
+            ><small>Happ {{ t('site_and') }} Hiddify</small></span
           >
         </div>
       </div>

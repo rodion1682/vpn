@@ -16,13 +16,13 @@ const site = useSiteSettings()
       alt=""
     />
     <div>
-      <h2>{{ t('v2.questions') }}</h2>
-      <p class="desktop-hint">{{ t('v2.contactHint') }}</p>
-      <p class="mobile-hint">{{ t('v2.contactShort') }}</p>
+      <h2>{{ t('site_questions') }}</h2>
+      <p class="desktop-hint">{{ t('site_contact_hint') }}</p>
+      <p class="mobile-hint">{{ t('site_contact_short') }}</p>
     </div>
     <div class="contact-action">
       <BaseButton to="/contacts" variant="primary"
-        >{{ t('v2.contact') }} →</BaseButton
+        >{{ t('site_contact') }} →</BaseButton
       >
       <a v-if="site.supportEmail" :href="'mailto:' + site.supportEmail">{{
         site.supportEmail

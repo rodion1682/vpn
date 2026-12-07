@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 </script>
 <template>
-  <BasePagePanel :title="t('missing')">
-    <BaseButton to="/">{{ t('home') }}</BaseButton>
+  <BasePagePanel :title="t('common_missing')">
+    <BaseButton to="/">{{ t('common_home') }}</BaseButton>
   </BasePagePanel>
 </template>
