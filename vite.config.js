@@ -5,13 +5,17 @@ import ru from './src/locales/ru.json'
 import tailwind from '@tailwindcss/vite'
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), 'VPN_')
-  const proxy = {
-    '/api/v1': {
-      target: env.VPN_API_ORIGIN || 'https://vpn-api.mightysolutions.biz',
-      changeOrigin: true,
-    },
-  }
+  const env = loadEnv(mode, process.cwd(), ['VITE_', 'VPN_'])
+  const apiBase = (env.VITE_API_BASE || env.VITE_API)?.replace(/\/$/, '')
+  const target = env.VPN_API_ORIGIN || env.VITE_PROXY_TARGET
+
+  if (!apiBase) throw new Error('Set VITE_API in the environment')
+
+  const useProxy =
+    target && apiBase.startsWith('/') && !apiBase.startsWith('//')
+  const proxy = useProxy
+    ? { [apiBase]: { target, changeOrigin: true } }
+    : undefined
 
   return {
     resolve: {

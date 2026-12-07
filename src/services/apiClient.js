@@ -1,6 +1,8 @@
 import { sessionToken, setSession } from '@/storage/apiSession'
 
-const base = (import.meta.env.VITE_API_BASE || '/api/v1').replace(/\/$/, '')
+const base = (
+  import.meta.env.VITE_API_BASE || import.meta.env.VITE_API
+).replace(/\/$/, '')
 
 export class ApiError extends Error {
   constructor(status, payload) {
