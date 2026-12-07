@@ -104,15 +104,23 @@ export const router = createRouter({
   },
 })
 
+function requireSession(to) {
+  if (to.meta.auth && !sessionToken())
+    return { name: 'login', query: { next: to.fullPath } }
+}
+
 router.beforeEach(to => {
+  const redirect = requireSession(to)
+  if (redirect) return redirect
+
   if (to.name === 'home' && typeof to.query.ref === 'string') {
     sessionStorage.setItem('tunnel.referral', to.query.ref.slice(0, 32))
   }
-  if (to.meta.auth && !sessionToken())
-    return { name: 'login', query: { next: to.fullPath } }
   if (to.name === 'account' && to.query.connect === '1')
     return { name: 'account-connect', replace: true }
 })
+
+router.beforeResolve(requireSession)
 
 export function afterAuth(next) {
   if (

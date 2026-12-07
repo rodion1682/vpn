@@ -24,6 +24,7 @@ export const useAccountStore = defineStore('account-overview', {
     user: null,
     cartCount: null,
     subscription: null,
+    overviewCurrency: '',
     balance: null,
     balanceCurrency: '',
     confirmedBalance: null,
@@ -99,19 +100,26 @@ export const useAccountStore = defineStore('account-overview', {
       }
     },
     async load(currency, signal) {
-      this.state = 'loading'
+      const token = sessionToken()
+      const hasCurrentOverview =
+        this.state === 'ready' && this.overviewCurrency === currency
+
+      this.overviewCurrency = currency
+      if (!hasCurrentOverview) this.state = 'loading'
+
       const options = { privateRequest: true, currency, signal }
       try {
         const [user, subscription] = await Promise.all([
           api('/me', options),
           fetchSubscription(options),
         ])
-        if (signal.aborted) return
+        if (signal.aborted || token !== sessionToken()) return
         this.user = user
         this.subscription = subscription
         this.state = 'ready'
       } catch {
-        if (!signal.aborted) this.state = 'error'
+        if (!signal.aborted && token === sessionToken() && !hasCurrentOverview)
+          this.state = 'error'
       }
     },
   },

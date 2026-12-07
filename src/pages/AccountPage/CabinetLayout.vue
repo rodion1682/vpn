@@ -109,7 +109,9 @@ onScopeDispose(() => account.$reset())
           v-if="account.state === 'error' || account.balanceState === 'error'"
           @retry="retry"
         />
-        <RouterView :key="route.path" />
+        <RouterView v-slot="{ Component, route: sectionRoute }">
+          <component :is="Component" :key="sectionRoute.path" />
+        </RouterView>
       </main>
     </div>
     <nav class="glass cabinet-tabs" :aria-label="t('common_account')">

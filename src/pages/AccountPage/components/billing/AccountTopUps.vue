@@ -37,10 +37,19 @@ const histories = [
   { id: 'deposits', title: 'funds_deposits', component: DepositHistory },
   { id: 'orders', title: 'funds_orders', component: OrderHistory },
 ]
-const activeHistory = shallowRef(
-  histories.find(tab => tab.id === route.query.view) || histories[1],
-)
+const historyView = computed(() => route.query.view)
+const activeHistory = shallowRef(historyForView(historyView.value))
 const historyTabs = ref(null)
+
+watch(historyView, showHistoryView)
+
+function historyForView(view) {
+  return histories.find(tab => tab.id === view) || histories[1]
+}
+
+function showHistoryView(view) {
+  activeHistory.value = historyForView(view)
+}
 
 function navigateHistory(event, index) {
   const last = histories.length - 1

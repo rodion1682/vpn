@@ -8,6 +8,7 @@ import { useCurrencyStore } from './stores/currency'
 import { useAuth } from './stores/auth'
 import { useSiteSettings } from './stores/siteSettings'
 import { loadGoogleTag } from './services/googleTag'
+import { sessionToken } from './storage/apiSession'
 
 const currency = useCurrencyStore()
 const auth = useAuth()
@@ -34,15 +35,21 @@ function endSession() {
     router.replace({ name: 'login', query: { next: route.fullPath } })
 }
 
+function checkRestoredSession() {
+  if (route.meta.auth && !sessionToken()) endSession()
+}
+
 onMounted(() => {
   updateLayoutScale()
   currency.loadCurrencies()
   window.addEventListener('resize', updateLayoutScale)
   window.addEventListener('session-ended', endSession)
+  window.addEventListener('pageshow', checkRestoredSession)
 })
 onUnmounted(() => {
   window.removeEventListener('resize', updateLayoutScale)
   window.removeEventListener('session-ended', endSession)
+  window.removeEventListener('pageshow', checkRestoredSession)
   document.documentElement.style.removeProperty('--layout-scale')
 })
 </script>
@@ -61,7 +68,10 @@ onUnmounted(() => {
       class="site-error"
       @retry="currency.loadCurrencies"
     />
-    <RouterView :key="route.meta.cabinet ? 'cabinet' : route.path" />
+    <RouterView
+      v-if="!route.meta.auth || auth.loggedIn"
+      :key="route.meta.cabinet ? 'cabinet' : route.path"
+    />
     <SiteFooter v-if="!route.meta.cabinet" />
   </div>
 </template>
