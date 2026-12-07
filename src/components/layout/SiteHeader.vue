@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { setDisclosure } from '@/directives/disclosure'
@@ -13,15 +13,20 @@ import { useSiteSettings } from '@/stores/siteSettings'
 
 import { useSocialLinksStore } from '@/stores/socialLinks'
 import { useAccountStore } from '@/stores/accountOverview'
+import { useCurrencyStore } from '@/stores/currency'
 import { useDisplay } from '@/composables/useDisplay'
 
 const route = useRoute()
 const auth = useAuth()
 const account = useAccountStore()
+const currency = useCurrencyStore()
 const { t, money } = useDisplay()
 const menu = ref(null)
 const site = useSiteSettings()
 const socialLinks = useSocialLinksStore()
+const cabinetFunds = computed(
+  () => account.balanceForHeader(currency.selectedCode)?.balance,
+)
 
 socialLinks.load()
 
@@ -67,8 +72,8 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
       >
         {{
           auth.loggedIn
-            ? route.meta.cabinet && account.balance
-              ? money(account.balance)
+            ? route.meta.cabinet && cabinetFunds
+              ? money(cabinetFunds)
               : t('account')
             : t('signIn')
         }}

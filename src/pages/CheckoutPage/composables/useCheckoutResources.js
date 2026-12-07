@@ -82,7 +82,7 @@ export function useCheckoutResources(currencyStore) {
         replaceDraftIfCurrent(savedDraft, updatedDraft)
       }
 
-      showCheckout(snapshot, intent)
+      showCheckout(snapshot, intent, currency)
     } catch {
       if (isCurrent()) state.value = 'error'
     }
@@ -110,14 +110,13 @@ export function useCheckoutResources(currencyStore) {
     return { basket, balance: funds.balance, user }
   }
 
-  function showCheckout(snapshot, intent) {
+  function showCheckout(snapshot, intent, currency) {
     cart.value = snapshot.basket
     balance.value = snapshot.balance
     userId.value = snapshot.user.id
     pending.value = intent
     account.user = snapshot.user
-    account.balance = snapshot.balance
-    account.balanceState = 'ready'
+    account.acceptBalance(snapshot.balance, currency)
     state.value = 'ready'
   }
 

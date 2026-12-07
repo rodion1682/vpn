@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { api } from '@/services/apiClient'
 import { fetchBalance, lastBalance } from '@/services/balance'
+import { sessionToken } from '@/storage/apiSession'
 
 async function fetchSubscription(options) {
   try {
@@ -24,11 +25,40 @@ export const useAccountStore = defineStore('account-overview', {
     subscription: null,
     balance: null,
     balanceCurrency: '',
+    confirmedBalance: null,
     nextCharge: null,
     balanceState: 'loading',
     state: 'loading',
   }),
+  getters: {
+    balanceForHeader({ confirmedBalance }) {
+      return currency => {
+        const token = sessionToken()
+        if (!token || !currency) return null
+
+        if (
+          confirmedBalance?.currency === currency &&
+          confirmedBalance.token === token
+        )
+          return { balance: confirmedBalance.balance, label: 'balance' }
+
+        const cached = lastBalance(currency)
+        return cached?.currency === currency
+          ? { balance: cached, label: 'lastKnownBalance' }
+          : null
+      }
+    },
+  },
   actions: {
+    acceptBalance(balance, currency) {
+      this.balance = balance
+      this.balanceCurrency = currency
+      this.balanceState = 'ready'
+      this.confirmedBalance =
+        balance?.currency === currency
+          ? { balance, currency, token: sessionToken() }
+          : null
+    },
     async loadCartCount(currency, signal) {
       this.cartCount = null
       try {
@@ -43,18 +73,27 @@ export const useAccountStore = defineStore('account-overview', {
       }
     },
     async loadBalance(currency, signal) {
+      const token = sessionToken()
       this.balanceCurrency = currency
       this.balance = lastBalance(currency)
       this.nextCharge = null
       this.balanceState = 'loading'
       try {
         const funds = await fetchBalance(currency, signal)
-        if (signal.aborted || this.balanceCurrency !== currency) return
-        this.balance = funds.balance
+        if (
+          signal.aborted ||
+          this.balanceCurrency !== currency ||
+          token !== sessionToken()
+        )
+          return
+        this.acceptBalance(funds.balance, currency)
         this.nextCharge = funds.next_charge
-        this.balanceState = 'ready'
       } catch {
-        if (!signal.aborted && this.balanceCurrency === currency)
+        if (
+          !signal.aborted &&
+          this.balanceCurrency === currency &&
+          token === sessionToken()
+        )
           this.balanceState = 'error'
       }
     },

@@ -31,7 +31,7 @@ const publicInitial = computed(() => {
 
 const headerBalance = computed(() => {
   if (!auth.loggedIn) return null
-  if (route.meta.cabinet) return account.balance
+  if (route.meta.cabinet) return account.balanceForHeader(currency.selectedCode)
   if (
     account.state !== 'ready' ||
     account.user?.id == null ||
@@ -42,7 +42,7 @@ const headerBalance = computed(() => {
     account.balance?.currency !== currency.selectedCode
   )
     return null
-  return account.balance
+  return { balance: account.balance, label: 'balance' }
 })
 </script>
 
@@ -54,10 +54,8 @@ const headerBalance = computed(() => {
       :class="{ 'public-balance': !route.meta.cabinet }"
     >
       <RouterLink to="/account/top-ups" class="balance-amount">
-        <small>{{
-          t(account.balanceState === 'ready' ? 'balance' : 'lastKnownBalance')
-        }}</small>
-        <b>{{ money(headerBalance) }}</b>
+        <small>{{ t(headerBalance.label) }}</small>
+        <b>{{ money(headerBalance.balance) }}</b>
       </RouterLink>
       <RouterLink
         to="/account/top-ups?fund=1"
@@ -212,6 +210,7 @@ const headerBalance = computed(() => {
 }
 .header-profile {
   gap: 8px;
+  padding-inline-end: 12px;
   font-size: 0.9rem;
   font-weight: 600;
 }
