@@ -3,15 +3,7 @@ import { ref, watch, onWatcherCleanup } from 'vue'
 import { api } from '@/services/apiClient'
 import { scheduleQuoteRequest } from '@/utils/scheduleQuoteRequest'
 import { useCurrencyStore } from '@/stores/currency'
-
-function isPayableTotal(total, currency) {
-  return (
-    Number.isSafeInteger(total?.amount) &&
-    total.amount >= 0 &&
-    total.currency === currency &&
-    /^[A-Z]{3}$/.test(currency)
-  )
-}
+import { isPayableTotal } from '@/utils/formatPrice'
 
 export function useBuilderQuote({ selection, config, availability }) {
   const { selectedCode } = storeToRefs(useCurrencyStore())

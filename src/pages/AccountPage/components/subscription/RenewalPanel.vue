@@ -2,6 +2,7 @@
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import { referenceData } from '@/services/referenceData'
 import { periodLabel } from '@/utils/subscriptionCatalog'
+import { isPayableTotal } from '@/utils/formatPrice'
 import { computed, ref, watch, onScopeDispose, onWatcherCleanup } from 'vue'
 import { api } from '@/services/apiClient'
 import { sessionToken } from '@/storage/apiSession'
@@ -31,18 +32,10 @@ const upcomingCharge = computed(() => {
     !['active', 'limited'].includes(sub.value.status)
   )
     return null
-  return Date.parse(charge?.at) > Date.now() && isPrice(charge?.amount)
+  return Date.parse(charge?.at) > Date.now() && isPayableTotal(charge?.amount)
     ? charge
     : null
 })
-
-function isPrice(value) {
-  return (
-    Number.isSafeInteger(value?.amount) &&
-    value.amount >= 0 &&
-    /^[A-Z]{3}$/.test(value.currency)
-  )
-}
 
 const plans = ref([])
 const period = ref('')

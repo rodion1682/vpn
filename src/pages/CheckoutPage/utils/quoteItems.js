@@ -1,35 +1,47 @@
 import { normalizeTrafficInput } from '@/utils/subscriptionCatalog'
 
+export function isSubscriptionItem(item) {
+  return item.type === 'new_subscription' || item.type === 'renewal'
+}
+
+export function cartItemConfiguration(row) {
+  const config = normalizeTrafficInput({
+    traffic_gb: row.traffic_gb,
+    traffic_mb: row.traffic_mb,
+  })
+
+  for (const field of ['period', 'tier', 'device_limit']) {
+    if (row[field] != null) config[field] = row[field]
+  }
+
+  const ids =
+    row.location_ids ??
+    row.locations
+      ?.filter(location => !location.is_included)
+      .map(location => location.id)
+
+  if (ids) config.location_ids = ids
+  return config
+}
+
 export function quoteItems(rows) {
   const result = []
   let locations
 
   for (const row of rows) {
-    const item = {
-      type: row.type,
-      ...normalizeTrafficInput({
-        traffic_gb: row.traffic_gb,
-        traffic_mb: row.traffic_mb,
-      }),
+    const item = { type: row.type, ...cartItemConfiguration(row) }
+    if (item.type !== 'add_locations') {
+      result.push(item)
+      continue
     }
-    for (const field of ['period', 'tier', 'device_limit']) {
-      if (row[field] != null) item[field] = row[field]
+
+    if (!locations) {
+      locations = { type: item.type, location_ids: [] }
+      result.push(locations)
     }
-    const ids =
-      row.location_ids ??
-      row.locations
-        ?.filter(location => !location.is_included)
-        .map(location => location.id)
-    if (ids) item.location_ids = ids
-    if (row.type === 'add_locations') {
-      if (!locations) {
-        locations = { type: row.type, location_ids: [] }
-        result.push(locations)
-      }
-      locations.location_ids = [
-        ...new Set([...locations.location_ids, ...(ids || [])]),
-      ]
-    } else result.push(item)
+    locations.location_ids = [
+      ...new Set([...locations.location_ids, ...(item.location_ids ?? [])]),
+    ]
   }
   return result
 }

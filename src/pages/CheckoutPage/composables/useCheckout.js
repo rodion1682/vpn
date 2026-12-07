@@ -11,6 +11,10 @@ const checkoutErrors = new Set([
   'too_many_requests',
 ])
 
+function draftSelectionKey(draft) {
+  return draft && JSON.stringify([draft.config, draft.promoCode])
+}
+
 export function useCheckout() {
   const currencyStore = useCurrencyStore()
   const checkout = useCheckoutResources(currencyStore)
@@ -43,8 +47,12 @@ export function useCheckout() {
 
   async function applyDraft() {
     const selection = checkout.draft.value
+    if (!selection || checkout.pending.value) return
+
+    const submittedSelection = draftSelectionKey(selection)
     await replaceSubscription(selection.config)
-    if (checkout.draft.value === selection) checkout.discardDraft()
+    if (draftSelectionKey(checkout.draft.value) === submittedSelection)
+      checkout.discardDraft()
   }
 
   async function replaceSubscription(config) {
@@ -59,10 +67,16 @@ export function useCheckout() {
 
   function changeSubscription(item, config) {
     if (checkout.pending.value) return
-    if (checkout.draft.value && !item)
-      return runAction(() => checkout.requoteDraft(config))
-    if (!checkout.draft.value && item?.type === 'new_subscription')
-      return runAction(() => replaceSubscription(config))
+
+    if (checkout.draft.value) {
+      if (!item) return runAction(() => checkout.requoteDraft(config))
+      return
+    }
+
+    if (item?.type !== 'new_subscription') return
+    if (!checkout.cart.value?.items.includes(item)) return
+
+    return runAction(() => replaceSubscription(config))
   }
 
   function removeDraft() {

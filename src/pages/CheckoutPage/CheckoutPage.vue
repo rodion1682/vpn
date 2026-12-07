@@ -1,6 +1,5 @@
 <script setup>
-import CartItems from './components/CartItems.vue'
-import { ref, computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useSiteSettings } from '@/stores/siteSettings'
 import TopUpDialog from '@/components/billing/TopUpDialog.vue'
 import PromoCodeField from '@/components/subscription/PromoCodeField.vue'
@@ -12,6 +11,8 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import { useCheckout } from './composables/useCheckout'
+import CartItems from './components/CartItems.vue'
+import { isSubscriptionItem } from './utils/quoteItems'
 
 const currency = useCurrencyStore()
 const { t, money } = useDisplay()
@@ -44,12 +45,13 @@ const addOns = computed(
   () =>
     !selection.value &&
     !!cart.value?.items.length &&
-    cart.value.items.every(
-      item => !['new_subscription', 'renewal'].includes(item.type),
-    ),
+    !cart.value.items.some(isSubscriptionItem),
 )
 const cartName = computed(() =>
   addOns.value ? t('checkoutScreen.addOnCart') : t('cab.cart'),
+)
+const confirmedPrice = computed(
+  () => pending.value ?? (draft.value ? null : price.value),
 )
 
 const payControl = ref(null)
@@ -131,12 +133,12 @@ function showShortfallDialog() {
           </BaseButton>
         </template>
         <OrderBreakdown
-          v-if="(!draft && price) || pending"
+          v-if="confirmedPrice"
           :add-ons="addOns && !pending"
           :base-total="cart?.price?.total"
-          :lines="pending ? pending.lines : price?.lines"
+          :lines="confirmedPrice.lines"
           :item-count="cart?.items.length"
-          :total="pending?.total || price.total"
+          :total="confirmedPrice.total"
         />
         <PromoCodeField
           v-if="
@@ -153,10 +155,10 @@ function showShortfallDialog() {
           @retry="retryPromo"
         />
         <OrderReview
-          v-if="(!draft && price) || pending"
+          v-if="confirmedPrice"
           ref="payControl"
           :balance="balance"
-          :total="pending?.total || price.total"
+          :total="confirmedPrice.total"
           :busy="busy"
           @purchase="purchase"
         />

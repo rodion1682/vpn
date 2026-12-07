@@ -5,6 +5,7 @@ import { sessionToken } from '@/storage/apiSession'
 import { fetchBalance } from '@/services/balance'
 import { useAccountStore } from '@/stores/accountOverview'
 import { normalizeTrafficInput } from '@/utils/subscriptionCatalog'
+import { isPayableTotal } from '@/utils/formatPrice'
 import {
   checkoutDraft as draft,
   clearCheckoutDraft,
@@ -139,12 +140,7 @@ export function useCheckoutResources(currencyStore) {
       currency,
       signal,
     })
-    if (
-      !Number.isSafeInteger(quote.total?.amount) ||
-      quote.total.amount < 0 ||
-      quote.total.currency !== currency
-    )
-      throw new Error('Invalid quote')
+    if (!isPayableTotal(quote.total, currency)) throw new Error('Invalid quote')
     return {
       ...selection,
       config,

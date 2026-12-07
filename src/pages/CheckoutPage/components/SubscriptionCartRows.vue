@@ -6,11 +6,12 @@ import { useDisplay } from '@/composables/useDisplay'
 import { referenceData } from '@/services/referenceData'
 import { useCurrencyStore } from '@/stores/currency'
 import {
-  normalizeTrafficInput,
   periodLabel,
   trafficLabel,
+  trafficPayload,
 } from '@/utils/subscriptionCatalog'
 import CheckoutRow from './CheckoutRow.vue'
+import { cartItemConfiguration } from '../utils/quoteItems'
 
 const props = defineProps({
   item: { type: Object, required: true },
@@ -24,104 +25,61 @@ const { t, country, money } = useDisplay()
 const { selectedCode } = storeToRefs(useCurrencyStore())
 const catalog = shallowRef(null)
 
-const config = computed(() => {
-  const {
-    period,
-    tier,
-    device_limit,
-    traffic_mb,
-    traffic_gb,
-    locations,
-    location_ids,
-  } = props.item
-  return normalizeTrafficInput({
-    period,
-    tier,
-    device_limit,
-    traffic_mb,
-    traffic_gb,
-    location_ids:
-      location_ids ??
-      locations
-        ?.filter(location => !location.is_included)
-        .map(location => location.id),
-  })
-})
+const selection = computed(() => cartItemConfiguration(props.item))
+const selectedLocationIds = computed(() => selection.value.location_ids ?? [])
 
 const locations = computed(() => {
   if (props.item.locations) return props.item.locations
   return (
     catalog.value?.locations?.filter(
       location =>
-        location.is_included ||
-        config.value.location_ids?.includes(location.id),
+        location.is_included || selectedLocationIds.value.includes(location.id),
     ) ?? []
   )
 })
 
 const plan = computed(() =>
-  catalog.value?.plans?.find(plan => plan.period === config.value.period),
+  catalog.value?.plans?.find(plan => plan.period === selection.value.period),
 )
 const tier = computed(() =>
-  catalog.value?.options?.tiers.find(tier => tier.tier === config.value.tier),
+  catalog.value?.options?.tiers.find(
+    tier => tier.tier === selection.value.tier,
+  ),
 )
 const canChange = computed(() =>
   Boolean(props.removeLabel && props.item.type === 'new_subscription'),
 )
 
 const optionRows = computed(() => {
-  const { device_limit, traffic_mb } = config.value
+  const { device_limit, traffic_mb } = selection.value
   const options = catalog.value?.options
-  const baseTier = includedOption(options?.tiers)
-  const baseDevices = includedOption(options?.device_limits)
-  const baseTraffic = includedOption(options?.traffic_packages)
-  const hasTierUpgrade = baseTier && baseTier.tier !== config.value.tier
-  const tierBlocked =
-    hasTierUpgrade &&
-    config.value.location_ids?.some(
-      id =>
-        !locations.value
-          .find(location => location.id === id)
-          ?.available_tiers?.includes(baseTier.tier),
-    )
+  const includedDeviceLimit = includedOption(options?.device_limits)?.limit
+  const includedTraffic = includedOption(options?.traffic_packages)
+  const includedTrafficMb = trafficMb(includedTraffic)
 
   return [
-    {
-      key: 'tier',
-      title: t('tier'),
-      detail: tier.value?.name || config.value.tier,
-      note:
-        canChange.value && tierBlocked
-          ? t('checkoutScreen.tierBlocked')
-          : undefined,
-      icon: StarIcon,
-      change: hasTierUpgrade && !tierBlocked ? { tier: baseTier.tier } : null,
-      included: tier.value?.price_per_month?.amount === 0,
-    },
-    {
+    tariffRow(includedOption(options?.tiers)?.tier),
+    device_limit && {
       key: 'devices',
-      title:
-        device_limit && t('cartLines.deviceLimit', { value: device_limit }),
+      title: t('cartLines.deviceLimit', { value: device_limit }),
       icon: LaptopIcon,
       change:
-        baseDevices && baseDevices.limit !== device_limit
-          ? { device_limit: baseDevices.limit }
+        includedDeviceLimit != null && includedDeviceLimit !== device_limit
+          ? { device_limit: includedDeviceLimit }
           : null,
-      included: device_limit === baseDevices?.limit,
+      included: device_limit === includedDeviceLimit,
     },
-    {
+    traffic_mb != null && {
       key: 'traffic',
-      title:
-        traffic_mb != null &&
-        t('cartLines.traffic', { value: trafficLabel(traffic_mb / 1024) }),
+      title: t('cartLines.traffic', { value: trafficLabel(traffic_mb / 1024) }),
       icon: ChartIcon,
       change:
-        baseTraffic && trafficMb(baseTraffic) !== traffic_mb
-          ? { traffic_mb: trafficMb(baseTraffic) }
+        includedTrafficMb != null && includedTrafficMb !== traffic_mb
+          ? { traffic_mb: includedTrafficMb }
           : null,
-      included: traffic_mb === trafficMb(baseTraffic),
+      included: traffic_mb === includedTrafficMb,
     },
-  ].filter(row => row.title && (row.key !== 'tier' || row.detail))
+  ].filter(Boolean)
 })
 
 watch(selectedCode, loadCatalog, { immediate: true })
@@ -153,7 +111,32 @@ function includedOption(options) {
 
 function trafficMb(option) {
   if (option?.mb != null) return option.mb
-  return option?.gb != null ? Math.round(option.gb * 1024) : null
+  return option?.gb != null ? trafficPayload(option.gb).traffic_mb : null
+}
+
+function tariffRow(includedTier) {
+  const selectedTier = selection.value.tier
+  if (!selectedTier) return null
+
+  const canReset = includedTier && includedTier !== selectedTier
+  const blocked = canReset && !locationsAllowTier(includedTier)
+  return {
+    key: 'tier',
+    title: t('tier'),
+    detail: tier.value?.name || selectedTier,
+    note:
+      canChange.value && blocked ? t('checkoutScreen.tierBlocked') : undefined,
+    icon: StarIcon,
+    change: canReset && !blocked ? { tier: includedTier } : null,
+    included: tier.value?.price_per_month?.amount === 0,
+  }
+}
+
+function locationsAllowTier(tierCode) {
+  return selectedLocationIds.value.every(id => {
+    const location = locations.value.find(location => location.id === id)
+    return location?.available_tiers?.includes(tierCode)
+  })
 }
 
 function amountFor(kind, included = false) {
@@ -163,13 +146,18 @@ function amountFor(kind, included = false) {
 }
 
 function changeConfiguration(fields) {
-  emit('change', { ...config.value, ...fields })
+  emit('change', { ...selection.value, ...fields })
+}
+
+function countryRemovalLabel(location) {
+  if (!canChange.value || location.is_included) return
+  if (selectedLocationIds.value.includes(location.id))
+    return t('checkoutScreen.removeOption', { option: country(location) })
 }
 
 function removeCountry(location) {
   changeConfiguration({
-    location_ids:
-      config.value.location_ids?.filter(id => id !== location.id) ?? [],
+    location_ids: selectedLocationIds.value.filter(id => id !== location.id),
   })
 }
 </script>
@@ -177,7 +165,7 @@ function removeCountry(location) {
 <template>
   <CheckoutRow
     :title="t('actions.' + item.type)"
-    :detail="periodLabel(plan) || plan?.name || config.period"
+    :detail="periodLabel(plan) || plan?.name || selection.period"
     :icon="CartIcon"
     :amount="amountFor('plan')"
     :remove-label="removeLabel"
@@ -191,13 +179,7 @@ function removeCountry(location) {
     :detail="location.city"
     :country-code="location.country_code"
     :amount="location.is_included ? t('locationIncluded') : undefined"
-    :remove-label="
-      canChange &&
-      config.location_ids?.includes(location.id) &&
-      !location.is_included
-        ? t('checkoutScreen.removeOption', { option: country(location) })
-        : undefined
-    "
+    :remove-label="countryRemovalLabel(location)"
     :busy="busy"
     @remove="removeCountry(location)"
   />

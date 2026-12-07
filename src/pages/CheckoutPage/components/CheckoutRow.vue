@@ -11,7 +11,7 @@ defineProps({
   validity: String,
   amount: String,
   countryCode: String,
-  icon: [Object, String],
+  icon: String,
   removeLabel: String,
   busy: Boolean,
 })

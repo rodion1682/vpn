@@ -1,13 +1,14 @@
 <script setup>
-import CheckoutRow from './CheckoutRow.vue'
+import { computed } from 'vue'
+import BaseButton from '@/components/base/BaseButton.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { ChartIcon, LaptopIcon, CartIcon, InfoIcon } from '@/components/icons'
 import { trafficLabel } from '@/utils/subscriptionCatalog'
 import { useAccountResource } from '@/composables/useAccountResource'
-import { computed } from 'vue'
-import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
-import SubscriptionItemDetails from './SubscriptionItemDetails.vue'
+import CheckoutRow from './CheckoutRow.vue'
+import SubscriptionCartRows from './SubscriptionCartRows.vue'
+import { isSubscriptionItem } from '../utils/quoteItems'
 
 const props = defineProps({
   cart: Object,
@@ -24,21 +25,20 @@ const { t, money, country } = useDisplay()
 const { data: subscription } = useAccountResource(() =>
   props.addOns ? '/subscription' : null,
 )
+
 const draftItem = computed(
   () =>
     props.selection && {
       ...props.selection.config,
       type: 'new_subscription',
-      amount: props.selection.total,
     },
 )
 const items = computed(() =>
   draftItem.value ? [draftItem.value] : (props.cart?.items ?? []),
 )
-
-function isSubscription(item) {
-  return item.type === 'new_subscription' || item.type === 'renewal'
-}
+const subscriptionLines = computed(() =>
+  props.selection ? props.selection.lines : props.cart?.price?.lines,
+)
 
 function remove(item) {
   if (item === draftItem.value) emit('remove-selection')
@@ -47,11 +47,14 @@ function remove(item) {
 
 function removeLabel(item) {
   if (!props.canRemove) return
-  return item === draftItem.value
-    ? t('checkoutScreen.removeSelection')
-    : isSubscription(item)
-      ? t('cab.remove')
-      : t('checkoutScreen.removeOption', { option: itemTitle(item) })
+  if (item === draftItem.value) return t('checkoutScreen.removeSelection')
+  if (isSubscriptionItem(item)) return t('cab.remove')
+  return t('checkoutScreen.removeOption', { option: itemTitle(item) })
+}
+
+function changeSubscription(item, config) {
+  const savedItem = item === draftItem.value ? null : item
+  emit('change-subscription', savedItem, config)
 }
 
 function itemIcon(item) {
@@ -137,20 +140,14 @@ function validUntil(item) {
     <p v-if="state === 'loading'">{{ t('loading') }}</p>
     <template v-else-if="state === 'ready'">
       <template v-for="item in items" :key="item.id ?? item.type">
-        <SubscriptionItemDetails
-          v-if="isSubscription(item)"
+        <SubscriptionCartRows
+          v-if="isSubscriptionItem(item)"
           :item="item"
-          :lines="item === draftItem ? selection.lines : cart?.price?.lines"
+          :lines="subscriptionLines"
           :remove-label="removeLabel(item)"
           :busy="busy"
           @remove="remove(item)"
-          @change="
-            emit(
-              'change-subscription',
-              item === draftItem ? null : item,
-              $event,
-            )
-          "
+          @change="changeSubscription(item, $event)"
         />
         <CheckoutRow
           v-else
