@@ -65,10 +65,19 @@ const accountPrompt = computed(() => accountPrompts[route.name])
   font-size: 0.9rem;
   text-align: center;
 }
-.auth-account-prompt a {
-  color: #d7e5ff;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.auth-screen:is(.login, .register) :deep(.form-panel a:not(.button, .pill)) {
+  color: #9db8ff;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.auth-screen:is(.login, .register)
+  :deep(.form-panel a:not(.button, .pill):is(:hover, :focus-visible)) {
+  border-bottom-color: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth-screen:is(.login, .register) :deep(.form-panel a:not(.button, .pill)) {
+    transition: border-bottom-color 0.3s ease;
+  }
 }
 :deep(form .button.primary.wide:not(:has(> *))) {
   justify-content: center;
