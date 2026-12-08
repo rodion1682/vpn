@@ -4,6 +4,8 @@ import { useFieldValidation } from '@/composables/useFieldValidation'
 import BaseFieldFeedback from './BaseFieldFeedback.vue'
 import SelectionMark from './SelectionMark.vue'
 
+defineOptions({ inheritAttrs: false })
+
 defineProps({
   disabled: Boolean,
   name: String,
@@ -18,7 +20,7 @@ const errorId = useId()
 const { validationMessage, validate } = useFieldValidation(input, checked)
 </script>
 <template>
-  <label>
+  <label v-bind="$attrs">
     <slot />
     <span class="checkbox-mark">
       <input
@@ -32,7 +34,7 @@ const { validationMessage, validate } = useFieldValidation(input, checked)
         :aria-describedby="error || validationMessage ? errorId : undefined"
         @invalid="validate"
       />
-      <SelectionMark v-if="checked" />
+      <SelectionMark checkbox :selected="checked" />
     </span>
   </label>
   <BaseFieldFeedback v-if="error || validationMessage" :id="errorId" error>
@@ -51,14 +53,15 @@ const { validationMessage, validate } = useFieldValidation(input, checked)
 }
 input {
   appearance: none;
-  width: 20px;
-  height: 20px;
-  border: 1px solid #738aa7;
-  border-radius: 6px;
+  position: relative;
+  z-index: 1;
+  width: var(--selection-mark-size);
+  height: var(--selection-mark-size);
+  border-radius: 30%;
   cursor: pointer;
 }
-label:has(input:enabled):hover input {
-  outline: 1px solid #809bd2;
+label:hover input:enabled:not([aria-invalid='true']) + .selection-mark {
+  --checkbox-border: #8ca2c8;
 }
 label:has(input:enabled):active .checkbox-mark {
   filter: brightness(0.8);
@@ -70,11 +73,7 @@ label:has(input:disabled) {
 input:disabled {
   cursor: default;
 }
-input[aria-invalid='true'] {
-  border-color: #ff688e;
-}
-input:checked {
-  border-radius: 50%;
-  border-color: transparent;
+input[aria-invalid='true'] + .selection-mark {
+  --checkbox-border: #ff688e;
 }
 </style>

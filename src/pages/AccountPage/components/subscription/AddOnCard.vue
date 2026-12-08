@@ -435,11 +435,15 @@ function selectOption(key) {
                 <span
                   v-if="kind === 'add_locations' || kind === 'add_devices'"
                   class="option-check"
+                  :class="{
+                    'location-check': kind === 'add_locations' && !o.locked,
+                  }"
                   aria-hidden="true"
                 >
                   <SvgIcon v-if="o.locked" :icon="LockIcon" />
                   <SelectionMark
                     v-else
+                    :checkbox="kind === 'add_locations'"
                     :selected="
                       kind === 'add_locations'
                         ? selectedLocations.includes(o.key)
@@ -811,12 +815,14 @@ function selectOption(key) {
   height: 26px;
   border: 1px solid #536078;
   border-radius: 8px;
+  --selection-mark-size: 22px;
 }
 [aria-pressed='true'] .option-check {
   border-color: transparent;
 }
-.option-check {
-  --selection-mark-size: 22px;
+.option-check.location-check {
+  border: 0;
+  --selection-mark-size: 26px;
 }
 .option-check > .svg-icon {
   width: 15px;
