@@ -301,6 +301,7 @@ onMounted(() => {
               v-for="name in platforms"
               :key="name"
               variant="pill"
+              :show-selection="false"
               :aria-pressed="platform === name"
               @click="platform = name"
               ><SvgIcon

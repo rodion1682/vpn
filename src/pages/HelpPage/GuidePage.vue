@@ -129,6 +129,7 @@ const actions = ['register', 'fund', 'configure', 'pay']
                 v-for="os in available"
                 :key="os"
                 variant="pill"
+                :show-selection="false"
                 :aria-pressed="os === platform"
                 @click="choice = os"
               >
