@@ -7,6 +7,7 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import BasePagePanel from '@/components/base/BasePagePanel.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CheckIcon, InfoIcon } from '@/components/icons'
+import AuthAccountPrompt from './AuthAccountPrompt.vue'
 import AuthFeedback from './AuthFeedback.vue'
 import { useAuthSubmission } from '../composables/useAuthSubmission'
 
@@ -85,11 +86,7 @@ onMounted(() => {
       to="/account"
       >{{ $t('common_return_account') }}</BaseButton
     >
-    <nav v-if="!auth.loggedIn" class="form-links">
-      <RouterLink :to="{ name: 'login', query: { next: route.query.next } }">{{
-        $t('common_login')
-      }}</RouterLink>
-    </nav>
+    <AuthAccountPrompt v-if="!auth.loggedIn" />
   </BasePagePanel>
 </template>
 <style scoped>
@@ -148,9 +145,6 @@ onMounted(() => {
   border: 0;
   color: inherit;
   background: transparent;
-}
-.verify-email .form-links {
-  justify-content: center;
 }
 @media (max-width: 550px) {
   .verify-email :deep(.form-panel) {
