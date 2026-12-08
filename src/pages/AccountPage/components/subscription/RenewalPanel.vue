@@ -139,7 +139,7 @@ async function toggle(
     </p>
     <p v-if="sub && !sub.auto_renew">{{ t('account_disabled') }}</p>
     <p
-      v-if="!upcomingCharge && isPrice(sub?.renewal_price)"
+      v-if="!upcomingCharge && isPayableTotal(sub?.renewal_price)"
       class="renew-estimate"
     >
       {{ t('renewal_estimate', { sum: money(sub.renewal_price) }) }}
