@@ -424,6 +424,8 @@
   "auth_form_invalid_verification": "Не удалось подтвердить email",
   "auth_form_checking_link": "Проверяем ссылку из письма…",
   "auth_form_no_account": "Нет аккаунта?",
+  "auth_form_has_account": "Уже есть аккаунт?",
+  "auth_form_accept_terms": "Согласен с публичной офертой и политикой конфиденциальности",
   "password_visibility_hide": "Скрыть пароль",
   "password_visibility_show": "Показать пароль",
   "connection_guide_ios_download": "Happ или Hiddify из App Store — оба бесплатные.",

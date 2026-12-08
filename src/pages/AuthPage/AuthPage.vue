@@ -30,7 +30,13 @@ const titles = {
     <LoginForm v-if="route.name === 'login'" />
     <SignupForm v-else-if="route.name === 'register'" />
     <PasswordRecoveryForm v-else :reset="route.name === 'reset-password'" />
-    <nav class="form-links">
+    <nav v-if="route.name === 'register'" class="register-sign-in">
+      {{ $t('auth_form_has_account') }}
+      <RouterLink :to="{ name: 'login', query: { next: route.query.next } }">{{
+        $t('common_sign_in')
+      }}</RouterLink>
+    </nav>
+    <nav v-else class="form-links">
       <RouterLink
         v-if="route.name !== 'login'"
         :to="{ name: 'login', query: { next: route.query.next } }"
@@ -47,6 +53,16 @@ const titles = {
   </BasePagePanel>
 </template>
 <style scoped>
+.register-sign-in {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.register-sign-in a {
+  color: #d7e5ff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 :deep(form .button.primary.wide:not(:has(> *))) {
   justify-content: center;
 }

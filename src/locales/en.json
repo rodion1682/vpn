@@ -424,6 +424,8 @@
   "auth_form_invalid_verification": "Could not verify your email",
   "auth_form_checking_link": "Checking the link from your email…",
   "auth_form_no_account": "New to TunnelVPN?",
+  "auth_form_has_account": "Already have an account?",
+  "auth_form_accept_terms": "I agree to the public offer and privacy policy",
   "password_visibility_hide": "Hide password",
   "password_visibility_show": "Show password",
   "connection_guide_ios_download": "Download Happ or Hiddify from the App Store. Both are free.",

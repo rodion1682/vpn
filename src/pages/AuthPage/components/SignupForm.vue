@@ -92,6 +92,8 @@ async function signup() {
     />
     <TermsConsent
       v-model="termsAccepted"
+      class="signup-consent"
+      :label="$t('auth_form_accept_terms')"
       :invalid="invalid.includes('terms_accepted')"
     />
     <BaseButton variant="primary" type="submit" wide :disabled="busy">{{
@@ -105,6 +107,9 @@ async function signup() {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 12px;
+}
+.signup-consent {
+  color: var(--muted);
 }
 @media (max-width: 370px) {
   .name-fields {

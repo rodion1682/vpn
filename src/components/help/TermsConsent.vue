@@ -2,7 +2,7 @@
 import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
 import { usePagesStore } from '@/stores/pages'
 
-defineProps({ invalid: Boolean })
+defineProps({ invalid: Boolean, label: String })
 
 const accepted = defineModel({ type: Boolean, default: false })
 
@@ -14,13 +14,15 @@ pages.load()
   <div class="terms-consent">
     <BaseCheckbox
       v-model="accepted"
+      class="consent-label"
       name="terms_accepted"
       :required-message="$t('field_validation_consent')"
       required
       :error="invalid && !accepted ? $t('field_validation_consent') : undefined"
-      >{{ $t('consent_accept_terms') }}</BaseCheckbox
     >
-    <div v-if="pages.links.length">
+      <span>{{ label || $t('consent_accept_terms') }}</span>
+    </BaseCheckbox>
+    <div v-if="pages.links.length" class="policy-links">
       <a
         v-for="page in pages.links"
         :key="page.href"
@@ -33,19 +35,28 @@ pages.load()
   </div>
 </template>
 <style scoped>
-.terms-consent label {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 12px;
+.terms-consent {
+  display: grid;
+  gap: 8px;
+  --consent-gap: 10px;
+  --consent-mark-size: 20px;
+}
+.terms-consent :deep(.consent-label) {
+  display: grid;
+  grid-template-columns: var(--consent-mark-size) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--consent-gap);
+  cursor: pointer;
 }
 .terms-consent :deep(.checkbox-mark) {
   order: -1;
+  --selection-mark-size: var(--consent-mark-size);
 }
-.terms-consent div {
+.policy-links {
   display: flex;
-  gap: 12px;
+  gap: 6px 12px;
   flex-wrap: wrap;
+  padding-inline-start: calc(var(--consent-mark-size) + var(--consent-gap));
 }
 .terms-consent a {
   text-decoration: underline;
