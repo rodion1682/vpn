@@ -72,6 +72,7 @@ const traffic = computed(() =>
           v-for="tier in store.options.tiers"
           :key="tier.tier"
           name="sample-tier"
+          :show-selection="false"
           :value="tier.tier"
           :model-value="store.choice.tier"
           @update:model-value="store.selectTier"
@@ -129,6 +130,7 @@ const traffic = computed(() =>
         <span>{{ t('common_devices') }}</span>
         <BaseSelect
           v-if="devices.length"
+          :show-selection="false"
           v-model="store.choice.device_limit"
           :options="devices"
           :label="t('common_devices')"
@@ -140,6 +142,7 @@ const traffic = computed(() =>
         <span>{{ t('common_traffic') }}</span>
         <BaseSelect
           v-if="traffic.length"
+          :show-selection="false"
           :model-value="store.choice.traffic_gb ?? ''"
           @update:model-value="store.selectTrafficPackage"
           :options="traffic"
@@ -244,24 +247,11 @@ legend {
   right: 6px;
   --selection-mark-size: 18px;
 }
-.preview-tiers :deep(.selection-mark) {
-  --selection-mark-size: 26px;
-  grid-area: 1 / 2;
-  align-self: center;
-}
 .preview-periods .chosen {
   padding-inline-end: 28px;
 }
 .preview-tiers label {
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 8px;
   overflow-wrap: anywhere;
-}
-.preview-tiers label > strong {
-  grid-area: 1 / 1;
-}
-.preview-tiers label > small {
-  grid-column: 1 / -1;
 }
 .preview-flags {
   display: flex;
@@ -316,9 +306,6 @@ legend {
   padding: 6px;
 }
 @media (max-width: 480px) {
-  .preview-tiers :deep(.selection-mark) {
-    --selection-mark-size: 18px;
-  }
   .preview-periods {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

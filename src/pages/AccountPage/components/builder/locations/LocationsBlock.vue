@@ -106,6 +106,7 @@ function chipName(row) {
       <div v-if="regions.length" class="filter-links">
         <BaseButton
           variant="pill"
+          :show-selection="false"
           :aria-pressed="!region"
           @click="region = ''"
           >{{ t('site_filters_all') }}</BaseButton
@@ -114,6 +115,7 @@ function chipName(row) {
           v-for="code in regions"
           :key="code"
           variant="pill"
+          :show-selection="false"
           :aria-pressed="region === code"
           @click="region = code"
           >{{ regionName(code, t) }}

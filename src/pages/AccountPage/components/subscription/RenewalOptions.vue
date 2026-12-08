@@ -162,6 +162,7 @@ function toggle(id) {
             v-model="tier"
             :value="row.value"
             name="renew-tier"
+            :show-selection="false"
           >
             <b>{{ row.label }}</b>
             <small v-if="row.price">{{
@@ -203,6 +204,7 @@ function toggle(id) {
             v-model="devices"
             :value="row.value"
             name="renew-devices"
+            :show-selection="false"
           >
             <b>{{ row.label }}</b>
             <small v-if="row.price">{{
@@ -218,6 +220,7 @@ function toggle(id) {
         </div>
         <BaseSelect
           v-model="traffic"
+          :show-selection="false"
           :label="t('common_traffic')"
           :options="packages"
         />

@@ -10,6 +10,7 @@ const props = defineProps({
   label: { type: String, required: true },
   valueLabel: String,
   disabled: Boolean,
+  showSelection: { type: Boolean, default: true },
 })
 const value = defineModel({ type: [String, Number], required: true })
 
@@ -145,7 +146,10 @@ function closeList() {
           @click="choose(index)"
         >
           <span>{{ item.label }}</span>
-          <SelectionMark :selected="value === item.value" />
+          <SelectionMark
+            v-if="showSelection"
+            :selected="value === item.value"
+          />
         </li>
       </ul>
     </Transition>

@@ -36,6 +36,7 @@ const store = useBuilder()
         :key="tier.tier"
         class="choice-card"
         name="tier"
+        :show-selection="false"
         :model-value="store.choice.tier"
         :value="tier.tier"
         @update:model-value="store.selectTier"
@@ -77,7 +78,6 @@ const store = useBuilder()
   align-items: baseline;
   gap: 8px;
   width: 100%;
-  padding-inline-end: 26px;
 }
 .tier-name {
   display: flex;

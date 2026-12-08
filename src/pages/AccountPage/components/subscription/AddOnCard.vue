@@ -384,6 +384,7 @@ function selectOption(key) {
         >
           <BaseButton
             variant="pill"
+            :show-selection="false"
             :aria-pressed="!selectedRegion"
             @click="selectedRegion = ''"
             >{{ t('site_filters_all') }}
@@ -393,6 +394,7 @@ function selectOption(key) {
             v-for="code in regions"
             :key="code"
             variant="pill"
+            :show-selection="false"
             :aria-pressed="selectedRegion === code"
             @click="selectedRegion = code"
             >{{ regionName(code, t) }}

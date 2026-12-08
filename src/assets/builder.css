@@ -142,11 +142,6 @@
   background: var(--option-fill);
   cursor: pointer;
 }
-.segmented label .selection-mark {
-  --selection-mark-size: 14px;
-  display: grid;
-  margin: 0 auto 2px;
-}
 .segmented small {
   display: block;
   font-size: 0.7rem;

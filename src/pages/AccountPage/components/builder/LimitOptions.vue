@@ -35,6 +35,7 @@ const { t, money } = useDisplay()
         :key="option[valueKey]"
         v-model="selected"
         :name="id"
+        :show-selection="false"
         :value="option[valueKey]"
       >
         {{ unit ? trafficLabel(option[valueKey]) : option[valueKey] }}

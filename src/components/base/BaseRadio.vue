@@ -5,6 +5,7 @@ defineProps({
   name: { type: String, required: true },
   value: { type: [String, Number], required: true },
   disabled: Boolean,
+  showSelection: { type: Boolean, default: true },
 })
 
 const selected = defineModel({ type: [String, Number] })
@@ -19,7 +20,7 @@ const selected = defineModel({ type: [String, Number] })
       :value="value"
       :disabled="disabled"
     />
-    <SelectionMark :selected="selected === value" />
+    <SelectionMark v-if="showSelection" :selected="selected === value" />
     <slot />
   </label>
 </template>
