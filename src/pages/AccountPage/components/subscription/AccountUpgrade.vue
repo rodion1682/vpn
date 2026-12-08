@@ -10,6 +10,8 @@ import UpgradeOptions from './UpgradeOptions.vue'
 import { useOrderQuote } from '../../composables/useOrderQuote'
 import { useUpgradeCart } from '../../composables/useUpgradeCart'
 
+defineProps({ section: { type: String, required: true } })
+
 const { t, te, money } = useDisplay()
 const account = useAccountStore()
 const { selectedCode } = storeToRefs(useCurrencyStore())
@@ -25,7 +27,7 @@ const { addUpgrades, busy, retryPending, message, replacing } =
 
 const submitLabel = computed(() => {
   if (replacing.value) return 'account_replace'
-  return retryPending.value ? 'common_retry' : 'account_add_to_cart'
+  return retryPending.value ? 'common_retry' : 'account_upgrade_add_to_cart'
 })
 
 function updateSelection(items) {
@@ -39,9 +41,10 @@ function quoteLabel(kind) {
 </script>
 
 <template>
-  <div v-if="canUpgrade" class="account-grid">
+  <div v-if="canUpgrade" class="inline-upgrade">
     <UpgradeOptions
       :subscription="subscription"
+      :section="section"
       :disabled="busy || retryPending"
       @selection="updateSelection"
     />
@@ -89,6 +92,11 @@ function quoteLabel(kind) {
 </template>
 
 <style scoped>
+.inline-upgrade {
+  display: grid;
+  gap: 12px;
+}
+
 .upgrade-summary {
   align-self: start;
   display: grid;

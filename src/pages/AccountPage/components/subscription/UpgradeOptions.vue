@@ -10,8 +10,6 @@ import {
   trafficPayload,
 } from '@/utils/subscriptionCatalog'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
-import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import CabinetSkeleton from '../CabinetSkeleton.vue'
@@ -19,10 +17,11 @@ import CabinetSkeleton from '../CabinetSkeleton.vue'
 const props = defineProps({
   subscription: { type: Object, required: true },
   disabled: Boolean,
+  section: { type: String, required: true },
 })
 const emit = defineEmits(['selection'])
 
-const { t, money, country } = useDisplay()
+const { t, money } = useDisplay()
 const currency = useCurrencyStore()
 const { selectedCode, status: currencyStatus } = storeToRefs(currency)
 const catalog = ref(null)
@@ -39,11 +38,6 @@ const currentTraffic = computed(() =>
     ? props.subscription.traffic_package_mb / 1024
     : props.subscription.traffic_package_gb,
 )
-const locations = computed(() => props.subscription.locations || [])
-const countries = computed(() => {
-  const extras = locations.value.filter(location => !location.is_included)
-  return extras.length ? extras : locations.value
-})
 const tiers = computed(() =>
   (catalog.value?.tiers || []).map(row => ({
     value: row.tier,
@@ -145,14 +139,14 @@ function retry() {
 
 <template>
   <section v-enter-view class="glass account-panel upgrade-options">
-    <h2>{{ t('account_upgrade_options') }}</h2>
+    <h2>{{ t('account_upgrade') }}</h2>
     <BaseAsyncNotice v-if="status !== 'ready'" :state="status" @retry="retry">
       <template #loading
         ><CabinetSkeleton layout="fields" :count="4"
       /></template>
     </BaseAsyncNotice>
     <template v-else>
-      <div class="upgrade-row">
+      <div v-if="section === 'tier'" class="upgrade-row">
         <b>{{ t('common_tier') }}</b>
         <fieldset class="upgrade-segments" :aria-label="t('common_tier')">
           <BaseRadio
@@ -173,27 +167,7 @@ function retry() {
           </BaseRadio>
         </fieldset>
       </div>
-      <div class="upgrade-row">
-        <div>
-          <b>{{ t('account_countries') }}</b>
-          <small>{{ t('renewal_options_base_included') }}</small>
-        </div>
-        <div class="upgrade-countries">
-          <ul v-if="countries.length">
-            <li v-for="row in countries" :key="row.id">
-              <BaseCountryFlag :code="row.country_code" />
-              {{ country(row) }}
-            </li>
-          </ul>
-          <BaseButton
-            variant="link"
-            to="/account/countries"
-            :aria-label="t('renewal_countries_edit')"
-            >{{ t('common_edit') }}</BaseButton
-          >
-        </div>
-      </div>
-      <div class="upgrade-row">
+      <div v-if="section === 'devices'" class="upgrade-row">
         <div>
           <b>{{ t('common_devices') }}</b>
           <small>{{ t('renewal_options_connections') }}</small>
@@ -217,7 +191,10 @@ function retry() {
           </BaseRadio>
         </fieldset>
       </div>
-      <div v-if="trafficPackages.length" class="upgrade-row">
+      <div
+        v-if="section === 'traffic' && trafficPackages.length"
+        class="upgrade-row"
+      >
         <div>
           <b>{{ t('common_traffic') }}</b>
           <small>{{ t('renewal_options_monthly_volume') }}</small>
@@ -285,32 +262,6 @@ function retry() {
 .upgrade-segments label:has(:focus-visible) {
   outline: 2px solid #a6c4ff;
   outline-offset: 1px;
-}
-.upgrade-countries,
-.upgrade-countries ul {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.upgrade-countries ul {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.upgrade-countries li {
-  --flag-size: 23px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  max-width: 100%;
-  padding: 4px 9px 4px 4px;
-  border-radius: 20px;
-  background: #ffffff0c;
-  font-size: 0.81rem;
-  overflow-wrap: anywhere;
 }
 .upgrade-row :deep(.base-select) {
   width: min(100%, 320px);

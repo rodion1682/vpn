@@ -6,7 +6,7 @@ import {
   trafficPayload,
   trafficLabel,
 } from '@/utils/subscriptionCatalog'
-import { computed, ref, watch, onWatcherCleanup } from 'vue'
+import { computed, ref, useId, watch, onWatcherCleanup } from 'vue'
 import { referenceData } from '@/services/referenceData'
 import { useDisplay } from '@/composables/useDisplay'
 import { useCurrencyStore } from '@/stores/currency'
@@ -15,7 +15,9 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import RenewalCountries from './RenewalCountries.vue'
+import AccountUpgrade from './AccountUpgrade.vue'
 
+const props = defineProps({ openUpgrade: Boolean })
 const emit = defineEmits(['change'])
 
 const account = useAccountStore()
@@ -28,6 +30,10 @@ const tier = ref('')
 const devices = ref(0)
 const traffic = ref(0)
 const selected = ref([])
+const upgradeSection = ref('tier')
+const upgradeOpen = ref(false)
+const upgradeStarted = ref(false)
+const upgradeTargets = { tier: useId(), devices: useId(), traffic: useId() }
 
 const subscriptionId = computed(() => account.subscription?.id)
 const currentTier = computed(() => account.subscription?.tier)
@@ -103,6 +109,26 @@ watch([selectedCode, revision], loadRenewalOptions, { immediate: true })
 watch([tier, devices, traffic, selected, allowed], reportRenewalChanges, {
   immediate: true,
 })
+
+watch([() => props.openUpgrade, status], openRequestedUpgrade, {
+  immediate: true,
+})
+
+function openRequestedUpgrade([requested, state]) {
+  if (
+    requested &&
+    state === 'ready' &&
+    tiers.value.length &&
+    !upgradeStarted.value
+  )
+    toggleUpgrade('tier')
+}
+
+function toggleUpgrade(section) {
+  upgradeOpen.value = upgradeSection.value !== section || !upgradeOpen.value
+  upgradeSection.value = section
+  upgradeStarted.value = true
+}
 
 function restoreSubscriptionOptions() {
   if (!account.subscription) return
@@ -184,13 +210,21 @@ function renewalChanges() {
             </BaseRadio>
           </fieldset>
           <BaseButton
-            to="/account/subscription?view=upgrade"
             variant="link"
+            :aria-expanded="upgradeOpen && upgradeSection === 'tier'"
+            :aria-controls="upgradeTargets.tier"
+            @click="toggleUpgrade('tier')"
             :aria-label="t('renewal_tier_edit')"
             >{{ t('common_edit') }}</BaseButton
           >
         </div>
       </div>
+      <div
+        v-if="tiers.length"
+        v-show="upgradeOpen && upgradeSection === 'tier'"
+        :id="upgradeTargets.tier"
+        class="renew-upgrade-slot"
+      ></div>
       <div class="renew-row renew-country-row">
         <div>
           <b>{{ t('account_countries') }}</b>
@@ -232,13 +266,21 @@ function renewalChanges() {
             </BaseRadio>
           </fieldset>
           <BaseButton
-            to="/account/devices"
             variant="link"
+            :aria-expanded="upgradeOpen && upgradeSection === 'devices'"
+            :aria-controls="upgradeTargets.devices"
+            @click="toggleUpgrade('devices')"
             :aria-label="t('renewal_devices_edit')"
             >{{ t('common_edit') }}</BaseButton
           >
         </div>
       </div>
+      <div
+        v-if="limits.length"
+        v-show="upgradeOpen && upgradeSection === 'devices'"
+        :id="upgradeTargets.devices"
+        class="renew-upgrade-slot"
+      ></div>
       <div v-if="packages.length" class="renew-row">
         <div>
           <b>{{ t('common_traffic') }}</b>
@@ -261,13 +303,28 @@ function renewalChanges() {
             </BaseRadio>
           </fieldset>
           <BaseButton
-            to="/account/traffic"
             variant="link"
+            :aria-expanded="upgradeOpen && upgradeSection === 'traffic'"
+            :aria-controls="upgradeTargets.traffic"
+            @click="toggleUpgrade('traffic')"
             :aria-label="t('renewal_traffic_edit')"
             >{{ t('common_edit') }}</BaseButton
           >
         </div>
       </div>
+      <div
+        v-if="packages.length"
+        v-show="upgradeOpen && upgradeSection === 'traffic'"
+        :id="upgradeTargets.traffic"
+        class="renew-upgrade-slot"
+      ></div>
+      <Teleport
+        v-if="upgradeStarted"
+        defer
+        :to="'#' + upgradeTargets[upgradeSection]"
+      >
+        <AccountUpgrade :section="upgradeSection" />
+      </Teleport>
     </div>
   </div>
 </template>
@@ -313,6 +370,9 @@ function renewalChanges() {
 }
 .renew-row:last-child {
   padding-bottom: 0;
+}
+.renew-upgrade-slot {
+  padding: 0 0 14px;
 }
 .renew-row small {
   display: block;

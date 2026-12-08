@@ -31,7 +31,10 @@ import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 
-const props = defineProps({ kind: { type: String, required: true } })
+const props = defineProps({
+  kind: { type: String, required: true },
+  openUpgrade: Boolean,
+})
 const emit = defineEmits(['available'])
 
 const submitButton = ref(null)
@@ -543,6 +546,7 @@ function selectOption(key) {
         <RenewalOptions
           ref="renewalOptions"
           v-if="kind === 'renewal'"
+          :open-upgrade="openUpgrade"
           @change="renewalChanges = $event"
         />
         <p v-if="!visible.length && !customRules">
