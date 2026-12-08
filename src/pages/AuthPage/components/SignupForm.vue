@@ -1,4 +1,5 @@
 <script setup>
+import BaseForm from '@/components/base/BaseForm.vue'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -23,9 +24,9 @@ const confirmation = ref('')
 const firstName = ref('')
 const lastName = ref('')
 const termsAccepted = ref(false)
-const referralCode = ref(sessionStorage.getItem('tunnel.referral') || '')
-const { busy, invalid, message, reject, rejectInvalidForm, submit } =
-  useAuthSubmission()
+const invitedCode = sessionStorage.getItem('tunnel.referral') || ''
+const referralCode = ref(invitedCode)
+const { busy, invalid, message, reject, submit } = useAuthSubmission()
 
 async function signup() {
   if (password.value !== confirmation.value)
@@ -50,7 +51,7 @@ async function signup() {
 }
 </script>
 <template>
-  <form @invalid.capture="rejectInvalidForm" @submit.prevent="submit(signup)">
+  <BaseForm @submit="submit(signup)">
     <AuthFeedback :message="message" />
     <div class="name-fields">
       <BaseInput
@@ -77,18 +78,26 @@ async function signup() {
       v-model:password="password"
       v-model:confirmation="confirmation"
       :invalid="invalid"
+      :mismatch="message === 'common_mismatch'"
     />
     <BaseInput
       v-model.trim="referralCode"
       name="referral_code"
+      :validate-success="false"
+      :aria-invalid="invalid.includes('referral_code')"
+      :success="!!invitedCode && referralCode === invitedCode"
+      :success-message="$t('field_validation_referral_prefilled')"
       maxlength="32"
       :label="$t('site_referral')"
     />
-    <TermsConsent v-model="termsAccepted" />
+    <TermsConsent
+      v-model="termsAccepted"
+      :invalid="invalid.includes('terms_accepted')"
+    />
     <BaseButton variant="primary" type="submit" wide :disabled="busy">{{
       $t(busy ? 'common_loading' : 'common_create')
     }}</BaseButton>
-  </form>
+  </BaseForm>
 </template>
 <style scoped>
 .name-fields {

@@ -1,4 +1,5 @@
 <script setup>
+import BaseForm from '@/components/base/BaseForm.vue'
 import { computed, ref, useId, watch } from 'vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -43,7 +44,7 @@ function remove() {
 }
 </script>
 <template>
-  <form class="promo-field" @submit.prevent="apply">
+  <BaseForm class="promo-field" @submit="apply">
     <BaseFormError
       v-if="rejected"
       :id="errorId"
@@ -55,6 +56,9 @@ function remove() {
       v-model.trim="input"
       :label="$t('promo_label')"
       name="promo_code"
+      :validate-success="false"
+      :success-message="$t('promo_applied')"
+      :error="rejected ? $t('promo_failed') : undefined"
       :success="!!active && state === 'ready' && !invalid"
       :readonly="!!active && !invalid"
       maxlength="32"
@@ -67,13 +71,7 @@ function remove() {
     <BaseButton v-if="active" @click="remove">{{
       $t('promo_clear')
     }}</BaseButton>
-    <small
-      v-if="active && state === 'ready' && !invalid"
-      role="status"
-      class="promo-success"
-      >{{ $t('promo_applied') }}</small
-    >
-  </form>
+  </BaseForm>
 </template>
 <style scoped>
 .promo-field {
@@ -85,11 +83,7 @@ function remove() {
 .promo-field .base-field {
   flex: 1 1 120px;
 }
-.promo-field small,
 .promo-error {
   flex-basis: 100%;
-}
-.promo-success {
-  color: #51ddcb;
 }
 </style>

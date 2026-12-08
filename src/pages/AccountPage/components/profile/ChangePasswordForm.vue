@@ -1,5 +1,6 @@
 <script setup>
-import { ref } from 'vue'
+import BaseForm from '@/components/base/BaseForm.vue'
+import { computed, ref } from 'vue'
 import ProfileFormError from './ProfileFormError.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -12,18 +13,21 @@ const props = defineProps({
   fields: { type: Array, default: () => [] },
 })
 
-const nativeInvalid = ref(false)
-
 const { t } = useDisplay()
 const current = ref('')
 const password = ref('')
 const repeat = ref('')
-const checkPassword = ref(false)
+const formVersion = ref(0)
+
+const confirmationInvalid = computed(
+  () =>
+    props.fields.includes('password_confirmation') &&
+    (props.feedback !== 'common_mismatch' || repeat.value !== password.value),
+)
 
 const emit = defineEmits(['mismatch'])
 
 async function submit() {
-  nativeInvalid.value = false
   if (password.value !== repeat.value) {
     emit('mismatch')
     return
@@ -38,24 +42,21 @@ async function submit() {
     current.value = ''
     password.value = ''
     repeat.value = ''
-    checkPassword.value = false
+    formVersion.value++
   }
 }
 </script>
 <template>
-  <form
+  <BaseForm
+    :key="formVersion"
     v-enter-view
     class="glass account-panel"
-    @invalid.capture="nativeInvalid = true"
-    @submit.prevent="submit"
+    @submit="submit"
   >
     <h2>{{ t('common_password') }}</h2>
-    <ProfileFormError
-      id="profile-password-feedback"
-      :feedback="feedback"
-      :native-invalid="nativeInvalid"
-    />
+    <ProfileFormError id="profile-password-feedback" :feedback="feedback" />
     <BaseInput
+      :key="formVersion + ':current'"
       v-model="current"
       :aria-describedby="
         fields.includes('current_password')
@@ -69,6 +70,7 @@ async function submit() {
       autocomplete="current-password"
     />
     <BaseInput
+      :key="formVersion + ':password'"
       v-model="password"
       :aria-describedby="
         fields.includes('password') ? 'profile-password-feedback' : undefined
@@ -80,33 +82,32 @@ async function submit() {
       autocomplete="new-password"
       pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])\S{8,64}"
       :hint="t('common_password_hint')"
-      @blur="checkPassword = true"
-      @invalid="checkPassword = true"
-      :error="
-        checkPassword && password && password.length < 8
-          ? t('profile_forms_password_length')
-          : undefined
-      "
+      :format-message="t('common_password_hint')"
     />
     <BaseInput
+      :key="formVersion + ':repeat'"
       v-model="repeat"
       :aria-describedby="
-        fields.includes('password_confirmation')
-          ? 'profile-password-feedback'
-          : undefined
+        confirmationInvalid ? 'profile-password-feedback' : undefined
       "
       required
       type="password"
       :label="t('common_repeat')"
       :placeholder="t('profile_forms_repeat_placeholder')"
       autocomplete="new-password"
-      :aria-invalid="fields.includes('password_confirmation')"
+      :validate-success="repeat === password"
+      :error="
+        feedback === 'common_mismatch' && repeat !== password
+          ? t('common_mismatch')
+          : undefined
+      "
+      :aria-invalid="confirmationInvalid"
     />
     <BaseButton variant="primary" type="submit" :disabled="busy">{{
       t('profile_forms_change_password')
     }}</BaseButton>
-    <p v-if="!nativeInvalid && feedback === 'account_saved'" role="status">
+    <p v-if="feedback === 'account_saved'" role="status">
       {{ t(feedback) }}
     </p>
-  </form>
+  </BaseForm>
 </template>

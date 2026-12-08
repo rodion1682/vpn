@@ -1,4 +1,5 @@
 <script setup>
+import BaseForm from '@/components/base/BaseForm.vue'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/services/apiClient'
@@ -15,8 +16,7 @@ const router = useRouter()
 const auth = useAuth()
 const email = ref(String(route.query.email || ''))
 const password = ref('')
-const { busy, invalid, message, rejectInvalidForm, submit } =
-  useAuthSubmission()
+const { busy, invalid, message, submit } = useAuthSubmission()
 
 const credentialsRejected = computed(
   () => message.value === 'common_invalid_credentials',
@@ -38,7 +38,7 @@ async function login() {
 }
 </script>
 <template>
-  <form @invalid.capture="rejectInvalidForm" @submit.prevent="submit(login)">
+  <BaseForm @submit="submit(login)">
     <AuthEmailField v-model="email" :invalid="emailInvalid" />
     <BaseInput
       v-model="password"
@@ -61,5 +61,5 @@ async function login() {
       $t(busy ? 'common_loading' : 'common_sign_in')
     }}</BaseButton>
     <AuthFeedback :message="message" />
-  </form>
+  </BaseForm>
 </template>

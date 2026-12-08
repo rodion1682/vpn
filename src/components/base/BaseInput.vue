@@ -1,5 +1,7 @@
 <script setup>
-import { computed, ref, useAttrs, useId } from 'vue'
+import { computed, onUpdated, ref, useAttrs, useId } from 'vue'
+import { useFieldValidation } from '@/composables/useFieldValidation'
+import BaseFieldFeedback from './BaseFieldFeedback.vue'
 import SvgIcon from '../icons/SvgIcon.vue'
 import {
   EyeIcon,
@@ -19,6 +21,11 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps({
   icon: String,
   success: Boolean,
+  successMessage: String,
+  validateSuccess: { type: Boolean, default: true },
+  formatMessage: String,
+  rangeMessage: String,
+  multiline: Boolean,
   id: String,
   label: String,
   hint: String,
@@ -56,6 +63,54 @@ const icon = computed(
       : null),
 )
 
+const fieldId = computed(() => props.id || generatedId)
+const { touched, validationMessage, validate, refresh } = useFieldValidation(
+  input,
+  value,
+  () => ({ format: props.formatMessage, range: props.rangeMessage }),
+)
+
+function fieldError() {
+  return (
+    validationMessage.value ||
+    props.error ||
+    (attrs['aria-invalid'] === true || attrs['aria-invalid'] === 'true'
+      ? 'server'
+      : '')
+  )
+}
+
+function hasSuccess() {
+  return (
+    !fieldError() &&
+    (props.success ||
+      (props.validateSuccess &&
+        touched.value &&
+        !!String(value.value ?? '').trim() &&
+        !input.value?.readOnly &&
+        !input.value?.disabled))
+  )
+}
+
+function fieldAttributes() {
+  return {
+    ...attrs,
+    id: fieldId.value,
+    'aria-invalid': fieldError() ? true : attrs['aria-invalid'],
+    'aria-describedby':
+      [
+        attrs['aria-describedby'],
+        props.hint && !value.value && !fieldError() && fieldId.value + '-hint',
+        fieldError() && fieldId.value + '-error',
+        hasSuccess() && fieldId.value + '-success',
+      ]
+        .filter(Boolean)
+        .join(' ') || undefined,
+  }
+}
+
+onUpdated(refresh)
+
 defineExpose({
   focus: options => input.value?.focus(options),
   select: () => input.value?.select(),
@@ -73,24 +128,28 @@ defineExpose({
       :class="{ leading: icon, secret: type === 'password' }"
     >
       <SvgIcon v-if="icon" class="leading-icon" :icon="icon" />
-      <input
+      <textarea
+        v-if="multiline"
         ref="input"
         v-model="value"
-        v-bind="$attrs"
-        :id="id || generatedId"
+        v-bind="fieldAttributes()"
+        class="base-input field-textarea"
+        :class="{ success: hasSuccess() }"
+        @blur="validate"
+        @invalid="validate"
+        @input="refresh"
+      />
+      <input
+        v-else
+        ref="input"
+        v-model="value"
+        v-bind="fieldAttributes()"
         :type="type === 'password' && visible ? 'text' : type"
         class="base-input"
-        :class="{ success }"
-        :aria-invalid="error ? true : $attrs['aria-invalid']"
-        :aria-describedby="
-          [
-            $attrs['aria-describedby'],
-            hint && !value && (id || generatedId) + '-hint',
-            error && (id || generatedId) + '-error',
-          ]
-            .filter(Boolean)
-            .join(' ') || undefined
-        "
+        :class="{ success: hasSuccess() }"
+        @blur="validate"
+        @invalid="validate"
+        @input="refresh"
       />
       <button
         v-if="type === 'password'"
@@ -107,16 +166,17 @@ defineExpose({
       >
         <SvgIcon :icon="visible ? EyeOffIcon : EyeIcon" />
       </button>
+      <slot name="control-end" />
     </div>
-    <small v-if="hint && !value" :id="(id || generatedId) + '-hint'">{{
-      hint
-    }}</small>
-    <small
-      v-if="error"
-      :id="(id || generatedId) + '-error'"
-      class="field-error"
-      >{{ error }}</small
-    >
+    <BaseFieldFeedback v-if="fieldError()" :id="fieldId + '-error'" error>
+      {{
+        fieldError() === 'server' ? $t('field_validation_server') : fieldError()
+      }}
+    </BaseFieldFeedback>
+    <BaseFieldFeedback v-else-if="hasSuccess()" :id="fieldId + '-success'">
+      {{ successMessage || $t('field_validation_valid') }}
+    </BaseFieldFeedback>
+    <small v-else-if="hint && !value" :id="fieldId + '-hint'">{{ hint }}</small>
   </div>
 </template>
 <style scoped>
@@ -149,8 +209,10 @@ defineExpose({
 .base-input.success {
   border-color: #159e99;
 }
-.field-error {
-  color: #ff95ae;
+.field-textarea {
+  display: block;
+  resize: vertical;
+  font: inherit;
 }
 .field-heading {
   display: flex;
@@ -197,9 +259,15 @@ defineExpose({
   color: #91a2c6;
   opacity: 1;
 }
-.base-input:focus-visible {
+.base-input:focus {
   outline: 2px solid #6f9cff;
-  outline-offset: 2px;
+  outline-offset: 1px;
+}
+.base-input[aria-invalid='true']:focus {
+  outline-color: #ff688e;
+}
+.base-input.success:focus {
+  outline-color: #159e99;
 }
 @media (forced-colors: active) {
   .leading-icon,

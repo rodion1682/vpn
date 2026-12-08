@@ -1,4 +1,5 @@
 <script setup>
+import BaseForm from '@/components/base/BaseForm.vue'
 import { ref, watch, computed, nextTick, onScopeDispose } from 'vue'
 import { useCurrencyStore } from '@/stores/currency'
 import { useSiteSettings } from '@/stores/siteSettings'
@@ -33,6 +34,8 @@ const site = useSiteSettings()
 const suggested = ref(null)
 const shortfall = ref(null)
 const amountField = ref(null)
+const amountChecked = ref(false)
+const amountVersion = ref(0)
 
 const currency = computed(() => props.limits?.min_amount?.currency)
 
@@ -75,14 +78,17 @@ function resetPaymentFields() {
   method.value = props.methods[0]?.code || ''
   message.value = ''
   invalid.value = []
+  amountChecked.value = false
 }
 
 function showModal(initial = null, isShortfall = false) {
+  amountVersion.value++
   suggested.value = initial
   shortfall.value = isShortfall ? initial : null
   amount.value = suggestedAmount()
   message.value = ''
   invalid.value = []
+  amountChecked.value = false
   if (!modal.value.open) modal.value.showModal()
   nextTick(() => amountField.value?.querySelector('input')?.focus())
 }
@@ -122,6 +128,14 @@ function paymentErrorMessage(error, fields) {
   return 'common_error'
 }
 
+const amountOutOfRange = computed(
+  () =>
+    props.limits &&
+    Number.isSafeInteger(minor.value) &&
+    (minor.value < props.limits.min_amount.amount ||
+      minor.value > props.limits.max_amount.amount),
+)
+
 async function submit() {
   if (
     busy.value ||
@@ -129,13 +143,10 @@ async function submit() {
     !props.methods.some(row => row.code === method.value)
   )
     return
-  if (
-    !Number.isSafeInteger(minor.value) ||
-    minor.value < props.limits.min_amount.amount ||
-    minor.value > props.limits.max_amount.amount
-  ) {
-    message.value = 'account_amount_range'
-    invalid.value = ['amount']
+  if (!Number.isSafeInteger(minor.value) || amountOutOfRange.value) {
+    amountChecked.value = true
+    await nextTick()
+    amountField.value?.querySelector('input')?.focus()
     return
   }
   busy.value = true
@@ -203,42 +214,43 @@ async function submit() {
       :state="site.status"
       @retry="site.retry"
     />
-    <form
-      v-else
-      @invalid.capture="message = 'common_validation_failed'"
-      @submit.prevent="submit"
-    >
-      <BaseFormError
-        v-if="
-          message === 'common_validation_failed' ||
-          message === 'account_amount_range'
-        "
-        :message="message === 'account_amount_range' ? t(message) : undefined"
-      />
+    <BaseForm v-else @submit="submit">
+      <BaseFormError v-if="message === 'common_validation_failed'" />
       <fieldset :disabled="busy">
         <template v-if="limits && methods.length">
           <div class="amount-field" ref="amountField">
             <div class="amount-entry">
               <BaseAmountInput
+                :key="amountVersion"
                 v-model="amount"
                 :label="t('account_amount')"
                 :aria-invalid="invalid.includes('amount')"
+                :validate-success="!amountOutOfRange"
+                :error="
+                  amountChecked && amountOutOfRange
+                    ? t('account_amount_range')
+                    : undefined
+                "
+                @blur="amountChecked = true"
                 :aria-describedby="'topup-range'"
                 autofocus
                 required
-              />
-              <span
-                class="amount-unit"
-                :class="{ 'has-amount': amount }"
-                aria-hidden="true"
               >
-                <span v-if="amount" class="amount-width">{{
-                  amount
-                }}</span><span>{{
-                  currencies.currencies.find(c => c.code === currency)
-                    ?.symbol || currency
-                }}</span></span
-              >
+                <template #control-end>
+                  <span
+                    class="amount-unit"
+                    :class="{ 'has-amount': amount }"
+                    aria-hidden="true"
+                  >
+                    <span v-if="amount" class="amount-width">{{
+                      amount
+                    }}</span><span>{{
+                      currencies.currencies.find(c => c.code === currency)
+                        ?.symbol || currency
+                    }}</span></span
+                  >
+                </template>
+              </BaseAmountInput>
             </div>
             <small id="topup-range">{{
               t('top_up_range', {
@@ -280,11 +292,7 @@ async function submit() {
             :busy="busy"
           />
           <p
-            v-if="
-              message &&
-              message !== 'common_validation_failed' &&
-              message !== 'account_amount_range'
-            "
+            v-if="message && message !== 'common_validation_failed'"
             role="status"
           >
             {{ t(message) }}
@@ -301,7 +309,7 @@ async function submit() {
         </template>
         <p v-else>{{ t('top_up_unsupported_currency') }}</p>
       </fieldset>
-    </form>
+    </BaseForm>
   </dialog>
 </template>
 <style scoped>
@@ -372,7 +380,7 @@ fieldset {
 .amount-entry {
   position: relative;
 }
-.amount-field small {
+#topup-range {
   position: absolute;
   inset: 0 0 auto auto;
   color: #aab8d2;
@@ -389,6 +397,9 @@ fieldset {
   height: 72px;
   background: #0f1c38;
   border-radius: 17px;
+}
+.amount-field :deep(input[aria-invalid='true']) {
+  background: #241424;
 }
 .topup-presets {
   display: grid;
@@ -458,7 +469,7 @@ fieldset {
   .topup-presets {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .amount-field small {
+  #topup-range {
     position: static;
     display: block;
     margin-top: 3px;

@@ -1,8 +1,10 @@
 <script setup>
+import BaseForm from '@/components/base/BaseForm.vue'
 import { nextTick, reactive, ref } from 'vue'
 import { api } from '@/services/apiClient'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseFieldFeedback from '@/components/base/BaseFieldFeedback.vue'
 import BaseFormError from '@/components/base/BaseFormError.vue'
 import TermsConsent from '@/components/help/TermsConsent.vue'
 import RecaptchaField from './RecaptchaField.vue'
@@ -34,6 +36,7 @@ const empty = {
 }
 const form = reactive({ ...empty })
 const token = ref('')
+const captchaRequired = ref(false)
 const captcha = ref(null)
 const busy = ref(false)
 const notice = ref('')
@@ -49,7 +52,9 @@ async function showConfirmation(response) {
 }
 
 async function submit() {
-  if (!token.value || !form.terms_accepted || busy.value) return
+  if (busy.value) return
+  captchaRequired.value = !token.value
+  if (captchaRequired.value || !form.terms_accepted) return
   busy.value = true
   notice.value = ''
   invalid.value = []
@@ -92,11 +97,7 @@ async function submit() {
       }}</BaseButton>
     </div>
   </div>
-  <form
-    v-else
-    @invalid.capture="notice = 'common_validation_failed'"
-    @submit.prevent="submit"
-  >
+  <BaseForm v-else @submit="submit">
     <h2 ref="heading" tabindex="-1">{{ t('site_write') }}</h2>
     <BaseFormError
       v-if="notice"
@@ -149,22 +150,25 @@ async function submit() {
       required
       :aria-invalid="invalid.includes('subject')"
     />
-    <div>
-      <div class="message-label">
-        <label for="contact-message">{{ t('site_message') }}</label>
+    <BaseInput
+      id="contact-message"
+      v-model.trim="form.message"
+      :label="t('site_message')"
+      multiline
+      aria-describedby="contact-length"
+      rows="5"
+      required
+      maxlength="2000"
+      :aria-invalid="invalid.includes('message')"
+    >
+      <template #label-action>
         <small id="contact-length">{{ form.message.length }} / 2000</small>
-      </div>
-      <textarea
-        id="contact-message"
-        aria-describedby="contact-length"
-        v-model.trim="form.message"
-        rows="5"
-        required
-        maxlength="2000"
-        :aria-invalid="invalid.includes('message')"
-      ></textarea>
-    </div>
-    <TermsConsent v-model="form.terms_accepted" />
+      </template>
+    </BaseInput>
+    <TermsConsent
+      v-model="form.terms_accepted"
+      :invalid="invalid.includes('terms_accepted')"
+    />
     <RecaptchaField
       v-if="siteKey"
       ref="captcha"
@@ -172,21 +176,23 @@ async function submit() {
       :site-key="siteKey"
     />
     <p v-else class="notice">{{ t('contact_form_unavailable') }}</p>
-    <BaseButton
-      variant="primary"
-      type="submit"
-      :disabled="busy || !token || !form.terms_accepted"
-      >{{
-        busy ? t('contact_form_sending') : t('contact_form_send')
-      }}</BaseButton
+    <BaseFieldFeedback
+      v-if="siteKey && !token && captchaRequired"
+      error
+      role="alert"
     >
+      {{ t('field_validation_captcha') }}
+    </BaseFieldFeedback>
+    <BaseButton variant="primary" type="submit" :disabled="busy || !siteKey">{{
+      busy ? t('contact_form_sending') : t('contact_form_send')
+    }}</BaseButton>
 
     <a
       v-if="!siteKey && !notice && supportEmail"
       :href="'mailto:' + supportEmail"
       >{{ supportEmail }}</a
     >
-  </form>
+  </BaseForm>
 </template>
 <style scoped>
 h2 {
@@ -214,20 +220,8 @@ h2 {
   gap: 10px;
   justify-content: center;
 }
-.message-label {
-  display: flex;
-  justify-content: space-between;
-}
-.message-label small {
+#contact-length {
   color: var(--muted);
-}
-@media (hover: hover) {
-  textarea:enabled:not([aria-invalid='true']):hover {
-    border-color: #617593;
-  }
-}
-textarea[aria-invalid='true'] {
-  border-color: #ff688e;
 }
 form,
 .names {
@@ -236,17 +230,6 @@ form,
 }
 .names {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-textarea {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  resize: vertical;
-  background: var(--field-fill, #0c1525);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 12px;
-  font: inherit;
 }
 @media (max-width: 480px) {
   .names {

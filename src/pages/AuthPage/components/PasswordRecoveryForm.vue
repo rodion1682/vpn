@@ -1,4 +1,5 @@
 <script setup>
+import BaseForm from '@/components/base/BaseForm.vue'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/services/apiClient'
@@ -14,8 +15,7 @@ const route = useRoute()
 const email = ref(String(route.query.email || ''))
 const password = ref('')
 const confirmation = ref('')
-const { busy, done, invalid, message, reject, rejectInvalidForm, submit } =
-  useAuthSubmission()
+const { busy, done, invalid, message, reject, submit } = useAuthSubmission()
 
 async function recover() {
   if (props.reset && password.value !== confirmation.value)
@@ -36,11 +36,7 @@ async function recover() {
 }
 </script>
 <template>
-  <form
-    v-if="!done"
-    @invalid.capture="rejectInvalidForm"
-    @submit.prevent="submit(recover)"
-  >
+  <BaseForm v-if="!done" @submit="submit(recover)">
     <AuthFeedback :message="message" />
     <AuthEmailField v-model="email" :invalid="invalid.includes('email')" />
     <NewPasswordFields
@@ -48,10 +44,11 @@ async function recover() {
       v-model:password="password"
       v-model:confirmation="confirmation"
       :invalid="invalid"
+      :mismatch="message === 'common_mismatch'"
     />
     <BaseButton type="submit" variant="primary" wide :disabled="busy">{{
       $t(busy ? 'common_loading' : reset ? 'common_reset' : 'common_send')
     }}</BaseButton>
-  </form>
+  </BaseForm>
   <AuthFeedback v-else :message="message" />
 </template>

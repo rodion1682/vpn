@@ -1,4 +1,5 @@
 <script setup>
+import BaseForm from '@/components/base/BaseForm.vue'
 import BaseAmountInput from '@/components/base/BaseAmountInput.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CreditCardIcon, BoltIcon } from '@/components/icons'
@@ -7,7 +8,6 @@ import { apiFeatures } from '@/config/apiFeatures'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
-import BaseFormError from '@/components/base/BaseFormError.vue'
 import HistoryPagination from './HistoryPagination.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
@@ -26,7 +26,6 @@ const filters = ref({
   sort_by: 'date_desc',
 })
 const applied = ref({})
-const nativeInvalid = ref(false)
 const statuses = computed(() => [
   { value: '', label: t('deposits_all_statuses') },
   { value: 'pending', label: t('deposits_pending') },
@@ -69,7 +68,6 @@ function minorUnits(amount) {
 }
 
 function apply() {
-  nativeInvalid.value = false
   if (invalidAmountRange.value) return
 
   const query = { ...filters.value }
@@ -94,11 +92,10 @@ const { state, data, retry } = useAccountResource(endpoint)
 <template>
   <section v-enter-view class="glass account-panel">
     <h2>{{ t('deposits_history') }}</h2>
-    <form
+    <BaseForm
       v-if="apiFeatures.depositHistory"
       class="history-filters"
-      @invalid.capture="nativeInvalid = true"
-      @submit.prevent="apply"
+      @submit="apply"
     >
       <BaseSelect
         v-model="filters.status"
@@ -117,9 +114,8 @@ const { state, data, retry } = useAccountResource(endpoint)
       <BaseAmountInput
         v-model="filters.amount_max"
         :label="t('deposits_amount_max')"
-        :aria-invalid="invalidAmountRange"
-        :aria-describedby="
-          invalidAmountRange ? 'deposit-amount-range' : undefined
+        :error="
+          invalidAmountRange ? t('deposits_invalid_amount_range') : undefined
         "
       />
       <BaseInput
@@ -127,12 +123,14 @@ const { state, data, retry } = useAccountResource(endpoint)
         :label="t('deposits_date_from')"
         type="date"
         :max="filters.date_to || undefined"
+        :range-message="t('field_validation_date_range')"
       />
       <BaseInput
         v-model="filters.date_to"
         :label="t('deposits_date_to')"
         type="date"
         :min="filters.date_from || undefined"
+        :range-message="t('field_validation_date_range')"
       />
       <BaseSelect
         v-model="filters.sort_by"
@@ -142,15 +140,7 @@ const { state, data, retry } = useAccountResource(endpoint)
       <BaseButton type="submit" :disabled="invalidAmountRange">{{
         t('promo_apply')
       }}</BaseButton>
-      <BaseFormError
-        v-if="invalidAmountRange || nativeInvalid"
-        id="deposit-amount-range"
-        class="history-validation"
-        :message="
-          invalidAmountRange ? t('deposits_invalid_amount_range') : undefined
-        "
-      />
-    </form>
+    </BaseForm>
     <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
     <template v-else>
       <p v-if="!data.data.length">{{ t('deposits_empty') }}</p>
@@ -252,9 +242,6 @@ const { state, data, retry } = useAccountResource(endpoint)
   align-items: end;
   gap: 10px;
   margin: 0 0 8px;
-}
-.history-validation {
-  grid-column: 1 / -1;
 }
 .history-filters :deep([role='combobox']) {
   justify-content: space-between;

@@ -33,7 +33,10 @@ function update(event) {
     :model-value="amount"
     inputmode="decimal"
     pattern="[0-9]+([.,][0-9]{1,2})?"
+    :format-message="$t('field_validation_amount')"
     @beforeinput="beforeInput"
     @input="update"
-  />
+  >
+    <template #control-end><slot name="control-end" /></template>
+  </BaseInput>
 </template>

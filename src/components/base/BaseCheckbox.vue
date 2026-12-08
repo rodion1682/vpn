@@ -1,24 +1,43 @@
 <script setup>
+import { ref, useId } from 'vue'
+import { useFieldValidation } from '@/composables/useFieldValidation'
+import BaseFieldFeedback from './BaseFieldFeedback.vue'
 import SelectionMark from './SelectionMark.vue'
 
-defineProps({ disabled: Boolean, name: String, required: Boolean })
+defineProps({
+  disabled: Boolean,
+  name: String,
+  required: Boolean,
+  error: String,
+  requiredMessage: String,
+})
 
 const checked = defineModel({ type: Boolean })
+const input = ref(null)
+const errorId = useId()
+const { validationMessage, validate } = useFieldValidation(input, checked)
 </script>
 <template>
   <label>
     <slot />
     <span class="checkbox-mark">
       <input
+        ref="input"
         v-model="checked"
         type="checkbox"
         :name="name"
         :required="required"
         :disabled="disabled"
+        :aria-invalid="error || validationMessage ? true : undefined"
+        :aria-describedby="error || validationMessage ? errorId : undefined"
+        @invalid="validate"
       />
       <SelectionMark v-if="checked" />
     </span>
   </label>
+  <BaseFieldFeedback v-if="error || validationMessage" :id="errorId" error>
+    {{ error || requiredMessage || validationMessage }}
+  </BaseFieldFeedback>
 </template>
 <style scoped>
 .checkbox-mark {
@@ -50,6 +69,9 @@ label:has(input:disabled) {
 }
 input:disabled {
   cursor: default;
+}
+input[aria-invalid='true'] {
+  border-color: #ff688e;
 }
 input:checked {
   border-radius: 50%;

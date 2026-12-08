@@ -2,6 +2,8 @@
 import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
 import { usePagesStore } from '@/stores/pages'
 
+defineProps({ invalid: Boolean })
+
 const accepted = defineModel({ type: Boolean, default: false })
 
 const pages = usePagesStore()
@@ -10,9 +12,14 @@ pages.load()
 </script>
 <template>
   <div class="terms-consent">
-    <BaseCheckbox v-model="accepted" name="terms_accepted" required>{{
-      $t('consent_accept_terms')
-    }}</BaseCheckbox>
+    <BaseCheckbox
+      v-model="accepted"
+      name="terms_accepted"
+      :required-message="$t('field_validation_consent')"
+      required
+      :error="invalid && !accepted ? $t('field_validation_consent') : undefined"
+      >{{ $t('consent_accept_terms') }}</BaseCheckbox
+    >
     <div v-if="pages.links.length">
       <a
         v-for="page in pages.links"

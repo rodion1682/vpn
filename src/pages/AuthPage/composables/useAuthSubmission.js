@@ -22,10 +22,6 @@ export function useAuthSubmission() {
     invalid.value = fields
   }
 
-  function rejectInvalidForm() {
-    reject('common_validation_failed')
-  }
-
   async function submit(action) {
     if (busy.value) return
     busy.value = true
@@ -45,5 +41,5 @@ export function useAuthSubmission() {
     }
   }
 
-  return { busy, done, invalid, message, reject, rejectInvalidForm, submit }
+  return { busy, done, invalid, message, reject, submit }
 }
