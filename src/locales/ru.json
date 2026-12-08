@@ -424,6 +424,7 @@
   "auth_form_invalid_verification": "Не удалось подтвердить email",
   "auth_form_checking_link": "Проверяем ссылку из письма…",
   "auth_form_no_account": "Нет аккаунта?",
+  "auth_form_register_action": "Зарегистрироваться",
   "auth_form_has_account": "Уже есть аккаунт?",
   "auth_form_accept_terms": "Согласен с публичной офертой и политикой конфиденциальности",
   "password_visibility_hide": "Скрыть пароль",
