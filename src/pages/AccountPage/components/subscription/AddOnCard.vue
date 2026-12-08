@@ -9,6 +9,7 @@ import { regionName } from '../../utils/regions'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { InfoIcon, LockIcon } from '@/components/icons'
 import RenewalOptions from './RenewalOptions.vue'
+import TrafficUpgradeInput from './TrafficUpgradeInput.vue'
 import {
   computed,
   ref,
@@ -31,29 +32,6 @@ import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 
 const props = defineProps({ kind: { type: String, required: true } })
 const emit = defineEmits(['available'])
-
-const customMb = ref(null)
-const customText = ref('')
-
-const customRules = computed(() =>
-  props.kind === 'change_traffic_package' && data.value?.custom_traffic?.enabled
-    ? data.value.custom_traffic
-    : null,
-)
-const customSelected = computed(
-  () => customRules.value && choice.value === 'custom',
-)
-
-function chooseCustom(event) {
-  choice.value = 'custom'
-
-  const field = event.target
-
-  customText.value = field.value
-  customMb.value =
-    field.value && field.validity.valid ? field.valueAsNumber : null
-  message.value = ''
-}
 
 const submitButton = ref(null)
 const renewalChanges = ref({})
@@ -82,6 +60,42 @@ const search = ref('')
 const busy = ref(false)
 const message = ref('')
 const revision = ref(0)
+
+const customMb = ref(null)
+const currentTrafficMb = computed(
+  () =>
+    account.subscription?.traffic_package_mb ??
+    Math.round((account.subscription?.traffic_package_gb ?? 0) * 1024),
+)
+const customRules = computed(() => {
+  const rules = data.value?.custom_traffic
+  if (props.kind !== 'change_traffic_package' || !rules?.enabled) return null
+
+  const { min_mb, max_mb, step_mb } = rules
+  if (
+    ![min_mb, max_mb, step_mb].every(Number.isSafeInteger) ||
+    min_mb < 1 ||
+    step_mb < 1
+  )
+    return null
+
+  const firstStep =
+    Math.ceil(Math.max(min_mb, currentTrafficMb.value + 1) / step_mb) * step_mb
+  const lastStep = Math.floor(max_mb / step_mb) * step_mb
+  return firstStep <= lastStep ? { ...rules, firstStep, lastStep } : null
+})
+const customSelected = computed(
+  () => customRules.value && choice.value === 'custom',
+)
+const presetTraffic = computed(() =>
+  (data.value?.traffic_packages || []).map(row => row.mb ?? row.gb * 1024),
+)
+
+function chooseCustom(mb) {
+  choice.value = 'custom'
+  customMb.value = mb
+  message.value = ''
+}
 
 const endpoint = computed(() => {
   if (props.kind === 'add_locations') return 'locations'
@@ -112,7 +126,6 @@ function refreshCatalog({ code, currencyStatus, section }) {
 function resetSelection() {
   choice.value = null
   customMb.value = null
-  customText.value = ''
   selectedLocations.value = []
   selectedRegion.value = ''
   data.value = null
@@ -192,8 +205,7 @@ const item = computed(() => {
     return ids.length ? { type: props.kind, location_ids: ids } : null
   }
   if (customSelected.value) {
-    return customMb.value >
-      (account.subscription?.traffic_package_gb ?? 0) * 1024
+    return customMb.value > currentTrafficMb.value
       ? { type: props.kind, traffic_mb: customMb.value }
       : null
   }
@@ -436,7 +448,9 @@ function selectOption(key) {
                     ? selectedLocations.includes(o.key)
                     : choice === o.key
                 "
-                :show-selection="!usesCustomMark"
+                :show-selection="
+                  !usesCustomMark && kind !== 'change_traffic_package'
+                "
                 @click="selectOption(o.key)"
               >
                 <span
@@ -509,15 +523,14 @@ function selectOption(key) {
               </BaseButton>
             </div>
           </template>
-          <BaseInput
+          <TrafficUpgradeInput
             v-if="customRules"
-            type="number"
-            :label="t('traffic_units_custom_megabytes')"
-            :min="customRules.min_mb"
-            :max="customRules.max_mb"
-            :step="customRules.step_mb"
-            :model-value="customSelected ? customText : ''"
-            @input="chooseCustom"
+            :limits="customRules"
+            :current="currentTrafficMb"
+            :packages="presetTraffic"
+            :selected="!!customSelected"
+            :disabled="busy"
+            @choose="chooseCustom"
           />
         </div>
         <RenewalOptions
@@ -593,7 +606,13 @@ function selectOption(key) {
           v-if="preview && kind !== 'add_devices' && kind !== 'add_traffic'"
           class="key-row quote-total"
         >
-          <span>{{ t('common_total') }}</span>
+          <span>{{
+            kind === 'change_traffic_package' && preview.period_days
+              ? t('add_ons_surcharge') +
+                ' ' +
+                t('account_days', preview.period_days)
+              : t('common_total')
+          }}</span>
           <strong>{{ money(preview.total) }}</strong>
         </div>
         <p
@@ -970,18 +989,15 @@ function selectOption(key) {
 [data-kind='change_traffic_package'] .catalog-choices {
   display: flex;
   gap: 12px;
-  align-items: stretch;
+  align-items: flex-start;
   flex-wrap: wrap;
 }
 [data-kind='change_traffic_package'] .addon-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  display: contents;
 }
-[data-kind='change_traffic_package'] .catalog-choices > :deep(.base-field) {
-  flex: 1 1 175px;
-  max-width: 260px;
-  align-self: center;
+[data-kind='change_traffic_package'] .traffic-upgrade-input {
+  flex: 1 1 230px;
+  max-width: 340px;
 }
 [data-kind='change_traffic_package'] .catalog-choices .current-package,
 [data-kind='change_traffic_package'] .addon-grid button {
@@ -989,7 +1005,9 @@ function selectOption(key) {
   align-content: center;
   justify-items: start;
   gap: 4px;
-  min-width: min(146px, 100%);
+  flex: 1 1 124px;
+  min-width: 0;
+  max-width: 200px;
   min-height: 76px;
 }
 .current-package {
@@ -1024,9 +1042,6 @@ function selectOption(key) {
   }
   .addon-heading p {
     width: 100%;
-  }
-  [data-kind='change_traffic_package'] .addon-grid {
-    flex: 1 1 110px;
   }
   [data-kind='change_traffic_package'] .catalog-choices .current-package,
   [data-kind='change_traffic_package'] .addon-grid button {

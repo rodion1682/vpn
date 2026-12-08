@@ -6,12 +6,10 @@ import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import AddOnCard from './AddOnCard.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
-import BaseButton from '@/components/base/BaseButton.vue'
 
 const { t, locale } = useDisplay()
-const days = ref(30)
 const { data, state, retry } = useAccountResource(
-  () => '/subscription/traffic?days=' + days.value,
+  '/subscription/traffic?days=30',
 )
 
 const summary = computed(() => data.value?.summary)
@@ -176,16 +174,6 @@ function date(value) {
         >{{ t('usage_stats_average') }} {{ dailyAverage }}
         {{ t('usage_stats_per_day') }}</small
       >
-      <div class="filter-links">
-        <BaseButton
-          v-for="n in [7, 30, 90]"
-          :key="n"
-          variant="pill"
-          :aria-pressed="days === n"
-          @click="days = n"
-          >{{ t('account_days', n) }}</BaseButton
-        >
-      </div>
     </div>
     <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry">
       <template #loading>
@@ -293,9 +281,6 @@ function date(value) {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-}
-.chart-heading .filter-links {
-  margin: 0;
 }
 .daily-traffic .usage-chart {
   height: clamp(120px, 11vw, 210px);
@@ -492,24 +477,9 @@ function date(value) {
   outline: 2px solid #b2d0ff;
   outline-offset: 2px;
 }
-.chart-heading .filter-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.chart-heading .filter-links .pill {
-  margin: 0;
-}
 @media (max-width: 550px) {
   .chart-heading {
     gap: 8px;
-  }
-  .chart-heading .filter-links {
-    width: 100%;
-  }
-  .chart-heading .filter-links .pill {
-    flex: 1;
-    min-width: 0;
   }
   .period-details .period-values {
     gap: 12px;
