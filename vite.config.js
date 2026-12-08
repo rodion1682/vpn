@@ -49,7 +49,7 @@ export default defineConfig(({ mode }) => {
         },
       },
     ],
-    server: { host: env.VITE_DOMAIN, proxy, hmr: false },
+    server: { host: env.VITE_DOMAIN, proxy },
     preview: { host: env.VITE_DOMAIN, proxy },
   }
 })

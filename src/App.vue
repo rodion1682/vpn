@@ -9,6 +9,7 @@ import { useAuth } from './stores/auth'
 import { useSiteSettings } from './stores/siteSettings'
 import { loadGoogleTag } from './services/googleTag'
 import { sessionToken } from './storage/apiSession'
+import { failedRoute, retryRouteLoad } from './router'
 
 const currency = useCurrencyStore()
 const auth = useAuth()
@@ -64,7 +65,12 @@ onUnmounted(() => {
   >
     <SiteHeader />
     <BaseLoadError
-      v-if="currency.status === 'error'"
+      v-if="failedRoute"
+      class="site-error"
+      @retry="retryRouteLoad"
+    />
+    <BaseLoadError
+      v-else-if="currency.status === 'error'"
       class="site-error"
       @retry="currency.loadCurrencies"
     />

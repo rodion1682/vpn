@@ -1,3 +1,4 @@
+import { shallowRef } from 'vue'
 import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import { cancelSectionScroll, scrollToSection } from './utils/sectionScroll'
 import { sessionToken } from '@/storage/apiSession'
@@ -5,6 +6,12 @@ import HomePage from './pages/HomePage/HomePage.vue'
 
 const authPage = () => import('./pages/AuthPage/AuthPage.vue')
 const paymentPage = () => import('./pages/PaymentPage/PaymentPage.vue')
+
+const routeLoadRetryKey = 'tunnel.routeLoadRetry'
+
+export const failedRoute = shallowRef(null)
+
+let pendingRoute
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -110,6 +117,9 @@ function requireSession(to) {
 }
 
 router.beforeEach(to => {
+  pendingRoute = to
+  failedRoute.value = null
+
   const redirect = requireSession(to)
   if (redirect) return redirect
 
@@ -121,6 +131,42 @@ router.beforeEach(to => {
 })
 
 router.beforeResolve(requireSession)
+
+router.afterEach((_to, _from, failure) => {
+  if (!failure) sessionStorage.removeItem(routeLoadRetryKey)
+})
+
+router.onError(recoverRouteLoad)
+
+function recoverRouteLoad(error, to) {
+  const moduleLoadFailed =
+    /dynamically imported module|importing a module script failed|unable to preload css/i.test(
+      error?.message,
+    )
+  if (!moduleLoadFailed) {
+    console.error(error)
+    return
+  }
+  if (to !== pendingRoute) return
+
+  const destination = new URL(
+    router.resolve(to.fullPath).href,
+    window.location.origin,
+  )
+  if (destination.origin !== window.location.origin) return
+
+  if (!navigator.onLine || sessionStorage.getItem(routeLoadRetryKey)) {
+    failedRoute.value = destination.href
+    return
+  }
+
+  sessionStorage.setItem(routeLoadRetryKey, '1')
+  window.location.assign(destination.href)
+}
+
+export function retryRouteLoad() {
+  if (failedRoute.value) window.location.assign(failedRoute.value)
+}
 
 export function afterAuth(next) {
   if (
