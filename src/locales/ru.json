@@ -680,6 +680,7 @@
   "renewal_options_base_included": "Базовые входят всегда",
   "renewal_options_connections": "Одновременно подключённых",
   "renewal_options_monthly_volume": "Объём в месяц",
+  "renewal_promo_in_checkout": "Промокод можно применить в корзине.",
   "renewal_renewal_period": "Срок автопродления",
   "renewal_explanation": "Если на балансе хватит средств, подписка продлится на выбранный срок с текущими опциями.",
   "renewal_debit_on": "Списание · {date}",

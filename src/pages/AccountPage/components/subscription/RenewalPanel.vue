@@ -157,6 +157,7 @@ async function toggle(
           :model-value="period"
           :value="plan.value"
           :disabled="busy"
+          :show-selection="false"
           @update:model-value="
             value => (sub.auto_renew ? toggle(true, value) : (period = value))
           "
@@ -365,7 +366,8 @@ async function toggle(
 .renew-period-selector label:focus-within {
   outline: 2px solid #90b4ff;
 }
-.renewal-settings.account-panel {
+.cabinet-main .renewal-settings.account-panel {
+  background: #0b1124;
   padding: clamp(18px, 2vw, 26px);
 }
 .renewal-settings .renewal-head img {

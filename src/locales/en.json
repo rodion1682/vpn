@@ -680,6 +680,7 @@
   "renewal_options_base_included": "Included countries always stay in the plan",
   "renewal_options_connections": "Connected at the same time",
   "renewal_options_monthly_volume": "Monthly allowance",
+  "renewal_promo_in_checkout": "You can apply a promo code in the cart.",
   "renewal_renewal_period": "Auto-renewal term",
   "renewal_explanation": "If your balance is sufficient, your subscription renews for the selected term with your current options.",
   "renewal_debit_on": "Charge · {date}",

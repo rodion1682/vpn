@@ -1,4 +1,5 @@
 <script setup>
+import { apiFeatures } from '@/config/apiFeatures'
 import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import SelectionMark from '@/components/base/SelectionMark.vue'
 import { clearCheckoutDraft, hasPendingPurchase } from '@/storage/checkout'
@@ -661,7 +662,7 @@ function selectOption(key) {
             )
           }}<template
             v-if="
-              kind === 'add_traffic' &&
+              ['add_traffic', 'renewal'].includes(kind) &&
               preview &&
               message !== 'account_replace_cart'
             "
@@ -669,9 +670,12 @@ function selectOption(key) {
             · {{ money(preview.total) }}</template
           ></BaseButton
         >
-        <small v-if="grouped && preview" class="review-footnote">{{
-          t('common_balance_note')
-        }}</small>
+        <small v-if="grouped && preview" class="review-footnote">
+          {{ t('common_balance_note') }}
+          <span v-if="kind === 'renewal' && apiFeatures.promoCodes">{{
+            t('renewal_promo_in_checkout')
+          }}</span>
+        </small>
       </section>
       <slot></slot>
     </div>
@@ -916,7 +920,7 @@ function selectOption(key) {
   white-space: nowrap;
 }
 .addon-layout[data-kind='renewal'] .addon-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(114px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr));
   gap: 10px;
   margin: 23px 0 28px;
 }
@@ -1085,5 +1089,17 @@ function selectOption(key) {
   font-size: 0.77rem;
   line-height: 1.4;
   margin-top: 3px;
+}
+.review-footnote span {
+  display: block;
+  margin-top: 5px;
+}
+[data-kind='renewal'] .addon-review .quote-total {
+  align-items: baseline;
+  padding-top: 14px;
+  margin-bottom: 12px;
+}
+[data-kind='renewal'] .addon-aside > [data-kind='upgrade_tier'] {
+  margin-top: 0;
 }
 </style>

@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue'
 import { trafficLabel } from '@/utils/subscriptionCatalog'
 import { apiFeatures } from '@/config/apiFeatures'
 import OrderHistory from '../billing/OrderHistory.vue'
@@ -10,53 +11,64 @@ import AddOnCard from './AddOnCard.vue'
 
 const { t, locale } = useDisplay()
 const account = useAccountStore()
+const subscription = computed(() => account.subscription)
+const expiry = computed(() => {
+  const value = Date.parse(subscription.value.expires_at)
+  return Number.isFinite(value)
+    ? new Intl.DateTimeFormat(locale.value, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(value)
+    : ''
+})
 </script>
 <template>
-  <AddOnCard v-if="account.subscription" kind="renewal">
-    <template #before-review>
-      <section v-enter-view class="glass account-panel current-subscription">
-        <h2>{{ t('subscription_info_current') }}</h2>
-        <div class="current-details">
-          <div class="current-line">
-            <b class="current-tier">{{ account.subscription.tier }}</b>
-            <span class="eyebrow"
-              ><i></i>{{ t('common_' + account.subscription.status) }}</span
+  <template v-if="subscription">
+    <AddOnCard kind="renewal">
+      <template #before-review>
+        <section v-enter-view class="glass account-panel current-subscription">
+          <h2>{{ t('subscription_info_current') }}</h2>
+          <div class="current-details">
+            <div class="current-line">
+              <strong class="current-tier">{{ subscription.tier }}</strong>
+              <span class="eyebrow"
+                ><i></i>{{ t('common_' + subscription.status) }}</span
+              >
+            </div>
+            <div v-if="expiry" class="current-expiry">
+              <span>{{ t('common_until') }}</span>
+              <time :datetime="subscription.expires_at">{{ expiry }}</time>
+            </div>
+            <small
+              >{{ t('common_ticket_devices', subscription.device_limit) }}
+              ·
+              {{ trafficLabel(subscription.traffic_package_gb) }}
+              {{ t('subscription_hero_per_month') }}</small
             >
           </div>
-          <div class="key-row">
-            <span>{{ t('common_until') }}</span>
-            <b>{{
-              new Date(account.subscription.expires_at).toLocaleDateString(
-                locale,
-              )
-            }}</b>
-          </div>
-          <small
-            >{{ t('common_ticket_devices', account.subscription.device_limit) }}
-            ·
-            {{ trafficLabel(account.subscription.traffic_package_gb) }}
-            {{ t('subscription_hero_per_month') }}</small
-          >
-        </div>
-        <BaseButton to="/account/connect">{{
-          t('common_nav_apps')
-        }}</BaseButton>
-      </section>
-      <OrderHistory v-if="apiFeatures.invoices" class="subscription-orders" />
-    </template>
-    <RenewalPanel />
-    <AddOnCard kind="upgrade_tier" />
-  </AddOnCard>
+          <BaseButton to="/account/connect">{{
+            t('common_nav_apps')
+          }}</BaseButton>
+        </section>
+      </template>
+      <RenewalPanel />
+      <AddOnCard v-if="subscription.tier === 'simple'" kind="upgrade_tier" />
+    </AddOnCard>
+    <OrderHistory v-if="apiFeatures.invoices" class="subscription-orders" />
+  </template>
 </template>
 <style scoped>
 .current-tier {
   text-transform: capitalize;
 }
-.current-line {
+.current-line,
+.current-expiry {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
 }
 .account-panel small {
   display: block;
@@ -74,16 +86,14 @@ const account = useAccountStore()
   background: #ffffff0b;
   padding: 12px 15px;
 }
-.current-details .key-row {
-  border: 0;
-  margin: 6px 0 0;
-  padding: 0;
-  align-items: baseline;
+.current-expiry {
+  margin-top: 8px;
   color: var(--muted);
   font-size: 0.84rem;
 }
-.current-details .key-row b {
+.current-expiry time {
   color: var(--ink);
+  font-weight: 600;
 }
 .current-details small {
   margin-top: 5px;
@@ -93,7 +103,9 @@ const account = useAccountStore()
 }
 .current-subscription .button {
   min-height: 44px;
-  margin-top: 12px;
+  margin-top: 14px;
+  border-color: var(--line);
+  background: #ffffff0b;
 }
 .subscription-orders.account-panel {
   padding: clamp(16px, 1.5vw, 22px);
