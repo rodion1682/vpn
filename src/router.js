@@ -74,11 +74,12 @@ export const router = createRouter({
           'devices',
           'traffic',
           'subscription',
+          'upgrade',
           'top-ups',
           'referrals',
           'profile',
         ].map(section => ({
-          path: section,
+          path: section === 'upgrade' ? 'subscription/upgrade' : section,
           name: 'account-' + section,
           props: { section },
           component: () => import('./pages/AccountPage/CabinetSection.vue'),

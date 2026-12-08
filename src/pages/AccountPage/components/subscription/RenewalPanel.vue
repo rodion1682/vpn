@@ -215,7 +215,7 @@ async function toggle(
     <p v-if="failed" role="status">{{ t('common_error') }}</p>
     <BaseButton
       v-if="overview"
-      variant="text"
+      variant="link"
       class="renew-link"
       to="/account/subscription"
       >{{ t('renewal_change_period') }}</BaseButton
@@ -224,7 +224,7 @@ async function toggle(
       <small v-if="upcomingCharge && account.balance"
         >{{ t('common_balance') }} · {{ money(account.balance) }}</small
       >
-      <BaseButton variant="text" to="/account/top-ups"
+      <BaseButton variant="link" to="/account/top-ups"
         >{{ t('account_add_funds') }} →</BaseButton
       >
     </div>
@@ -298,8 +298,6 @@ async function toggle(
   align-self: flex-start;
   margin-top: auto;
   padding: 16px 0 0;
-  color: #a8c6ff;
-  text-decoration: none;
 }
 .funds-row {
   flex-wrap: wrap;

@@ -182,9 +182,9 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
             : t('funds_renewal_disabled')
         }}
       </p>
-      <RouterLink to="/account/subscription">{{
+      <BaseButton variant="link" to="/account/subscription">{{
         t('funds_configure_renewal')
-      }}</RouterLink>
+      }}</BaseButton>
     </section>
   </div>
   <section v-enter-view class="glass account-panel funds-history">
@@ -287,10 +287,6 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
 }
 .next-charge .covered {
   margin-top: 14px;
-}
-.next-charge a {
-  color: #b6ccff;
-  font-size: 0.875rem;
 }
 .topup-actions {
   display: flex;

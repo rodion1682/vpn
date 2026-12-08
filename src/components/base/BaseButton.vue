@@ -18,6 +18,7 @@ const styles = {
   secondary: 'button',
   pill: 'pill',
   text: 'text-btn',
+  link: 'text-link',
   plain: '',
 }
 </script>
@@ -47,6 +48,23 @@ const styles = {
 </template>
 
 <style scoped>
+.text-link {
+  justify-self: start;
+  border-bottom: 1px solid transparent;
+  color: #9db8ff;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.text-link:not(:disabled):is(:hover, :focus-visible) {
+  border-bottom-color: currentColor;
+  color: #9db8ff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .text-link {
+    transition: border-bottom-color 0.3s ease;
+  }
+}
+
 .button-danger {
   color: var(--danger-button-text, #ffafc4);
   border: 1px solid var(--danger-button-border, #87334f);

@@ -94,9 +94,9 @@ async function save(form, body) {
         <BaseButton variant="primary" to="/account/top-ups?fund=1">{{
           t('account_add_funds')
         }}</BaseButton>
-        <RouterLink class="history-link" to="/account/top-ups?view=statement">{{
+        <BaseButton variant="link" to="/account/top-ups?view=statement">{{
           t('profile_forms_history_link')
-        }}</RouterLink>
+        }}</BaseButton>
       </div>
     </section>
     <ChangeEmailForm
@@ -160,11 +160,6 @@ async function save(form, body) {
 }
 .profile-grid :deep(.base-input) {
   min-height: 52px;
-}
-.history-link {
-  display: inline-block;
-  color: #a8c6ff;
-  font-size: 0.9rem;
 }
 .profile-grid {
   margin-top: 0;

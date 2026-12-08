@@ -324,7 +324,13 @@ function selectOption(key) {
 </script>
 <template>
   <div
-    v-if="grouped || status !== 'ready' || options.length || customRules"
+    v-if="
+      grouped ||
+      kind === 'upgrade_tier' ||
+      status !== 'ready' ||
+      options.length ||
+      customRules
+    "
     :class="
       grouped ? 'account-grid addon-layout' : 'glass account-panel addon-panel'
     "
@@ -548,7 +554,13 @@ function selectOption(key) {
         </p>
       </template>
     </section>
-    <div v-if="status === 'ready' || grouped" class="addon-aside">
+    <div
+      v-if="
+        (status === 'ready' || grouped) &&
+        (kind !== 'upgrade_tier' || options.length)
+      "
+      class="addon-aside"
+    >
       <slot name="before-review"></slot>
       <section
         v-enter-view
@@ -1098,8 +1110,5 @@ function selectOption(key) {
   align-items: baseline;
   padding-top: 14px;
   margin-bottom: 12px;
-}
-[data-kind='renewal'] .addon-aside > [data-kind='upgrade_tier'] {
-  margin-top: 0;
 }
 </style>

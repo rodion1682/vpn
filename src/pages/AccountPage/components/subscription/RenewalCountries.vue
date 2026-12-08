@@ -7,7 +7,6 @@ import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 
 const props = defineProps({
   included: { type: Array, required: true },
-  extras: { type: Array, required: true },
   allowed: { type: Array, required: true },
 })
 const selected = defineModel({ type: Array, required: true })
@@ -16,6 +15,7 @@ const { t, country } = useDisplay()
 const editorId = useId()
 const trigger = useTemplateRef('trigger')
 const expanded = ref(false)
+const editorOpen = computed(() => expanded.value && props.allowed.length > 0)
 
 const chosen = computed(() =>
   props.allowed.filter(row => selected.value.includes(row.id)),
@@ -26,7 +26,7 @@ const summary = computed(() =>
 
 const locationsByCountry = computed(() => {
   const counts = new Map()
-  for (const { country_code: code } of [...props.included, ...props.extras])
+  for (const { country_code: code } of [...props.included, ...props.allowed])
     counts.set(code, (counts.get(code) ?? 0) + 1)
   return counts
 })
@@ -45,7 +45,7 @@ function selectCountry(id, checked) {
 }
 
 function closeEditor(event) {
-  if (!expanded.value) return
+  if (!editorOpen.value) return
   expanded.value = false
   event.preventDefault()
   event.stopPropagation()
@@ -56,10 +56,10 @@ function closeEditor(event) {
 <template>
   <div class="renewal-countries" @keydown.esc="closeEditor">
     <div class="country-summary">
-      <span v-if="expanded && chosen.length" class="country-empty">{{
+      <span v-if="editorOpen && chosen.length" class="country-empty">{{
         t('site_country_count', chosen.length)
       }}</span>
-      <span v-else-if="expanded" class="country-empty">{{
+      <span v-else-if="editorOpen" class="country-empty">{{
         t('renewal_countries_included_only')
       }}</span>
       <ul v-else-if="summary.length" class="country-chips">
@@ -72,60 +72,42 @@ function closeEditor(event) {
         t('renewal_countries_included_only')
       }}</span>
       <BaseButton
-        v-if="extras.length"
+        v-if="allowed.length"
         ref="trigger"
-        variant="plain"
-        class="country-edit"
+        variant="link"
         :aria-label="
-          t(expanded ? 'renewal_countries_hide' : 'renewal_countries_edit')
+          t(expanded ? 'renewal_countries_hide' : 'renewal_countries_select')
         "
         :aria-expanded="expanded"
         :aria-controls="editorId"
         @click="expanded = !expanded"
-        >{{ t(expanded ? 'common_hide' : 'common_edit') }}</BaseButton
-      >
-      <BaseButton
-        v-else
-        to="/account/countries"
-        variant="plain"
-        class="country-edit"
-        :aria-label="t('renewal_countries_edit')"
-        >{{ t('common_edit') }}</BaseButton
+        >{{
+          t(expanded ? 'common_hide' : 'renewal_countries_select')
+        }}</BaseButton
       >
     </div>
 
     <fieldset
-      v-if="extras.length"
+      v-if="allowed.length"
       v-show="expanded"
       :id="editorId"
       class="country-editor"
     >
-      <legend class="sr-only">{{ t('renewal_countries_edit') }}</legend>
+      <legend class="sr-only">{{ t('renewal_countries_select') }}</legend>
       <BaseCheckbox
-        v-for="row in extras"
+        v-for="row in allowed"
         :key="row.id"
         name="renew-location"
         class="country-option"
-        :disabled="!allowed.includes(row)"
-        :model-value="allowed.includes(row) && selected.includes(row.id)"
+        :model-value="selected.includes(row.id)"
         @update:model-value="selectCountry(row.id, $event)"
       >
         <BaseCountryFlag :code="row.country_code" />
         <span class="country-option-copy">
           {{ countryLabel(row) }}
-          <small v-if="!allowed.includes(row)">{{
-            t('renewal_country_unavailable')
-          }}</small>
         </span>
       </BaseCheckbox>
     </fieldset>
-    <BaseButton
-      v-if="expanded"
-      to="/account/countries"
-      variant="plain"
-      class="country-edit"
-      >{{ t('add_ons_countries') }}</BaseButton
-    >
   </div>
 </template>
 
@@ -136,8 +118,7 @@ function closeEditor(event) {
 }
 .country-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  justify-items: start;
   gap: 6px;
 }
 .country-chips {
@@ -168,20 +149,6 @@ function closeEditor(event) {
 .country-empty {
   font-size: 0.84rem;
   color: var(--muted);
-}
-.country-edit {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-  min-height: 36px;
-  padding-inline: 6px;
-  color: #9db8ff;
-  font-size: 0.84rem;
-  white-space: nowrap;
-}
-.country-edit:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 .country-editor {
   display: grid;
@@ -214,19 +181,8 @@ function closeEditor(event) {
 .country-option-copy {
   min-width: 0;
 }
-.country-option-copy small {
-  display: block;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-.country-edit:focus-visible,
 .country-editor :deep(.country-option:has(input:focus-visible)) {
   outline: 2px solid #a6c4ff;
   outline-offset: 2px;
-}
-@media (pointer: coarse) {
-  .country-edit {
-    min-height: 44px;
-  }
 }
 </style>

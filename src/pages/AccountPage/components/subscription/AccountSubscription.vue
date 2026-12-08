@@ -53,11 +53,6 @@ const expiry = computed(() => {
         </section>
       </template>
       <RenewalPanel />
-      <AddOnCard
-        v-if="subscription.tier === 'simple'"
-        id="subscription-tier-upgrade"
-        kind="upgrade_tier"
-      />
     </AddOnCard>
     <OrderHistory v-if="apiFeatures.invoices" class="subscription-orders" />
   </template>
