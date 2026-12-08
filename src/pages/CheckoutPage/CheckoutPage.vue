@@ -10,6 +10,7 @@ import OrderReview from './components/OrderReview.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
+import BaseFormError from '@/components/base/BaseFormError.vue'
 import { useCheckout } from './composables/useCheckout'
 import CartItems from './components/CartItems.vue'
 import { isSubscriptionItem } from './utils/quoteItems'
@@ -152,7 +153,12 @@ function showShortfallDialog() {
           :currency="currency.selectedCode"
         />
         <BaseAsyncNotice
-          v-if="!draft && !pending && ['loading', 'error'].includes(promoState)"
+          v-if="
+            !draft &&
+            !pending &&
+            !invalidPromo &&
+            ['loading', 'error'].includes(promoState)
+          "
           :state="promoState"
           @retry="retryPromo"
         />
@@ -174,6 +180,7 @@ function showShortfallDialog() {
             >{{ t('account_topups') }} →</RouterLink
           >
         </div>
+        <BaseFormError v-else-if="message === 'common_validation_failed'" />
         <p v-else-if="message" class="notice" role="status">{{ t(message) }}</p>
         <BaseButton
           v-if="message === 'common_email_not_verified'"

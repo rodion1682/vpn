@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import ProfileFormError from './ProfileFormError.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
@@ -14,12 +15,15 @@ const props = defineProps({
   fields: { type: Array, default: () => [] },
 })
 
+const nativeInvalid = ref(false)
+
 const { t } = useDisplay()
 const account = useAccountStore()
 const newEmail = ref('')
 const emailPassword = ref('')
 
 async function submit() {
+  nativeInvalid.value = false
   if (
     await props.save('email', {
       email: newEmail.value,
@@ -32,8 +36,18 @@ async function submit() {
 }
 </script>
 <template>
-  <form v-enter-view class="glass account-panel" @submit.prevent="submit">
+  <form
+    v-enter-view
+    class="glass account-panel"
+    @invalid.capture="nativeInvalid = true"
+    @submit.prevent="submit"
+  >
     <h2>{{ t('profile_forms_email_heading') }}</h2>
+    <ProfileFormError
+      id="profile-email-feedback"
+      :feedback="feedback"
+      :native-invalid="nativeInvalid"
+    />
     <div class="email-summary">
       <b>{{ account.user.email }}</b>
       <small v-if="account.user.is_email_verified" class="verified-email">{{
@@ -77,7 +91,7 @@ async function submit() {
     <BaseButton variant="primary" type="submit" :disabled="busy">{{
       t('profile_forms_change_email')
     }}</BaseButton>
-    <p v-if="feedback" id="profile-email-feedback" role="status">
+    <p v-if="!nativeInvalid && feedback === 'account_saved'" role="status">
       {{ t(feedback) }}
     </p>
   </form>

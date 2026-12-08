@@ -2,6 +2,7 @@
 import { computed, ref, useId, watch } from 'vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseFormError from '@/components/base/BaseFormError.vue'
 
 const props = defineProps({ currency: String, state: String, invalid: Boolean })
 const active = defineModel({ type: String, default: '' })
@@ -43,6 +44,12 @@ function remove() {
 </script>
 <template>
   <form class="promo-field" @submit.prevent="apply">
+    <BaseFormError
+      v-if="rejected"
+      :id="errorId"
+      class="promo-error"
+      :message="$t('promo_failed')"
+    />
     <BaseInput
       ref="field"
       v-model.trim="input"
@@ -66,9 +73,6 @@ function remove() {
       class="promo-success"
       >{{ $t('promo_applied') }}</small
     >
-    <small v-if="rejected" :id="errorId" role="status">{{
-      $t('promo_failed')
-    }}</small>
   </form>
 </template>
 <style scoped>
@@ -81,7 +85,8 @@ function remove() {
 .promo-field .base-field {
   flex: 1 1 120px;
 }
-.promo-field small {
+.promo-field small,
+.promo-error {
   flex-basis: 100%;
 }
 .promo-success {

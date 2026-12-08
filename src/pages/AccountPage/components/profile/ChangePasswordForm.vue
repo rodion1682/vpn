@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import ProfileFormError from './ProfileFormError.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
@@ -11,6 +12,8 @@ const props = defineProps({
   fields: { type: Array, default: () => [] },
 })
 
+const nativeInvalid = ref(false)
+
 const { t } = useDisplay()
 const current = ref('')
 const password = ref('')
@@ -20,6 +23,7 @@ const checkPassword = ref(false)
 const emit = defineEmits(['mismatch'])
 
 async function submit() {
+  nativeInvalid.value = false
   if (password.value !== repeat.value) {
     emit('mismatch')
     return
@@ -39,8 +43,18 @@ async function submit() {
 }
 </script>
 <template>
-  <form v-enter-view class="glass account-panel" @submit.prevent="submit">
+  <form
+    v-enter-view
+    class="glass account-panel"
+    @invalid.capture="nativeInvalid = true"
+    @submit.prevent="submit"
+  >
     <h2>{{ t('common_password') }}</h2>
+    <ProfileFormError
+      id="profile-password-feedback"
+      :feedback="feedback"
+      :native-invalid="nativeInvalid"
+    />
     <BaseInput
       v-model="current"
       :aria-describedby="
@@ -91,7 +105,7 @@ async function submit() {
     <BaseButton variant="primary" type="submit" :disabled="busy">{{
       t('profile_forms_change_password')
     }}</BaseButton>
-    <p v-if="feedback" id="profile-password-feedback" role="status">
+    <p v-if="!nativeInvalid && feedback === 'account_saved'" role="status">
       {{ t(feedback) }}
     </p>
   </form>

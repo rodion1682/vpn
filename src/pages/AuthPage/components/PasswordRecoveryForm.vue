@@ -14,7 +14,8 @@ const route = useRoute()
 const email = ref(String(route.query.email || ''))
 const password = ref('')
 const confirmation = ref('')
-const { busy, done, invalid, message, reject, submit } = useAuthSubmission()
+const { busy, done, invalid, message, reject, rejectInvalidForm, submit } =
+  useAuthSubmission()
 
 async function recover() {
   if (props.reset && password.value !== confirmation.value)
@@ -35,7 +36,12 @@ async function recover() {
 }
 </script>
 <template>
-  <form v-if="!done" @submit.prevent="submit(recover)">
+  <form
+    v-if="!done"
+    @invalid.capture="rejectInvalidForm"
+    @submit.prevent="submit(recover)"
+  >
+    <AuthFeedback :message="message" />
     <AuthEmailField v-model="email" :invalid="invalid.includes('email')" />
     <NewPasswordFields
       v-if="reset"
@@ -47,5 +53,5 @@ async function recover() {
       $t(busy ? 'common_loading' : reset ? 'common_reset' : 'common_send')
     }}</BaseButton>
   </form>
-  <AuthFeedback :message="message" />
+  <AuthFeedback v-else :message="message" />
 </template>

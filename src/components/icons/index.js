@@ -53,5 +53,6 @@ export const GiftIcon =
   'M3 8h18v4H3z M5 12v9h14v-9 M12 8v13 M12 8C8 8 5 7 5 5a2 2 0 0 1 4-1l3 4c4 0 7-1 7-3a2 2 0 0 0-4-1z'
 export const InfoIcon =
   'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 11v5 M12 8h.01'
+export const WarningIcon = 'M12 3 2 21h20L12 3z M12 10v4 M12 17h.01'
 export const MessageIcon = 'M3 4h18v13H9l-6 4z'
 export const DocumentIcon = 'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6'

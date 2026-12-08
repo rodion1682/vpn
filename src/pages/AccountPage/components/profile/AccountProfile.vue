@@ -27,7 +27,7 @@ function showMismatch() {
 function showSaveError(error) {
   fields.value = error.fields || []
   feedback.value =
-    error.code === 'validation_failed'
+    error.status === 422 || error.code === 'validation_failed'
       ? 'common_validation_failed'
       : 'common_error'
 }

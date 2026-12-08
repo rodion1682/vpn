@@ -22,6 +22,10 @@ export function useAuthSubmission() {
     invalid.value = fields
   }
 
+  function rejectInvalidForm() {
+    reject('common_validation_failed')
+  }
+
   async function submit(action) {
     if (busy.value) return
     busy.value = true
@@ -30,12 +34,16 @@ export function useAuthSubmission() {
       await action()
     } catch (error) {
       const fields = error.fields || []
-      const key = authErrorMessage(error.code, fields)
+      const code =
+        error.status === 422 && !knownErrors.has(error.code)
+          ? 'validation_failed'
+          : error.code
+      const key = authErrorMessage(code, fields)
       reject(key, fields)
     } finally {
       busy.value = false
     }
   }
 
-  return { busy, done, invalid, message, reject, submit }
+  return { busy, done, invalid, message, reject, rejectInvalidForm, submit }
 }

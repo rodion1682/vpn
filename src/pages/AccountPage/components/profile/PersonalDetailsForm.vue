@@ -1,6 +1,7 @@
 <script setup>
 import { storeToRefs } from 'pinia'
 import { ref, watch } from 'vue'
+import ProfileFormError from './ProfileFormError.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
@@ -12,6 +13,8 @@ const props = defineProps({
   feedback: String,
   fields: { type: Array, default: () => [] },
 })
+
+const nativeInvalid = ref(false)
 
 const { t, locale } = useDisplay()
 const { user } = storeToRefs(useAccountStore())
@@ -28,6 +31,7 @@ function fillNameFields(profile) {
 }
 
 function submit() {
+  nativeInvalid.value = false
   return props.save('profile', {
     name: [firstName.value, lastName.value].join(' '),
     first_name: firstName.value,
@@ -37,12 +41,22 @@ function submit() {
 }
 </script>
 <template>
-  <form v-enter-view class="glass account-panel" @submit.prevent="submit">
+  <form
+    v-enter-view
+    class="glass account-panel"
+    @invalid.capture="nativeInvalid = true"
+    @submit.prevent="submit"
+  >
     <h2 class="personal-heading">
       <img src="/art/v2/person-icon.webp" width="48" height="48" alt="" />{{
         t('account_personal')
       }}
     </h2>
+    <ProfileFormError
+      id="profile-personal-feedback"
+      :feedback="feedback"
+      :native-invalid="nativeInvalid"
+    />
     <div class="profile-names">
       <BaseInput
         v-model.trim="firstName"
@@ -74,7 +88,7 @@ function submit() {
     <BaseButton type="submit" variant="primary" :disabled="busy">{{
       t('common_save')
     }}</BaseButton>
-    <p v-if="feedback" id="profile-personal-feedback" role="status">
+    <p v-if="!nativeInvalid && feedback === 'account_saved'" role="status">
       {{ t(feedback) }}
     </p>
   </form>

@@ -40,11 +40,20 @@ export function useCheckout() {
 
   function showActionError(error) {
     if (error.name === 'AbortError') return
-    if (error.fields?.includes('promo_code')) promo.invalidPromo.value = true
+    if (
+      !checkout.draft.value &&
+      promo.promoCode.value &&
+      error.fields?.includes('promo_code')
+    ) {
+      promo.invalidPromo.value = true
+      return
+    }
     checkout.shortfall.value = error.details?.shortfall
     message.value = checkoutErrors.has(error.code)
       ? 'common_' + error.code
-      : 'common_error'
+      : error.status === 422
+        ? 'common_validation_failed'
+        : 'common_error'
   }
 
   async function applyDraft() {

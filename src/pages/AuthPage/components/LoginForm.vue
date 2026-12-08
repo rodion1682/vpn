@@ -15,7 +15,8 @@ const router = useRouter()
 const auth = useAuth()
 const email = ref(String(route.query.email || ''))
 const password = ref('')
-const { busy, invalid, message, submit } = useAuthSubmission()
+const { busy, invalid, message, rejectInvalidForm, submit } =
+  useAuthSubmission()
 
 async function login() {
   const session = await api('/auth/login', {
@@ -27,7 +28,8 @@ async function login() {
 }
 </script>
 <template>
-  <form @submit.prevent="submit(login)">
+  <form @invalid.capture="rejectInvalidForm" @submit.prevent="submit(login)">
+    <AuthFeedback :message="message" />
     <AuthEmailField v-model="email" :invalid="invalid.includes('email')" />
     <BaseInput
       v-model="password"
@@ -52,5 +54,4 @@ async function login() {
       $t(busy ? 'common_loading' : 'common_sign_in')
     }}</BaseButton>
   </form>
-  <AuthFeedback :message="message" />
 </template>

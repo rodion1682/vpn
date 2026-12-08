@@ -3,6 +3,7 @@ import { ref, watch, computed, nextTick, onScopeDispose } from 'vue'
 import { useCurrencyStore } from '@/stores/currency'
 import { useSiteSettings } from '@/stores/siteSettings'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
+import BaseFormError from '@/components/base/BaseFormError.vue'
 import { createTopUpPayment } from '@/services/topUpPayment'
 import { sessionToken } from '@/storage/apiSession'
 import { useDisplay } from '@/composables/useDisplay'
@@ -117,6 +118,7 @@ function paymentErrorMessage(error, fields) {
     return 'common_short_form_unavailable'
   if (error.code === 'email_not_verified' || error.code === 'validation_failed')
     return 'common_' + error.code
+  if (error.status === 422) return 'common_validation_failed'
   return 'common_error'
 }
 
@@ -133,6 +135,7 @@ async function submit() {
     minor.value > props.limits.max_amount.amount
   ) {
     message.value = 'account_amount_range'
+    invalid.value = ['amount']
     return
   }
   busy.value = true
@@ -200,7 +203,18 @@ async function submit() {
       :state="site.status"
       @retry="site.retry"
     />
-    <form v-else @submit.prevent="submit">
+    <form
+      v-else
+      @invalid.capture="message = 'common_validation_failed'"
+      @submit.prevent="submit"
+    >
+      <BaseFormError
+        v-if="
+          message === 'common_validation_failed' ||
+          message === 'account_amount_range'
+        "
+        :message="message === 'account_amount_range' ? t(message) : undefined"
+      />
       <fieldset :disabled="busy">
         <template v-if="limits && methods.length">
           <div class="amount-field" ref="amountField">
@@ -265,7 +279,16 @@ async function submit() {
             :methods="methods"
             :busy="busy"
           />
-          <p v-if="message" role="status">{{ t(message) }}</p>
+          <p
+            v-if="
+              message &&
+              message !== 'common_validation_failed' &&
+              message !== 'account_amount_range'
+            "
+            role="status"
+          >
+            {{ t(message) }}
+          </p>
           <BaseButton type="submit" variant="primary" wide :disabled="busy"
             >{{ t(busy ? 'common_loading' : 'account_to_payment')
             }}<template v-if="payable && !busy">

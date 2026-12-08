@@ -24,7 +24,8 @@ const firstName = ref('')
 const lastName = ref('')
 const termsAccepted = ref(false)
 const referralCode = ref(sessionStorage.getItem('tunnel.referral') || '')
-const { busy, invalid, message, reject, submit } = useAuthSubmission()
+const { busy, invalid, message, reject, rejectInvalidForm, submit } =
+  useAuthSubmission()
 
 async function signup() {
   if (password.value !== confirmation.value)
@@ -49,7 +50,8 @@ async function signup() {
 }
 </script>
 <template>
-  <form @submit.prevent="submit(signup)">
+  <form @invalid.capture="rejectInvalidForm" @submit.prevent="submit(signup)">
+    <AuthFeedback :message="message" />
     <div class="name-fields">
       <BaseInput
         v-model.trim="firstName"
@@ -87,7 +89,6 @@ async function signup() {
       $t(busy ? 'common_loading' : 'common_create')
     }}</BaseButton>
   </form>
-  <AuthFeedback :message="message" />
 </template>
 <style scoped>
 .name-fields {

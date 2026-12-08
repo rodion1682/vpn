@@ -7,6 +7,7 @@ import { apiFeatures } from '@/config/apiFeatures'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
+import BaseFormError from '@/components/base/BaseFormError.vue'
 import HistoryPagination from './HistoryPagination.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
@@ -25,6 +26,7 @@ const filters = ref({
   sort_by: 'date_desc',
 })
 const applied = ref({})
+const nativeInvalid = ref(false)
 const statuses = computed(() => [
   { value: '', label: t('deposits_all_statuses') },
   { value: 'pending', label: t('deposits_pending') },
@@ -67,6 +69,7 @@ function minorUnits(amount) {
 }
 
 function apply() {
+  nativeInvalid.value = false
   if (invalidAmountRange.value) return
 
   const query = { ...filters.value }
@@ -94,6 +97,7 @@ const { state, data, retry } = useAccountResource(endpoint)
     <form
       v-if="apiFeatures.depositHistory"
       class="history-filters"
+      @invalid.capture="nativeInvalid = true"
       @submit.prevent="apply"
     >
       <BaseSelect
@@ -138,9 +142,14 @@ const { state, data, retry } = useAccountResource(endpoint)
       <BaseButton type="submit" :disabled="invalidAmountRange">{{
         t('promo_apply')
       }}</BaseButton>
-      <small v-if="invalidAmountRange" id="deposit-amount-range" role="status">
-        {{ t('deposits_invalid_amount_range') }}
-      </small>
+      <BaseFormError
+        v-if="invalidAmountRange || nativeInvalid"
+        id="deposit-amount-range"
+        class="history-validation"
+        :message="
+          invalidAmountRange ? t('deposits_invalid_amount_range') : undefined
+        "
+      />
     </form>
     <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
     <template v-else>
@@ -243,6 +252,9 @@ const { state, data, retry } = useAccountResource(endpoint)
   align-items: end;
   gap: 10px;
   margin: 0 0 8px;
+}
+.history-validation {
+  grid-column: 1 / -1;
 }
 .history-filters :deep([role='combobox']) {
   justify-content: space-between;

@@ -3,6 +3,7 @@ import { nextTick, reactive, ref } from 'vue'
 import { api } from '@/services/apiClient'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseFormError from '@/components/base/BaseFormError.vue'
 import TermsConsent from '@/components/help/TermsConsent.vue'
 import RecaptchaField from './RecaptchaField.vue'
 import { useI18n } from 'vue-i18n'
@@ -62,8 +63,8 @@ async function submit() {
     invalid.value = error.fields || []
     notice.value =
       error.status === 422
-        ? t('contact_form_validation')
-        : t('contact_form_send_failed')
+        ? 'contact_form_validation'
+        : 'contact_form_send_failed'
   } finally {
     busy.value = false
     captcha.value?.reset()
@@ -91,15 +92,25 @@ async function submit() {
       }}</BaseButton>
     </div>
   </div>
-  <form v-else @submit.prevent="submit">
+  <form
+    v-else
+    @invalid.capture="notice = 'common_validation_failed'"
+    @submit.prevent="submit"
+  >
     <h2 ref="heading" tabindex="-1">{{ t('site_write') }}</h2>
-    <div v-if="notice" role="alert" class="contact-error">
-      <strong>{{ t('contact_form_failure_heading') }}</strong>
-      <p>{{ notice }}</p>
+    <BaseFormError
+      v-if="notice"
+      :title="
+        notice === 'contact_form_send_failed'
+          ? t('contact_form_failure_heading')
+          : undefined
+      "
+      :message="notice === 'common_validation_failed' ? undefined : t(notice)"
+    >
       <a v-if="supportEmail" :href="'mailto:' + supportEmail">{{
         supportEmail
       }}</a>
-    </div>
+    </BaseFormError>
     <div class="names">
       <BaseInput
         v-model.trim="form.first_name"
@@ -202,15 +213,6 @@ h2 {
   flex-wrap: wrap;
   gap: 10px;
   justify-content: center;
-}
-.contact-error {
-  padding: 16px;
-  border-radius: 14px;
-  border: 1px solid #954465;
-  background: #39203588;
-}
-.contact-error p {
-  margin-block: 4px;
 }
 .message-label {
   display: flex;
