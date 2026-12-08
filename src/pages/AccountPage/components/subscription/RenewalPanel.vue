@@ -211,9 +211,6 @@ async function toggle(
         }}</small
       >
     </div>
-    <small v-if="account.balance && account.balanceState !== 'ready'">{{
-      t('common_last_known_balance')
-    }}</small>
     <p v-if="failed" role="status">{{ t('common_error') }}</p>
     <BaseButton
       v-if="overview"
