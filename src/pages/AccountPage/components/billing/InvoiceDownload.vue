@@ -2,10 +2,15 @@
 import { onScopeDispose, ref } from 'vue'
 import { api } from '@/services/apiClient'
 import BaseButton from '@/components/base/BaseButton.vue'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import { DownloadIcon } from '@/components/icons'
 
 const props = defineProps({
   path: { type: String, required: true },
   filename: { type: String, required: true },
+  label: String,
+  variant: { type: String, default: 'text' },
+  showIcon: Boolean,
 })
 
 const busy = ref(false)
@@ -40,8 +45,9 @@ async function download() {
 }
 </script>
 <template>
-  <BaseButton variant="text" :disabled="busy" @click="download">{{
-    $t('invoice_download')
-  }}</BaseButton>
+  <BaseButton :variant="variant" :disabled="busy" @click="download">
+    <SvgIcon v-if="showIcon" :icon="DownloadIcon" />
+    {{ label || $t('invoice_download') }}
+  </BaseButton>
   <small v-if="failed" role="status">{{ $t('invoice_download_failed') }}</small>
 </template>

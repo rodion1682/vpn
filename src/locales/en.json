@@ -658,6 +658,8 @@
   "device_list_extra_slots": "More slots:",
   "device_list_empty_slot": "Free slot",
   "device_list_connect_hint": "— connect using the link or QR code.",
+  "subscription_info_order_number": "Order #{number}",
+  "subscription_info_invoice": "Download invoice",
   "subscription_info_current": "Current subscription",
   "usage_stats_used_traffic": "Traffic used",
   "usage_stats_from": "From",

@@ -658,6 +658,8 @@
   "device_list_extra_slots": "Ещё мест:",
   "device_list_empty_slot": "Свободное место",
   "device_list_connect_hint": "— подключите по ссылке или QR-коду.",
+  "subscription_info_order_number": "Заказ №{number}",
+  "subscription_info_invoice": "Скачать инвойс",
   "subscription_info_current": "Текущая подписка",
   "usage_stats_used_traffic": "Использовано трафика",
   "usage_stats_from": "С",

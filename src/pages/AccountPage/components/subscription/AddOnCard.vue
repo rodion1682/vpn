@@ -565,7 +565,10 @@ function selectOption(key) {
       "
       class="addon-aside"
     >
-      <slot name="before-review"></slot>
+      <slot
+        name="before-review"
+        :plans="kind === 'renewal' ? data || [] : []"
+      ></slot>
       <section
         v-enter-view
         :class="{ 'glass account-panel addon-review': grouped }"
