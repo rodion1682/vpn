@@ -77,6 +77,7 @@ function quoteLabel(kind) {
       >
         {{ t(submitLabel) }}
       </BaseButton>
+      <small>{{ t('account_upgrade_hint') }}</small>
       <BaseButton v-if="retryPending" variant="link" to="/checkout">{{
         t('account_cart')
       }}</BaseButton>
@@ -85,13 +86,6 @@ function quoteLabel(kind) {
   <section v-else v-enter-view class="glass account-panel">
     <p>{{ t('account_upgrade_renew_first') }}</p>
   </section>
-  <BaseButton
-    variant="link"
-    class="mt-4 inline-block"
-    to="/account/subscription"
-  >
-    {{ t('common_back') }}
-  </BaseButton>
 </template>
 
 <style scoped>
@@ -122,6 +116,9 @@ function quoteLabel(kind) {
 .upgrade-total strong {
   font-size: clamp(1.25rem, 2vw, 1.9rem);
   white-space: nowrap;
+}
+.upgrade-summary small {
+  color: var(--muted);
 }
 .upgrade-summary .primary {
   justify-content: center;

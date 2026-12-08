@@ -68,18 +68,24 @@ export const router = createRouter({
           name: 'more',
           component: () => import('./pages/AccountPage/CabinetMore.vue'),
         },
+        {
+          path: 'subscription/upgrade',
+          redirect: to => ({
+            name: 'account-subscription',
+            query: { ...to.query, view: 'upgrade' },
+          }),
+        },
         ...[
           'connect',
           'countries',
           'devices',
           'traffic',
           'subscription',
-          'upgrade',
           'top-ups',
           'referrals',
           'profile',
         ].map(section => ({
-          path: section === 'upgrade' ? 'subscription/upgrade' : section,
+          path: section,
           name: 'account-' + section,
           props: { section },
           component: () => import('./pages/AccountPage/CabinetSection.vue'),

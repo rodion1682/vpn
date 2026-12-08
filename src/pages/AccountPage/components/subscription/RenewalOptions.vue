@@ -184,7 +184,7 @@ function renewalChanges() {
             </BaseRadio>
           </fieldset>
           <BaseButton
-            to="/account/subscription/upgrade"
+            to="/account/subscription?view=upgrade"
             variant="link"
             :aria-label="t('renewal_tier_edit')"
             >{{ t('common_edit') }}</BaseButton

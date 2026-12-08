@@ -47,7 +47,6 @@ const layouts = {
     { grid: 'account-grid', panels: [{ layout: 'usage' }, summary] },
     { panels: [{ layout: 'chart' }] },
   ],
-  upgrade: [{ panels: [review] }],
   subscription: [
     {
       grid: 'account-grid',

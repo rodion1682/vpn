@@ -14,7 +14,6 @@ import AccountTraffic from './components/subscription/AccountTraffic.vue'
 import AccountReferrals from './components/referrals/AccountReferrals.vue'
 import AccountProfile from './components/profile/AccountProfile.vue'
 import AccountTopUps from './components/billing/AccountTopUps.vue'
-import AccountUpgrade from './components/subscription/AccountUpgrade.vue'
 import AccountSubscription from './components/subscription/AccountSubscription.vue'
 import AccountCountries from './components/subscription/AccountCountries.vue'
 
@@ -117,7 +116,6 @@ function profileSubtitle(user) {
   <AccountDevices v-else-if="section === 'devices'" />
   <AccountTraffic v-else-if="section === 'traffic'" />
   <AccountSubscription v-else-if="section === 'subscription'" />
-  <AccountUpgrade v-else-if="section === 'upgrade'" />
   <div v-else-if="section === 'connect'">
     <ClientConnection v-if="account.subscription.status === 'active'" open />
     <p v-else>{{ t('common_' + account.subscription.status) }}</p>

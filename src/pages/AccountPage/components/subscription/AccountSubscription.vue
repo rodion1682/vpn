@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { trafficLabel } from '@/utils/subscriptionCatalog'
 import { apiFeatures } from '@/config/apiFeatures'
 import OrderHistory from '../billing/OrderHistory.vue'
@@ -8,9 +9,12 @@ import { useAccountStore } from '@/stores/accountOverview'
 import BaseButton from '@/components/base/BaseButton.vue'
 import RenewalPanel from './RenewalPanel.vue'
 import AddOnCard from './AddOnCard.vue'
+import AccountUpgrade from './AccountUpgrade.vue'
 
 const { t, locale } = useDisplay()
 const account = useAccountStore()
+const route = useRoute()
+const showUpgrades = computed(() => route.query.view === 'upgrade')
 const subscription = computed(() => account.subscription)
 const expiry = computed(() => {
   const value = Date.parse(subscription.value.expires_at)
@@ -25,7 +29,24 @@ const expiry = computed(() => {
 </script>
 <template>
   <template v-if="subscription">
-    <AddOnCard kind="renewal">
+    <nav class="subscription-views" :aria-label="t('account_subscription')">
+      <BaseButton
+        to="/account/subscription"
+        variant="plain"
+        :aria-current-value="showUpgrades ? 'false' : 'page'"
+        :class="{ 'is-current': !showUpgrades }"
+        >{{ t('common_renew') }}</BaseButton
+      >
+      <BaseButton
+        to="/account/subscription?view=upgrade"
+        variant="plain"
+        :aria-current-value="showUpgrades ? 'page' : 'false'"
+        :class="{ 'is-current': showUpgrades }"
+        >{{ t('account_upgrade') }}</BaseButton
+      >
+    </nav>
+    <AccountUpgrade v-if="showUpgrades" />
+    <AddOnCard v-else kind="renewal">
       <template #before-review>
         <section v-enter-view class="glass account-panel current-subscription">
           <h2>{{ t('subscription_info_current') }}</h2>
@@ -54,10 +75,47 @@ const expiry = computed(() => {
       </template>
       <RenewalPanel />
     </AddOnCard>
-    <OrderHistory v-if="apiFeatures.invoices" class="subscription-orders" />
+    <OrderHistory
+      v-if="!showUpgrades && apiFeatures.invoices"
+      class="subscription-orders"
+    />
   </template>
 </template>
 <style scoped>
+.subscription-views {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  margin-bottom: 20px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff0b;
+}
+.subscription-views a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.subscription-views a:hover {
+  color: var(--ink);
+  background: #ffffff10;
+}
+.subscription-views .is-current {
+  border-color: #759aff;
+  color: var(--ink);
+  background: #20386b;
+}
+.subscription-views a:focus-visible {
+  outline: 2px solid #a6c4ff;
+  outline-offset: 2px;
+}
+
 .current-tier {
   text-transform: capitalize;
 }
