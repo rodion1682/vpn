@@ -24,7 +24,7 @@ function updateLayout(event) {
 onMounted(() => phoneLayout.addEventListener('change', updateLayout))
 onScopeDispose(() => phoneLayout.removeEventListener('change', updateLayout))
 
-const { t, money } = useDisplay()
+const { t } = useDisplay()
 const account = useAccountStore()
 
 const empty = computed(() => account.state === 'ready' && !account.subscription)
@@ -104,12 +104,6 @@ const steps = computed(() => [
       >{{ t('common_resend') }}</BaseButton
     >
   </div>
-  <p
-    v-if="account.balance && account.balanceState !== 'ready'"
-    class="cached-funds"
-  >
-    {{ t('common_last_known_balance') }} · <b>{{ money(account.balance) }}</b>
-  </p>
   <div class="account-grid" :class="{ 'empty-overview': empty }">
     <SubscriptionPanel v-if="account.state === 'ready'" />
     <section v-enter-view v-else class="glass account-panel">
