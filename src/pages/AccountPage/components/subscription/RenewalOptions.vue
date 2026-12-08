@@ -8,6 +8,7 @@ import {
 } from '@/utils/subscriptionCatalog'
 import { computed, ref, useId, watch, onWatcherCleanup } from 'vue'
 import { referenceData } from '@/services/referenceData'
+import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import { useCurrencyStore } from '@/stores/currency'
 import { useAccountStore } from '@/stores/accountOverview'
@@ -16,16 +17,19 @@ import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import RenewalCountries from './RenewalCountries.vue'
 import AccountUpgrade from './AccountUpgrade.vue'
+import { queuedUpgrades } from '../../utils/queuedUpgrades'
 
 const props = defineProps({ openUpgrade: Boolean })
 const emit = defineEmits(['change'])
 
 const account = useAccountStore()
 const { selectedCode } = storeToRefs(useCurrencyStore())
-const { t, money } = useDisplay()
+const { t, money, country } = useDisplay()
 const catalog = ref(null)
 const status = ref('loading')
 const revision = ref(0)
+const { data: cart } = useAccountResource('/cart')
+const savedCartItems = ref(null)
 const tier = ref('')
 const devices = ref(0)
 const traffic = ref(0)
@@ -43,6 +47,28 @@ const upgradeTargets = {
 const subscriptionId = computed(() => account.subscription?.id)
 const currentTier = computed(() => account.subscription?.tier)
 const currentDeviceLimit = computed(() => account.subscription?.device_limit)
+const connectedDevices = computed(() => account.subscription?.devices_count)
+const deviceUsage = computed(() =>
+  Number.isInteger(connectedDevices.value) &&
+  Number.isInteger(currentDeviceLimit.value)
+    ? t('account_upgrade_device_usage', {
+        used: connectedDevices.value,
+        limit: currentDeviceLimit.value,
+      })
+    : t('renewal_options_connections'),
+)
+const cartItems = computed(
+  () => savedCartItems.value ?? cart.value?.items ?? [],
+)
+const queued = computed(() => queuedUpgrades(cartItems.value))
+const queuedTierLabel = computed(
+  () =>
+    (catalog.value?.tiers || []).find(row => row.tier === queued.value.tier)
+      ?.name || queued.value.tier,
+)
+const queuedCountries = computed(() =>
+  queued.value.locations.map(country).join(', '),
+)
 const currentTraffic = computed(() => account.subscription?.traffic_package_gb)
 const locations = computed(() => account.subscription?.locations)
 const included = computed(() =>
@@ -118,6 +144,10 @@ watch([tier, devices, traffic, selected, allowed], reportRenewalChanges, {
 watch([() => props.openUpgrade, status], openRequestedUpgrade, {
   immediate: true,
 })
+
+function updateCartItems(items) {
+  savedCartItems.value = items
+}
 
 function openRequestedUpgrade([requested, state]) {
   if (
@@ -195,6 +225,9 @@ function renewalChanges() {
       <div v-if="tiers.length" class="renew-row">
         <div>
           <b>{{ t('common_tier') }}</b>
+          <small v-if="queuedTierLabel" class="queued-note">{{
+            t('account_upgrade_queued_value', { value: queuedTierLabel })
+          }}</small>
         </div>
         <div class="renew-choices">
           <fieldset class="renew-segments" :aria-label="t('common_tier')">
@@ -234,6 +267,9 @@ function renewalChanges() {
         <div>
           <b>{{ t('account_countries') }}</b>
           <small>{{ t('renewal_options_base_included') }}</small>
+          <small v-if="queuedCountries" class="queued-note">{{
+            t('account_upgrade_queued_value', { value: queuedCountries })
+          }}</small>
         </div>
         <div class="renew-choices">
           <RenewalCountries
@@ -259,7 +295,12 @@ function renewalChanges() {
       <div v-if="limits.length" class="renew-row">
         <div>
           <b>{{ t('common_devices') }}</b>
-          <small>{{ t('renewal_options_connections') }}</small>
+          <small>{{ deviceUsage }}</small>
+          <small v-if="queued.deviceLimit" class="queued-note">{{
+            t('account_upgrade_queued_value', {
+              value: t('common_ticket_devices', queued.deviceLimit),
+            })
+          }}</small>
         </div>
         <div class="renew-choices">
           <fieldset class="renew-segments" :aria-label="t('common_devices')">
@@ -297,6 +338,11 @@ function renewalChanges() {
         <div>
           <b>{{ t('common_traffic') }}</b>
           <small>{{ t('renewal_options_monthly_volume') }}</small>
+          <small v-if="queued.trafficMb" class="queued-note">{{
+            t('account_upgrade_queued_value', {
+              value: trafficLabel(queued.trafficMb / 1024),
+            })
+          }}</small>
         </div>
         <div class="renew-choices">
           <fieldset class="renew-segments" :aria-label="t('common_traffic')">
@@ -335,7 +381,11 @@ function renewalChanges() {
         defer
         :to="'#' + upgradeTargets[upgradeSection]"
       >
-        <AccountUpgrade :section="upgradeSection" />
+        <AccountUpgrade
+          :section="upgradeSection"
+          :cart-items="cartItems"
+          @cart-updated="updateCartItems"
+        />
       </Teleport>
     </div>
   </div>
@@ -391,6 +441,11 @@ function renewalChanges() {
   font-size: 0.76rem;
   line-height: 1.4;
   color: var(--muted);
+}
+.renew-row .queued-note {
+  margin-top: 3px;
+  color: #58dfd0;
+  overflow-wrap: anywhere;
 }
 .renew-choices {
   display: grid;

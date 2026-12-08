@@ -1,7 +1,6 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/accountOverview'
 import { useCurrencyStore } from '@/stores/currency'
@@ -11,7 +10,11 @@ import UpgradeOptions from './UpgradeOptions.vue'
 import { useOrderQuote } from '../../composables/useOrderQuote'
 import { useUpgradeCart } from '../../composables/useUpgradeCart'
 
-defineProps({ section: { type: String, required: true } })
+defineProps({
+  section: { type: String, required: true },
+  cartItems: { type: Array, required: true },
+})
+const emit = defineEmits(['cart-updated'])
 
 const { t, te, money } = useDisplay()
 const account = useAccountStore()
@@ -29,7 +32,6 @@ const quoteItems = computed(() =>
     : selection.value,
 )
 const { quote, state, retry } = useOrderQuote(quoteItems, selectedCode)
-const { data: cart } = useAccountResource('/cart')
 const {
   addUpgrades,
   busy,
@@ -37,21 +39,28 @@ const {
   message,
   replacing,
   saved,
-  cartItems,
+  cartItems: savedCart,
 } = useUpgradeCart(selection)
-const queuedItems = computed(() => cartItems.value ?? cart.value?.items ?? [])
 const showCart = computed(
   () =>
     retryPending.value ||
-    ['account_upgrade_added', 'account_upgrade_finish_purchase'].includes(
-      message.value,
-    ),
+    [
+      'account_upgrade_added',
+      'account_upgrade_already_queued',
+      'account_upgrade_finish_purchase',
+    ].includes(message.value),
 )
 
 const submitLabel = computed(() => {
   if (replacing.value) return 'account_replace'
   return retryPending.value ? 'common_retry' : 'account_upgrade_add_to_cart'
 })
+
+watch(savedCart, publishCart)
+
+function publishCart(items) {
+  if (items) emit('cart-updated', items)
+}
 
 function updateSelection(items, withQueuedPremium) {
   selection.value = items
@@ -69,7 +78,7 @@ function quoteLabel(kind) {
     <UpgradeOptions
       :subscription="subscription"
       :section="section"
-      :cart-items="queuedItems"
+      :cart-items="cartItems"
       :reset-version="saved"
       :disabled="busy || retryPending"
       @selection="updateSelection"

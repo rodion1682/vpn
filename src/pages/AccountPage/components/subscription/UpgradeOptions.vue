@@ -15,6 +15,7 @@ import BaseSelect from '@/components/base/BaseSelect.vue'
 import CabinetSkeleton from '../CabinetSkeleton.vue'
 import UpgradeCountryPicker from './UpgradeCountryPicker.vue'
 import { addOnOptions } from '../../utils/addOnOptions'
+import { queuedUpgrades } from '../../utils/queuedUpgrades'
 
 const props = defineProps({
   subscription: { type: Object, required: true },
@@ -47,11 +48,13 @@ const currentTraffic = computed(() =>
     ? props.subscription.traffic_package_mb / 1024
     : props.subscription.traffic_package_gb,
 )
+const queued = computed(() => queuedUpgrades(props.cartItems))
 const tiers = computed(() =>
   (catalog.value?.tiers || []).map(row => ({
     value: row.tier,
     label: row.name,
     price: row.price_per_month,
+    queued: queued.value.tier === row.tier && row.tier !== currentTier.value,
     enabled:
       row.tier === currentTier.value ||
       (row.tier === 'premium' && currentTier.value === 'simple'),
@@ -60,14 +63,25 @@ const tiers = computed(() =>
 const deviceLimits = computed(() => {
   const limits = (catalog.value?.device_limits || [])
     .filter(row => row.limit >= currentDevices.value)
-    .map(row => ({ value: row.limit, price: row.price_per_month }))
+    .map(row => ({
+      value: row.limit,
+      price: row.price_per_month,
+      queued:
+        queued.value.deviceLimit === row.limit &&
+        row.limit !== currentDevices.value,
+    }))
   if (!limits.some(row => row.value === currentDevices.value))
     limits.unshift({ value: currentDevices.value })
   return limits
 })
 const trafficPackages = computed(() => {
   const packages = (catalog.value?.traffic_packages || [])
-    .filter(row => row.gb >= currentTraffic.value)
+    .filter(
+      row =>
+        row.gb >= currentTraffic.value &&
+        (row.gb === currentTraffic.value ||
+          row.gb * 1024 !== queued.value.trafficMb),
+    )
     .map(row => ({
       value: row.gb,
       label: row.price_per_month?.amount
@@ -92,16 +106,10 @@ const hasPremium = computed(
   () =>
     currentTier.value === 'premium' ||
     tier.value === 'premium' ||
-    props.cartItems.some(row => row.type === 'upgrade_tier'),
+    queued.value.tier === 'premium',
 )
 const countryOptions = computed(() => {
-  const queued = new Set(
-    props.cartItems.flatMap(row =>
-      row.type === 'add_locations'
-        ? (row.locations || []).map(location => location.id)
-        : [],
-    ),
-  )
+  const queuedIds = new Set(queued.value.locations.map(row => row.id))
   return addOnOptions({
     kind: 'add_locations',
     catalog: countryCatalog.value,
@@ -110,11 +118,13 @@ const countryOptions = computed(() => {
       tier: hasPremium.value ? 'premium' : currentTier.value,
     },
     country,
-  }).filter(row => !queued.has(row.key))
+  }).map(row => ({ ...row, queued: queuedIds.has(row.key) }))
 })
 const selectedCountries = computed(() => {
   const available = new Set(
-    countryOptions.value.filter(row => !row.locked).map(row => row.key),
+    countryOptions.value
+      .filter(row => !row.locked && !row.queued)
+      .map(row => row.key),
   )
   return countries.value.filter(id => available.has(id))
 })
@@ -122,8 +132,7 @@ const items = computed(resolveSelection)
 const quoteIncludesQueuedPremium = computed(
   () =>
     currentTier.value === 'simple' &&
-    tier.value !== 'premium' &&
-    hasPremium.value &&
+    queued.value.tier === 'premium' &&
     countryStatus.value === 'ready' &&
     countryOptions.value.some(
       row => row.premium && selectedCountries.value.includes(row.key),
@@ -214,11 +223,21 @@ function publishSelection() {
 function resolveSelection() {
   const result = []
   if (status.value === 'ready') {
-    if (currentTier.value === 'simple' && tier.value === 'premium')
+    if (
+      currentTier.value === 'simple' &&
+      tier.value === 'premium' &&
+      queued.value.tier !== 'premium'
+    )
       result.push({ type: 'upgrade_tier', tier: 'premium' })
-    if (devices.value > currentDevices.value)
+    if (
+      devices.value > currentDevices.value &&
+      devices.value !== queued.value.deviceLimit
+    )
       result.push({ type: 'add_devices', device_limit: devices.value })
-    if (traffic.value > currentTraffic.value)
+    if (
+      traffic.value > currentTraffic.value &&
+      traffic.value * 1024 !== queued.value.trafficMb
+    )
       result.push({
         type: 'change_traffic_package',
         ...trafficPayload(traffic.value),
@@ -283,10 +302,14 @@ function retryCountries() {
             name="upgrade-tier"
             :value="row.value"
             :show-selection="false"
-            :disabled="disabled || !row.enabled"
+            :disabled="disabled || !row.enabled || row.queued"
+            :class="{ queued: row.queued }"
           >
             <b>{{ row.label }}</b>
-            <small v-if="row.price">{{
+            <small v-if="row.queued" class="queued-note">{{
+              t('account_upgrade_in_cart')
+            }}</small>
+            <small v-else-if="row.price">{{
               row.price.amount
                 ? '+' + money(row.price) + t('prices_per_month')
                 : t('prices_included')
@@ -307,10 +330,14 @@ function retryCountries() {
             name="upgrade-devices"
             :value="row.value"
             :show-selection="false"
-            :disabled="disabled"
+            :disabled="disabled || row.queued"
+            :class="{ queued: row.queued }"
           >
             <b>{{ row.value }}</b>
-            <small v-if="row.price">{{
+            <small v-if="row.queued" class="queued-note">{{
+              t('account_upgrade_in_cart')
+            }}</small>
+            <small v-else-if="row.price">{{
               row.price.amount
                 ? '+' + money(row.price) + t('prices_per_month')
                 : t('prices_included')
@@ -385,6 +412,13 @@ function retryCountries() {
   border-color: #759aff;
   background: #20386b;
   box-shadow: none;
+}
+.upgrade-segments label.queued {
+  border-color: #427c7b;
+  opacity: 1;
+}
+.upgrade-segments .queued-note {
+  color: #58dfd0;
 }
 .upgrade-segments label:has(:focus-visible) {
   outline: 2px solid #a6c4ff;

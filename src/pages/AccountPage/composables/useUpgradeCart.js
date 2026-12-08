@@ -4,6 +4,7 @@ import { sessionToken } from '@/storage/apiSession'
 import { clearCheckoutDraft, hasPendingPurchase } from '@/storage/checkout'
 import { useAccountStore } from '@/stores/accountOverview'
 import { useCurrencyStore } from '@/stores/currency'
+import { remainingUpgrades } from '../utils/queuedUpgrades'
 
 export function useUpgradeCart(selection) {
   const account = useAccountStore()
@@ -53,6 +54,16 @@ export function useUpgradeCart(selection) {
     try {
       let cart = await api('/cart', request)
       if (!stillCurrent()) return
+      const pending = remainingUpgrades(items, cart.items)
+      if (!pending.length) {
+        cartItems.value = cart.items
+        account.cartCount = cart.items.length
+        replacement.value = null
+        retryPending.value = false
+        saved.value++
+        message.value = 'account_upgrade_already_queued'
+        return
+      }
       const exclusive = cart.items.filter(
         row => row.type === 'new_subscription' || row.type === 'renewal',
       )
@@ -65,7 +76,7 @@ export function useUpgradeCart(selection) {
       }
 
       replacement.value = null
-      for (const body of items) {
+      for (const body of pending) {
         if (!stillCurrent()) return
         writeAttempted = true
         cart = await api('/cart/items', { ...request, method: 'POST', body })

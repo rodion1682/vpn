@@ -46,15 +46,19 @@ function selectCountry(id, checked) {
       <li v-for="row in visible" :key="row.key">
         <BaseCheckbox
           class="country-option"
-          :disabled="disabled || row.locked"
-          :model-value="selected.includes(row.key)"
+          :class="{ queued: row.queued }"
+          :disabled="disabled || row.locked || row.queued"
+          :model-value="row.queued || selected.includes(row.key)"
           @update:model-value="selectCountry(row.key, $event)"
         >
           <BaseCountryFlag :code="row.flag" />
           <span class="country-name">
             <b>{{ row.label }}</b>
             <small v-if="row.note">{{ row.note }}</small>
-            <small v-if="row.locked">{{
+            <small v-if="row.queued" class="queued-note">{{
+              t('account_upgrade_in_cart')
+            }}</small>
+            <small v-else-if="row.locked">{{
               t('account_upgrade_country_premium')
             }}</small>
           </span>
@@ -97,6 +101,11 @@ function selectCountry(id, checked) {
   border-color: #759aff;
   background: #20386b;
 }
+.country-list :deep(.country-option.queued) {
+  border-color: #427c7b;
+  background: #142a3b;
+  opacity: 1;
+}
 .country-list :deep(.country-option:has(input:focus-visible)) {
   outline: 2px solid #a6c4ff;
 }
@@ -107,6 +116,9 @@ function selectCountry(id, checked) {
 }
 .country-name small {
   display: block;
+}
+.country-name .queued-note {
+  color: #58dfd0;
 }
 .country-name small,
 .country-price {
