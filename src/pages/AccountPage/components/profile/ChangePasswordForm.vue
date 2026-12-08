@@ -19,16 +19,17 @@ const password = ref('')
 const repeat = ref('')
 const formVersion = ref(0)
 
+const passwordsMatch = computed(() => repeat.value === password.value)
 const confirmationInvalid = computed(
   () =>
     props.fields.includes('password_confirmation') &&
-    (props.feedback !== 'common_mismatch' || repeat.value !== password.value),
+    (props.feedback !== 'common_mismatch' || !passwordsMatch.value),
 )
 
 const emit = defineEmits(['mismatch'])
 
 async function submit() {
-  if (password.value !== repeat.value) {
+  if (!passwordsMatch.value) {
     emit('mismatch')
     return
   }
@@ -56,7 +57,6 @@ async function submit() {
     <h2>{{ t('common_password') }}</h2>
     <ProfileFormError id="profile-password-feedback" :feedback="feedback" />
     <BaseInput
-      :key="formVersion + ':current'"
       v-model="current"
       :aria-describedby="
         fields.includes('current_password')
@@ -70,7 +70,6 @@ async function submit() {
       autocomplete="current-password"
     />
     <BaseInput
-      :key="formVersion + ':password'"
       v-model="password"
       :aria-describedby="
         fields.includes('password') ? 'profile-password-feedback' : undefined
@@ -85,7 +84,6 @@ async function submit() {
       :format-message="t('common_password_hint')"
     />
     <BaseInput
-      :key="formVersion + ':repeat'"
       v-model="repeat"
       :aria-describedby="
         confirmationInvalid ? 'profile-password-feedback' : undefined
@@ -95,9 +93,9 @@ async function submit() {
       :label="t('common_repeat')"
       :placeholder="t('profile_forms_repeat_placeholder')"
       autocomplete="new-password"
-      :validate-success="repeat === password"
+      :validate-success="passwordsMatch"
       :error="
-        feedback === 'common_mismatch' && repeat !== password
+        feedback === 'common_mismatch' && !passwordsMatch
           ? t('common_mismatch')
           : undefined
       "

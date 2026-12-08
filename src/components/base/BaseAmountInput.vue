@@ -1,7 +1,10 @@
 <script setup>
+import { useTemplateRef } from 'vue'
 import BaseInput from './BaseInput.vue'
 
 const amount = defineModel({ type: String, default: '' })
+
+const input = useTemplateRef('input')
 
 const editing = /^\d*(?:[.,]\d{0,2})?$/
 
@@ -27,9 +30,16 @@ function update(event) {
   if (editing.test(event.target.value)) amount.value = event.target.value
   else event.target.value = amount.value
 }
+
+function focus() {
+  input.value?.focus()
+}
+
+defineExpose({ focus })
 </script>
 <template>
   <BaseInput
+    ref="input"
     :model-value="amount"
     inputmode="decimal"
     pattern="[0-9]+([.,][0-9]{1,2})?"

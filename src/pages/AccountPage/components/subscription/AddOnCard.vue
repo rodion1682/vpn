@@ -1,36 +1,26 @@
 <script setup>
-import { apiFeatures } from '@/config/apiFeatures'
-import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
+import { storeToRefs } from 'pinia'
+import { computed, nextTick, onWatcherCleanup, ref, watch } from 'vue'
+import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
+import BaseButton from '@/components/base/BaseButton.vue'
+import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
+import BaseInput from '@/components/base/BaseInput.vue'
 import SelectionMark from '@/components/base/SelectionMark.vue'
-import { clearCheckoutDraft, hasPendingPurchase } from '@/storage/checkout'
-import { useOrderQuote } from '../../composables/useOrderQuote'
+import { InfoIcon, LockIcon } from '@/components/icons'
+import SvgIcon from '@/components/icons/SvgIcon.vue'
+import { useDisplay } from '@/composables/useDisplay'
+import { apiFeatures } from '@/config/apiFeatures'
+import { referenceData } from '@/services/referenceData'
+import { useAccountStore } from '@/stores/accountOverview'
+import { useCurrencyStore } from '@/stores/currency'
 import { catalogOptions, trafficLabel } from '@/utils/subscriptionCatalog'
-import { isSubscriptionItem } from '@/utils/orderItems'
+import { useOrderQuote } from '../../composables/useOrderQuote'
+import { useSingleAddOnCart } from '../../composables/useSingleAddOnCart'
 import { addOnOptions } from '../../utils/addOnOptions'
 import { regionName } from '../../utils/regions'
-import SvgIcon from '@/components/icons/SvgIcon.vue'
-import { InfoIcon, LockIcon } from '@/components/icons'
+import CabinetSkeleton from '../CabinetSkeleton.vue'
 import RenewalOptions from './RenewalOptions.vue'
 import TrafficUpgradeInput from './TrafficUpgradeInput.vue'
-import {
-  computed,
-  ref,
-  watch,
-  onScopeDispose,
-  nextTick,
-  onWatcherCleanup,
-} from 'vue'
-import { useRouter } from 'vue-router'
-import { api } from '@/services/apiClient'
-import { sessionToken } from '@/storage/apiSession'
-import { referenceData } from '@/services/referenceData'
-import { useCurrencyStore } from '@/stores/currency'
-import { useAccountStore } from '@/stores/accountOverview'
-import { useDisplay } from '@/composables/useDisplay'
-import BaseButton from '@/components/base/BaseButton.vue'
-import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
-import BaseInput from '@/components/base/BaseInput.vue'
-import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 
 const props = defineProps({
   kind: { type: String, required: true },
@@ -38,35 +28,27 @@ const props = defineProps({
 })
 const emit = defineEmits(['available'])
 
+const currency = useCurrencyStore()
+const account = useAccountStore()
+const { selectedCode, status: currencyStatus } = storeToRefs(currency)
+const { t, te, money, country, locale } = useDisplay()
+
 const submitButton = ref(null)
 const renewalChanges = ref({})
 const renewalOptions = ref(null)
 const selectedLocations = ref([])
 const selectedRegion = ref('')
-
-const grouped = computed(() =>
-  ['add_locations', 'renewal'].includes(props.kind),
-)
-
-const currency = useCurrencyStore()
-const account = useAccountStore()
-const router = useRouter()
-const { t, te, money, country, locale } = useDisplay()
-let mounted = true
-
-onScopeDispose(() => {
-  mounted = false
-})
-
 const data = ref(null)
 const status = ref('loading')
 const choice = ref(null)
 const search = ref('')
-const busy = ref(false)
-const message = ref('')
 const revision = ref(0)
 
 const customMb = ref(null)
+
+const grouped = computed(() =>
+  ['add_locations', 'renewal'].includes(props.kind),
+)
 const currentTrafficMb = computed(
   () =>
     account.subscription?.traffic_package_mb ??
@@ -95,59 +77,11 @@ const customSelected = computed(
 const presetTraffic = computed(() =>
   (data.value?.traffic_packages || []).map(row => row.mb ?? row.gb * 1024),
 )
-
-function chooseCustom(mb) {
-  choice.value = 'custom'
-  customMb.value = mb
-  message.value = ''
-}
-
 const endpoint = computed(() => {
   if (props.kind === 'add_locations') return 'locations'
   if (props.kind === 'renewal') return 'plans'
   return 'options'
 })
-
-watch(catalogRequest, refreshCatalog, { immediate: true })
-
-function catalogRequest() {
-  return {
-    code: currency.selectedCode,
-    currencyStatus: currency.status,
-    section: endpoint.value,
-    revision: revision.value,
-  }
-}
-
-function refreshCatalog({ code, currencyStatus, section }) {
-  resetSelection()
-  status.value = currencyStatus === 'error' ? 'error' : 'loading'
-  if (currencyStatus !== 'ready') return
-  const controller = new AbortController()
-  onWatcherCleanup(() => controller.abort())
-  return loadCatalog(section, code, controller.signal)
-}
-
-function resetSelection() {
-  choice.value = null
-  customMb.value = null
-  selectedLocations.value = []
-  selectedRegion.value = ''
-  data.value = null
-  message.value = ''
-}
-
-async function loadCatalog(section, code, signal) {
-  try {
-    const result = await referenceData('/catalog/' + section, code)
-    if (signal.aborted) return
-    data.value = section === 'options' ? catalogOptions(result) : result
-    status.value = 'ready'
-  } catch {
-    if (!signal.aborted) status.value = 'error'
-  }
-}
-
 const usesCustomMark = computed(() =>
   ['add_locations', 'add_devices', 'renewal'].includes(props.kind),
 )
@@ -163,26 +97,14 @@ const options = computed(() =>
     country,
   }),
 )
-
-watch(options, reportAvailability, { immediate: true })
-
-function reportAvailability(rows) {
-  emit(
-    'available',
-    rows.some(row => !row.locked),
-  )
-}
-
-const visible = computed(() =>
-  options.value.filter(
-    o =>
-      (!selectedRegion.value || selectedRegion.value === o.region) &&
-      [o.label, o.note]
-        .join(' ')
-        .toLocaleLowerCase()
-        .includes(search.value.trim().toLocaleLowerCase()),
-  ),
-)
+const visible = computed(() => {
+  const region = selectedRegion.value
+  const keyword = search.value.trim().toLocaleLowerCase()
+  return options.value.filter(row => {
+    if (region && row.region !== region) return false
+    return [row.label, row.note].join(' ').toLocaleLowerCase().includes(keyword)
+  })
+})
 const regions = computed(() => [
   ...new Set(options.value.map(o => o.region).filter(Boolean)),
 ])
@@ -219,7 +141,49 @@ const item = computed(() => {
 
 const quoteItems = computed(() => (item.value ? [item.value] : []))
 
-watch(options, selectDefaultOption, { immediate: true })
+const {
+  quote: preview,
+  state: previewState,
+  retry: retryPreview,
+} = useOrderQuote(quoteItems, selectedCode)
+const { busy, message, confirmingReplacement, clearMessage, submit } =
+  useSingleAddOnCart(item, preview, selectedCode)
+
+function refreshCatalog() {
+  resetSelection()
+  status.value = currencyStatus.value === 'error' ? 'error' : 'loading'
+  if (currencyStatus.value !== 'ready') return
+  const controller = new AbortController()
+  onWatcherCleanup(() => controller.abort())
+  return loadCatalog(endpoint.value, selectedCode.value, controller.signal)
+}
+
+function resetSelection() {
+  choice.value = null
+  customMb.value = null
+  selectedLocations.value = []
+  selectedRegion.value = ''
+  data.value = null
+  clearMessage()
+}
+
+async function loadCatalog(section, code, signal) {
+  try {
+    const result = await referenceData('/catalog/' + section, code)
+    if (signal.aborted) return
+    data.value = section === 'options' ? catalogOptions(result) : result
+    status.value = 'ready'
+  } catch {
+    if (!signal.aborted) status.value = 'error'
+  }
+}
+
+function reportAvailability(rows) {
+  emit(
+    'available',
+    rows.some(row => !row.locked),
+  )
+}
 
 function selectDefaultOption(rows) {
   if (
@@ -236,11 +200,32 @@ function selectDefaultOption(rows) {
   choice.value = preferred && !preferred.locked ? preferred.key : null
 }
 
-const {
-  quote: preview,
-  state: previewState,
-  retry: retryPreview,
-} = useOrderQuote(quoteItems, () => currency.selectedCode)
+function chooseCustom(mb) {
+  choice.value = 'custom'
+  customMb.value = mb
+  clearMessage()
+}
+
+function retry() {
+  if (currency.status === 'error') currency.loadCurrencies()
+  else revision.value++
+}
+
+function selectOption(key) {
+  if (props.kind === 'add_locations') {
+    selectedLocations.value = selectedLocations.value.includes(key)
+      ? selectedLocations.value.filter(id => id !== key)
+      : [...selectedLocations.value, key]
+  } else choice.value = key
+  clearMessage()
+}
+
+async function addToCart() {
+  if (await submit()) {
+    await nextTick()
+    submitButton.value?.$el?.focus()
+  }
+}
 
 function renewalLineLabel(kind) {
   const fallback = te('quote_line_' + kind)
@@ -264,67 +249,11 @@ function countryPrice(row) {
   return row.monthly ? money(row.monthly) + t('prices_per_month') : ''
 }
 
-function needsCartReplacement(items) {
-  if (props.kind === 'renewal') return items.length > 0
-  return items.some(isSubscriptionItem)
-}
-
-async function add(confirmed = false) {
-  if (!preview.value || !item.value || busy.value) return
-  if (hasPendingPurchase()) {
-    await router.push('/checkout')
-    return
-  }
-  busy.value = true
-  message.value = ''
-
-  const token = sessionToken()
-  const code = currency.selectedCode
-  const body = item.value
-
-  const isCurrentSelection = () =>
-    mounted && token === sessionToken() && code === currency.selectedCode
-  try {
-    const cart = await api('/cart', { privateRequest: true, currency: code })
-    if (!isCurrentSelection()) return
-    if (!confirmed && needsCartReplacement(cart.items)) {
-      message.value = 'account_replace_cart'
-      return
-    }
-    await api('/cart/items', {
-      method: 'POST',
-      privateRequest: true,
-      currency: code,
-      body,
-    })
-    if (token !== sessionToken()) return
-    clearCheckoutDraft()
-    if (!mounted) return
-    await router.push('/checkout')
-  } catch {
-    message.value = 'common_error'
-  } finally {
-    busy.value = false
-    if (mounted && message.value === 'account_replace_cart') {
-      await nextTick()
-      submitButton.value?.$el?.focus()
-    }
-  }
-}
-
-function retry() {
-  if (currency.status === 'error') currency.loadCurrencies()
-  else revision.value++
-}
-
-function selectOption(key) {
-  if (props.kind === 'add_locations') {
-    selectedLocations.value = selectedLocations.value.includes(key)
-      ? selectedLocations.value.filter(id => id !== key)
-      : [...selectedLocations.value, key]
-  } else choice.value = key
-  message.value = ''
-}
+watch([endpoint, selectedCode, currencyStatus, revision], refreshCatalog, {
+  immediate: true,
+})
+watch(options, reportAvailability, { immediate: true })
+watch(options, selectDefaultOption, { immediate: true })
 </script>
 <template>
   <div
@@ -673,18 +602,16 @@ function selectOption(key) {
           ref="submitButton"
           :disabled="!item || !preview || busy"
           variant="primary"
-          @click="add(message === 'account_replace_cart')"
+          @click="addToCart"
           >{{
             t(
-              message === 'account_replace_cart'
-                ? 'account_replace'
-                : 'account_add_to_cart',
+              confirmingReplacement ? 'account_replace' : 'account_add_to_cart',
             )
           }}<template
             v-if="
               ['add_traffic', 'renewal'].includes(kind) &&
               preview &&
-              message !== 'account_replace_cart'
+              !confirmingReplacement
             "
           >
             · {{ money(preview.total) }}</template

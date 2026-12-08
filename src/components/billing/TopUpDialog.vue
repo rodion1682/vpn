@@ -39,7 +39,7 @@ const amountVersion = ref(0)
 
 const currency = computed(() => props.limits?.min_amount?.currency)
 
-function suggestedAmount() {
+const suggestedAmount = computed(() => {
   const needed = suggested.value
 
   if (!needed?.currency || needed.currency !== currency.value) return ''
@@ -48,7 +48,7 @@ function suggestedAmount() {
     needed.amount <= max_amount.amount
     ? String(needed.amount / 100)
     : ''
-}
+})
 
 const minor = computed(() =>
   /^\d+(?:[.,]\d{1,2})?$/.test(String(amount.value))
@@ -74,8 +74,12 @@ function paymentOptions() {
 }
 
 function resetPaymentFields() {
-  amount.value = suggestedAmount()
+  resetAmount()
   method.value = props.methods[0]?.code || ''
+}
+
+function resetAmount() {
+  amount.value = suggestedAmount.value
   message.value = ''
   invalid.value = []
   amountChecked.value = false
@@ -85,12 +89,13 @@ function showModal(initial = null, isShortfall = false) {
   amountVersion.value++
   suggested.value = initial
   shortfall.value = isShortfall ? initial : null
-  amount.value = suggestedAmount()
-  message.value = ''
-  invalid.value = []
-  amountChecked.value = false
+  resetAmount()
   if (!modal.value.open) modal.value.showModal()
-  nextTick(() => amountField.value?.querySelector('input')?.focus())
+  nextTick(focusAmount)
+}
+
+function focusAmount() {
+  amountField.value?.focus()
 }
 
 defineExpose({ showModal })
@@ -146,7 +151,7 @@ async function submit() {
   if (!Number.isSafeInteger(minor.value) || amountOutOfRange.value) {
     amountChecked.value = true
     await nextTick()
-    amountField.value?.querySelector('input')?.focus()
+    focusAmount()
     return
   }
   busy.value = true
@@ -202,7 +207,7 @@ async function submit() {
     >
       <SvgIcon :icon="InfoIcon" /><span
         >{{ t('top_up_shortfall') }} <b>{{ money(shortfall) }}</b>.<template
-          v-if="suggestedAmount()"
+          v-if="suggestedAmount"
         >
           {{ t('top_up_amount_prefilled') }}</template
         >
@@ -218,9 +223,10 @@ async function submit() {
       <BaseFormError v-if="message === 'common_validation_failed'" />
       <fieldset :disabled="busy">
         <template v-if="limits && methods.length">
-          <div class="amount-field" ref="amountField">
+          <div class="amount-field">
             <div class="amount-entry">
               <BaseAmountInput
+                ref="amountField"
                 :key="amountVersion"
                 v-model="amount"
                 :label="t('account_amount')"
