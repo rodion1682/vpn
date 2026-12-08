@@ -21,6 +21,27 @@ const account = useAccountStore()
 const newEmail = ref('')
 const emailPassword = ref('')
 const formVersion = ref(0)
+const emailEditable = ref(false)
+const passwordEditable = ref(false)
+
+function unlockField(editable, field) {
+  editable.value = true
+  field.readOnly = false
+}
+
+function enableEmail(event) {
+  unlockField(emailEditable, event.currentTarget)
+}
+
+function enablePassword(event) {
+  unlockField(passwordEditable, event.currentTarget)
+}
+
+function prepareValidation(event) {
+  const fields = event.currentTarget.elements
+  unlockField(emailEditable, fields.namedItem('new_email'))
+  unlockField(passwordEditable, fields.namedItem('email_change_password'))
+}
 
 async function submit() {
   if (
@@ -31,6 +52,8 @@ async function submit() {
   ) {
     newEmail.value = ''
     emailPassword.value = ''
+    emailEditable.value = false
+    passwordEditable.value = false
     formVersion.value++
   }
 }
@@ -40,6 +63,8 @@ async function submit() {
     :key="formVersion"
     v-enter-view
     class="glass account-panel"
+    autocomplete="off"
+    @submit.capture="prepareValidation"
     @submit="submit"
   >
     <h2>{{ t('profile_forms_email_heading') }}</h2>
@@ -67,7 +92,11 @@ async function submit() {
       :placeholder="t('auth_form_example_email')"
       :label="t('profile_forms_new_email')"
       :aria-invalid="fields.includes('email')"
-      autocomplete="email"
+      name="new_email"
+      autocomplete="off"
+      :readonly="!emailEditable"
+      @focus="enableEmail"
+      @pointerdown="enableEmail"
     />
     <BaseInput
       :key="formVersion + ':emailPassword'"
@@ -80,7 +109,11 @@ async function submit() {
       type="password"
       :label="t('profile_forms_account_password')"
       :placeholder="t('profile_forms_confirm_placeholder')"
-      autocomplete="current-password"
+      name="email_change_password"
+      autocomplete="off"
+      :readonly="!passwordEditable"
+      @focus="enablePassword"
+      @pointerdown="enablePassword"
     />
     <small class="email-hint"
       ><SvgIcon :icon="InfoIcon" />
