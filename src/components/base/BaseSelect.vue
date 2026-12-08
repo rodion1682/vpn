@@ -52,10 +52,7 @@ function revealActiveOption() {
 watch([open, active], revealActiveOption, { flush: 'post' })
 
 function choose(index) {
-  const option = props.options[index]
-  if (!option || option.disabled) return
-
-  value.value = option.value
+  value.value = props.options[index].value
   open.value = false
 }
 
@@ -143,7 +140,6 @@ function closeList() {
           :key="item.value"
           role="option"
           :aria-selected="value === item.value"
-          :aria-disabled="item.disabled || undefined"
           class="selection-control"
           :class="{ active: active === index }"
           @pointerdown.prevent
@@ -186,10 +182,6 @@ li {
   padding: 0.55rem 0.8rem;
   border-radius: 8px;
   cursor: pointer;
-}
-li[aria-disabled='true'] {
-  color: var(--muted);
-  cursor: not-allowed;
 }
 li:hover,
 .active {

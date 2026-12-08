@@ -15,8 +15,6 @@ export function addOnOptions(context) {
       return deviceOptions(context)
     case 'renewal':
       return renewalOptions(context)
-    case 'upgrade_tier':
-      return tierOptions(context)
     default:
       return trafficOptions(context)
   }
@@ -61,19 +59,6 @@ function renewalOptions({ catalog, renewalChanges, money }) {
     popular: row.is_popular,
     body: { period: row.period, ...renewalChanges },
   }))
-}
-
-function tierOptions({ catalog, subscription }) {
-  return catalog.tiers.map(row => {
-    const current = row.tier === subscription.tier
-    const upgrade = row.tier === 'premium' && subscription.tier === 'simple'
-    return {
-      key: row.tier,
-      label: row.name,
-      locked: !current && !upgrade,
-      body: upgrade ? { tier: row.tier } : null,
-    }
-  })
 }
 
 function trafficOptions({ catalog, kind, subscription, money }) {
