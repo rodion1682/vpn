@@ -677,6 +677,8 @@
   "add_ons_single_until": "Разовый трафик действует до",
   "add_ons_surcharge": "Доплата за",
   "add_ons_remaining_term_help": "до окончания подписки. Уменьшить лимит можно при продлении.",
+  "renewal_upgrade_devices": "Увеличить лимит устройств отдельно",
+  "renewal_upgrade_traffic": "Увеличить пакет трафика отдельно",
   "renewal_countries_edit": "Изменить страны",
   "renewal_countries_hide": "Скрыть выбор стран",
   "renewal_countries_included_only": "Только базовые страны",

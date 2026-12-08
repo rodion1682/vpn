@@ -677,6 +677,8 @@
   "add_ons_single_until": "One-time traffic is valid until",
   "add_ons_surcharge": "Additional charge for",
   "add_ons_remaining_term_help": "until the subscription ends. You can lower the limit when you renew.",
+  "renewal_upgrade_devices": "Upgrade the device limit separately",
+  "renewal_upgrade_traffic": "Upgrade the traffic allowance separately",
   "renewal_countries_edit": "Edit countries",
   "renewal_countries_hide": "Hide country options",
   "renewal_countries_included_only": "Included countries only",

@@ -11,6 +11,7 @@ import { referenceData } from '@/services/referenceData'
 import { useDisplay } from '@/composables/useDisplay'
 import { useCurrencyStore } from '@/stores/currency'
 import { useAccountStore } from '@/stores/accountOverview'
+import BaseButton from '@/components/base/BaseButton.vue'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
@@ -48,35 +49,32 @@ const allowed = computed(() =>
   ),
 )
 const tiers = computed(() =>
-  (catalog.value?.tiers || [])
-    .filter(row => row.tier === currentTier.value || row.tier === 'simple')
-    .map(row => ({
-      value: row.tier,
-      label: row.name,
-      price: row.price_per_month,
-    })),
+  (catalog.value?.tiers || []).map(row => ({
+    value: row.tier,
+    disabled: row.tier !== currentTier.value && row.tier !== 'simple',
+    label: row.name,
+    price: row.price_per_month,
+  })),
 )
 const limits = computed(() =>
-  (catalog.value?.device_limits || [])
-    .filter(row => row.limit <= currentDeviceLimit.value)
-    .map(row => ({
-      value: row.limit,
-      label: String(row.limit),
-      price: row.price_per_month,
-    })),
+  (catalog.value?.device_limits || []).map(row => ({
+    value: row.limit,
+    disabled: row.limit > currentDeviceLimit.value,
+    label: String(row.limit),
+    price: row.price_per_month,
+  })),
 )
 const packages = computed(() => {
   const current = currentTraffic.value
-  const choices = (catalog.value?.traffic_packages || [])
-    .filter(row => row.gb <= current)
-    .map(row => ({
-      value: row.gb,
-      label:
-        trafficLabel(row.gb) +
-        (row.price_per_month?.amount
-          ? ' · +' + money(row.price_per_month) + t('prices_per_month')
-          : ''),
-    }))
+  const choices = (catalog.value?.traffic_packages || []).map(row => ({
+    value: row.gb,
+    disabled: row.gb > current,
+    label:
+      trafficLabel(row.gb) +
+      (row.price_per_month?.amount
+        ? ' · +' + money(row.price_per_month) + t('prices_per_month')
+        : ''),
+  }))
   if (Number.isFinite(current) && !choices.some(row => row.value === current))
     choices.push({ value: current, label: trafficLabel(current) })
   return choices
@@ -168,23 +166,36 @@ function renewalChanges() {
         <div>
           <b>{{ t('common_tier') }}</b>
         </div>
-        <fieldset class="renew-segments" :aria-label="t('common_tier')">
-          <BaseRadio
-            v-for="row in tiers"
-            :key="row.value"
-            v-model="tier"
-            :value="row.value"
-            name="renew-tier"
-            :show-selection="false"
+        <div class="renew-choices">
+          <fieldset class="renew-segments" :aria-label="t('common_tier')">
+            <BaseRadio
+              v-for="row in tiers"
+              :key="row.value"
+              v-model="tier"
+              :value="row.value"
+              name="renew-tier"
+              :disabled="row.disabled"
+              :show-selection="false"
+            >
+              <b>{{ row.label }}</b>
+              <small v-if="row.price">{{
+                row.price.amount
+                  ? '+' + money(row.price) + t('prices_per_month')
+                  : t('prices_included')
+              }}</small>
+            </BaseRadio>
+          </fieldset>
+          <BaseButton
+            v-if="
+              currentTier === 'simple' &&
+              tiers.some(row => row.value === 'premium')
+            "
+            to="/account/subscription#subscription-tier-upgrade"
+            variant="plain"
+            class="renew-upgrade"
+            >{{ t('cart_action_upgrade_tier') }}</BaseButton
           >
-            <b>{{ row.label }}</b>
-            <small v-if="row.price">{{
-              row.price.amount
-                ? '+' + money(row.price) + t('prices_per_month')
-                : t('prices_included')
-            }}</small>
-          </BaseRadio>
-        </fieldset>
+        </div>
       </div>
       <div class="renew-row renew-country-row">
         <div>
@@ -203,33 +214,52 @@ function renewalChanges() {
           <b>{{ t('common_devices') }}</b>
           <small>{{ t('renewal_options_connections') }}</small>
         </div>
-        <fieldset class="renew-segments" :aria-label="t('common_devices')">
-          <BaseRadio
-            v-for="row in limits"
-            :key="row.value"
-            v-model="devices"
-            :value="row.value"
-            name="renew-devices"
-            :show-selection="false"
+        <div class="renew-choices">
+          <fieldset class="renew-segments" :aria-label="t('common_devices')">
+            <BaseRadio
+              v-for="row in limits"
+              :key="row.value"
+              v-model="devices"
+              :value="row.value"
+              name="renew-devices"
+              :disabled="row.disabled"
+              :show-selection="false"
+            >
+              <b>{{ row.label }}</b>
+              <small v-if="row.price">{{
+                row.price.amount ? '+' + money(row.price) : t('prices_included')
+              }}</small>
+            </BaseRadio>
+          </fieldset>
+          <BaseButton
+            v-if="limits.some(row => row.disabled)"
+            to="/account/devices"
+            variant="plain"
+            class="renew-upgrade"
+            >{{ t('renewal_upgrade_devices') }}</BaseButton
           >
-            <b>{{ row.label }}</b>
-            <small v-if="row.price">{{
-              row.price.amount ? '+' + money(row.price) : t('prices_included')
-            }}</small>
-          </BaseRadio>
-        </fieldset>
+        </div>
       </div>
       <div v-if="packages.length" class="renew-row">
         <div>
           <b>{{ t('common_traffic') }}</b>
           <small>{{ t('renewal_options_monthly_volume') }}</small>
         </div>
-        <BaseSelect
-          v-model="traffic"
-          :show-selection="false"
-          :label="t('common_traffic')"
-          :options="packages"
-        />
+        <div class="renew-choices">
+          <BaseSelect
+            v-model="traffic"
+            :show-selection="false"
+            :label="t('common_traffic')"
+            :options="packages"
+          />
+          <BaseButton
+            v-if="packages.some(row => row.disabled)"
+            to="/account/traffic"
+            variant="plain"
+            class="renew-upgrade"
+            >{{ t('renewal_upgrade_traffic') }}</BaseButton
+          >
+        </div>
       </div>
     </div>
   </div>
@@ -283,6 +313,21 @@ function renewalChanges() {
   line-height: 1.4;
   color: var(--muted);
 }
+.renew-choices {
+  min-width: 0;
+}
+.renew-upgrade {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: #9db8ff;
+  font-size: 0.81rem;
+  text-decoration: none;
+}
+.renew-upgrade:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .renew-segments {
   min-width: 0;
   display: grid;
@@ -305,7 +350,7 @@ function renewalChanges() {
   text-align: center;
   overflow-wrap: anywhere;
 }
-.renew-segments label:hover {
+.renew-segments label:has(input:enabled):hover {
   background: #202b44;
 }
 .renew-segments label.chosen {

@@ -84,6 +84,14 @@ function closeEditor(event) {
         @click="expanded = !expanded"
         >{{ t(expanded ? 'common_hide' : 'common_edit') }}</BaseButton
       >
+      <BaseButton
+        v-else
+        to="/account/countries"
+        variant="plain"
+        class="country-edit"
+        :aria-label="t('renewal_countries_edit')"
+        >{{ t('common_edit') }}</BaseButton
+      >
     </div>
 
     <fieldset
@@ -111,6 +119,13 @@ function closeEditor(event) {
         </span>
       </BaseCheckbox>
     </fieldset>
+    <BaseButton
+      v-if="expanded"
+      to="/account/countries"
+      variant="plain"
+      class="country-edit"
+      >{{ t('add_ons_countries') }}</BaseButton
+    >
   </div>
 </template>
 
@@ -155,6 +170,9 @@ function closeEditor(event) {
   color: var(--muted);
 }
 .country-edit {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
   min-height: 36px;
   padding-inline: 6px;
   color: #9db8ff;
