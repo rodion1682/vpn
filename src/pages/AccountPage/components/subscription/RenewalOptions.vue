@@ -13,7 +13,6 @@ import { useCurrencyStore } from '@/stores/currency'
 import { useAccountStore } from '@/stores/accountOverview'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseRadio from '@/components/base/BaseRadio.vue'
-import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import RenewalCountries from './RenewalCountries.vue'
 
@@ -72,11 +71,8 @@ const packages = computed(() => {
     .filter(row => row.gb <= current)
     .map(row => ({
       value: row.gb,
-      label:
-        trafficLabel(row.gb) +
-        (row.price_per_month?.amount
-          ? ' · +' + money(row.price_per_month) + t('prices_per_month')
-          : ''),
+      label: trafficLabel(row.gb),
+      price: row.price_per_month,
     }))
   if (Number.isFinite(current) && !choices.some(row => row.value === current))
     choices.push({ value: current, label: trafficLabel(current) })
@@ -249,12 +245,21 @@ function renewalChanges() {
           <small>{{ t('renewal_options_monthly_volume') }}</small>
         </div>
         <div class="renew-choices">
-          <BaseSelect
-            v-model="traffic"
-            :show-selection="false"
-            :label="t('common_traffic')"
-            :options="packages"
-          />
+          <fieldset class="renew-segments" :aria-label="t('common_traffic')">
+            <BaseRadio
+              v-for="row in packages"
+              :key="row.value"
+              v-model="traffic"
+              :value="row.value"
+              name="renew-traffic"
+              :show-selection="false"
+            >
+              <b>{{ row.label }}</b>
+              <small v-if="row.price?.amount">{{
+                '+' + money(row.price) + t('prices_per_month')
+              }}</small>
+            </BaseRadio>
+          </fieldset>
           <BaseButton
             to="/account/traffic"
             variant="link"
@@ -327,13 +332,18 @@ function renewalChanges() {
   margin-top: 10px;
 }
 .renew-segments {
+  width: min(100%, 12rem);
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(58px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(76px, 100%), 1fr));
+  gap: 2px;
   padding: 4px;
   background: #ffffff0b;
   border: 1px solid var(--line);
   border-radius: 15px;
+}
+.renew-segments:has(label:nth-of-type(3)) {
+  width: min(100%, 18rem);
 }
 .renew-segments label {
   display: grid;
@@ -360,31 +370,6 @@ function renewalChanges() {
   outline: 2px solid #a6c4ff;
   outline-offset: 1px;
 }
-.renew-row :deep(.base-select) {
-  width: min(100%, 320px);
-}
-.renew-row :deep(.base-select > button) {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  gap: 10px;
-  min-height: 44px;
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: #ffffff0b;
-  text-align: start;
-  white-space: normal;
-}
-.renew-row :deep(.base-select > button > svg) {
-  flex: none;
-}
-.renew-row :deep(.base-select > ul) {
-  width: 100%;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
 @media (pointer: coarse) {
   .renew-segments label {
     min-height: 44px;
@@ -402,9 +387,6 @@ function renewalChanges() {
   .renew-row {
     grid-template-columns: 1fr;
     gap: 8px;
-  }
-  .renew-segments {
-    grid-template-columns: repeat(auto-fit, minmax(min(48px, 100%), 1fr));
   }
 }
 </style>
