@@ -6,8 +6,7 @@ import { sessionToken } from '@/storage/apiSession'
 import { apiFeatures } from '@/config/apiFeatures'
 import { useCurrencyStore } from '@/stores/currency'
 import { useDisplay } from '@/composables/useDisplay'
-import { periodLabel, trafficLabel } from '@/utils/subscriptionCatalog'
-import BaseButton from '@/components/base/BaseButton.vue'
+import { periodLabel } from '@/utils/subscriptionCatalog'
 import InvoiceDownload from '../billing/InvoiceDownload.vue'
 
 const props = defineProps({
@@ -20,7 +19,6 @@ const { selectedCode, status: currencyStatus } = storeToRefs(useCurrencyStore())
 const order = ref(null)
 const subscriptionId = computed(() => props.subscription.id)
 const startedAt = computed(() => toSecond(props.subscription.started_at))
-const expiry = computed(() => formatDate(props.subscription.expires_at))
 
 const orderTitle = computed(() => {
   const item = order.value?.item
@@ -111,26 +109,13 @@ async function findLatestOrder(started, request) {
 </script>
 
 <template>
-  <section v-enter-view class="glass account-panel current-subscription">
+  <section
+    v-if="order"
+    v-enter-view
+    class="glass account-panel current-subscription"
+  >
     <h2>{{ t('subscription_info_current') }}</h2>
-    <div class="current-details">
-      <div class="current-line">
-        <strong class="current-tier">{{ subscription.tier }}</strong>
-        <span class="eyebrow"
-          ><i></i>{{ t('common_' + subscription.status) }}</span
-        >
-      </div>
-      <div v-if="expiry" class="current-expiry">
-        <span>{{ t('common_until') }}</span>
-        <time :datetime="subscription.expires_at">{{ expiry }}</time>
-      </div>
-      <small>
-        {{ t('common_ticket_devices', subscription.device_limit) }} ·
-        {{ trafficLabel(subscription.traffic_package_gb) }}
-        {{ t('subscription_hero_per_month') }}
-      </small>
-    </div>
-    <div v-if="order" class="current-order">
+    <div class="current-order">
       <div class="order-meta">
         <span>{{
           t('subscription_info_order_number', { number: order.number })
@@ -152,18 +137,11 @@ async function findLatestOrder(started, request) {
       variant="secondary"
       show-icon
     />
-    <BaseButton v-else to="/account/connect">{{
-      t('common_nav_apps')
-    }}</BaseButton>
   </section>
 </template>
 
 <style scoped>
-.current-tier {
-  text-transform: capitalize;
-}
 .current-line,
-.current-expiry,
 .order-meta {
   display: flex;
   align-items: baseline;
@@ -174,7 +152,6 @@ async function findLatestOrder(started, request) {
 .current-subscription.account-panel {
   padding: clamp(18px, 2vw, 26px);
 }
-.current-details,
 .current-order {
   padding: 12px 15px;
   border-radius: 15px;
@@ -184,21 +161,6 @@ async function findLatestOrder(started, request) {
 .order-meta {
   color: var(--muted);
   font-size: 0.84rem;
-}
-.current-expiry {
-  margin-top: 8px;
-}
-.current-expiry time {
-  color: var(--ink);
-  font-weight: 600;
-}
-.current-subscription small {
-  display: block;
-  margin-top: 5px;
-  color: var(--muted);
-}
-.current-order {
-  margin-top: 10px;
 }
 .order-meta {
   margin-bottom: 5px;
