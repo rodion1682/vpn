@@ -33,7 +33,12 @@ const selected = ref([])
 const upgradeSection = ref('tier')
 const upgradeOpen = ref(false)
 const upgradeStarted = ref(false)
-const upgradeTargets = { tier: useId(), devices: useId(), traffic: useId() }
+const upgradeTargets = {
+  tier: useId(),
+  countries: useId(),
+  devices: useId(),
+  traffic: useId(),
+}
 
 const subscriptionId = computed(() => account.subscription?.id)
 const currentTier = computed(() => account.subscription?.tier)
@@ -237,13 +242,20 @@ function renewalChanges() {
             :allowed="allowed"
           />
           <BaseButton
-            to="/account/countries"
             variant="link"
+            :aria-expanded="upgradeOpen && upgradeSection === 'countries'"
+            :aria-controls="upgradeTargets.countries"
             :aria-label="t('renewal_countries_edit')"
+            @click="toggleUpgrade('countries')"
             >{{ t('common_edit') }}</BaseButton
           >
         </div>
       </div>
+      <div
+        v-show="upgradeOpen && upgradeSection === 'countries'"
+        :id="upgradeTargets.countries"
+        class="renew-upgrade-slot"
+      ></div>
       <div v-if="limits.length" class="renew-row">
         <div>
           <b>{{ t('common_devices') }}</b>

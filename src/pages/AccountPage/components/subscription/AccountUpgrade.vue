@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/accountOverview'
 import { useCurrencyStore } from '@/stores/currency'
@@ -21,17 +22,40 @@ const canUpgrade = computed(() =>
   ['active', 'limited'].includes(subscription.value?.status),
 )
 const selection = ref([])
-const { quote, state, retry } = useOrderQuote(selection, selectedCode)
-const { addUpgrades, busy, retryPending, message, replacing } =
-  useUpgradeCart(selection)
+const includesQueuedPremium = ref(false)
+const quoteItems = computed(() =>
+  includesQueuedPremium.value
+    ? [{ type: 'upgrade_tier', tier: 'premium' }, ...selection.value]
+    : selection.value,
+)
+const { quote, state, retry } = useOrderQuote(quoteItems, selectedCode)
+const { data: cart } = useAccountResource('/cart')
+const {
+  addUpgrades,
+  busy,
+  retryPending,
+  message,
+  replacing,
+  saved,
+  cartItems,
+} = useUpgradeCart(selection)
+const queuedItems = computed(() => cartItems.value ?? cart.value?.items ?? [])
+const showCart = computed(
+  () =>
+    retryPending.value ||
+    ['account_upgrade_added', 'account_upgrade_finish_purchase'].includes(
+      message.value,
+    ),
+)
 
 const submitLabel = computed(() => {
   if (replacing.value) return 'account_replace'
   return retryPending.value ? 'common_retry' : 'account_upgrade_add_to_cart'
 })
 
-function updateSelection(items) {
+function updateSelection(items, withQueuedPremium) {
   selection.value = items
+  includesQueuedPremium.value = withQueuedPremium
 }
 
 function quoteLabel(kind) {
@@ -45,6 +69,8 @@ function quoteLabel(kind) {
     <UpgradeOptions
       :subscription="subscription"
       :section="section"
+      :cart-items="queuedItems"
+      :reset-version="saved"
       :disabled="busy || retryPending"
       @selection="updateSelection"
     />
@@ -55,8 +81,10 @@ function quoteLabel(kind) {
         :state="state"
         @retry="retry"
       />
-      <p v-else-if="!quote">{{ t('account_upgrade_select_options') }}</p>
-      <template v-else>
+      <p v-else-if="!quote && message !== 'account_upgrade_added'">
+        {{ t('account_upgrade_select_options') }}
+      </p>
+      <template v-else-if="quote">
         <dl v-if="quote.lines?.length" class="upgrade-breakdown">
           <div v-for="(line, index) in quote.lines" :key="index">
             <dt>{{ quoteLabel(line.kind) }}</dt>
@@ -67,6 +95,9 @@ function quoteLabel(kind) {
           <span>{{ t('common_total') }}</span>
           <strong>{{ money(quote.total) }}</strong>
         </div>
+        <small v-if="includesQueuedPremium">{{
+          t('account_upgrade_queued_premium')
+        }}</small>
       </template>
       <p v-if="replacing" role="status">
         {{ t('account_upgrade_replace_exclusive') }}
@@ -81,7 +112,7 @@ function quoteLabel(kind) {
         {{ t(submitLabel) }}
       </BaseButton>
       <small>{{ t('account_upgrade_hint') }}</small>
-      <BaseButton v-if="retryPending" variant="link" to="/checkout">{{
+      <BaseButton v-if="showCart" variant="link" to="/checkout">{{
         t('account_cart')
       }}</BaseButton>
     </section>

@@ -1,5 +1,4 @@
 import { computed, onScopeDispose, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { api } from '@/services/apiClient'
 import { sessionToken } from '@/storage/apiSession'
 import { clearCheckoutDraft, hasPendingPurchase } from '@/storage/checkout'
@@ -9,10 +8,11 @@ import { useCurrencyStore } from '@/stores/currency'
 export function useUpgradeCart(selection) {
   const account = useAccountStore()
   const currency = useCurrencyStore()
-  const router = useRouter()
   const busy = ref(false)
   const retryPending = ref(false)
   const message = ref('')
+  const saved = ref(0)
+  const cartItems = ref(null)
   const replacement = ref(null)
   const controller = new AbortController()
 
@@ -28,7 +28,7 @@ export function useUpgradeCart(selection) {
   async function addUpgrades() {
     if (busy.value || !selection.value.length) return
     if (hasPendingPurchase()) {
-      await router.push('/checkout')
+      message.value = 'account_upgrade_finish_purchase'
       return
     }
 
@@ -72,10 +72,12 @@ export function useUpgradeCart(selection) {
         if (token !== sessionToken()) return
         clearCheckoutDraft()
         if (!stillCurrent()) return
+        cartItems.value = cart.items
         account.cartCount = cart.items.length
       }
       retryPending.value = false
-      await router.push('/checkout')
+      saved.value++
+      message.value = 'account_upgrade_added'
     } catch {
       if (!stillCurrent()) return
       retryPending.value = writeAttempted
@@ -87,5 +89,13 @@ export function useUpgradeCart(selection) {
     }
   }
 
-  return { addUpgrades, busy, retryPending, message, replacing }
+  return {
+    addUpgrades,
+    busy,
+    retryPending,
+    message,
+    replacing,
+    saved,
+    cartItems,
+  }
 }

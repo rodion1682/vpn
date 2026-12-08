@@ -13,15 +13,19 @@ import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import CabinetSkeleton from '../CabinetSkeleton.vue'
+import UpgradeCountryPicker from './UpgradeCountryPicker.vue'
+import { addOnOptions } from '../../utils/addOnOptions'
 
 const props = defineProps({
   subscription: { type: Object, required: true },
   disabled: Boolean,
+  cartItems: { type: Array, required: true },
+  resetVersion: { type: Number, required: true },
   section: { type: String, required: true },
 })
 const emit = defineEmits(['selection'])
 
-const { t, money } = useDisplay()
+const { t, money, country } = useDisplay()
 const currency = useCurrencyStore()
 const { selectedCode, status: currencyStatus } = storeToRefs(currency)
 const catalog = ref(null)
@@ -30,6 +34,11 @@ const revision = ref(0)
 const tier = ref(null)
 const devices = ref(null)
 const traffic = ref(null)
+const countries = ref([])
+const countryCatalog = ref([])
+const countryStatus = ref('loading')
+const countryRevision = ref(0)
+const countriesRequested = ref(false)
 
 const currentTier = computed(() => props.subscription.tier)
 const currentDevices = computed(() => props.subscription.device_limit)
@@ -79,18 +88,75 @@ const trafficPackages = computed(() => {
   return packages
 })
 
-watch([currentTier, currentDevices, currentTraffic], resetSelection, {
-  immediate: true,
+const hasPremium = computed(
+  () =>
+    currentTier.value === 'premium' ||
+    tier.value === 'premium' ||
+    props.cartItems.some(row => row.type === 'upgrade_tier'),
+)
+const countryOptions = computed(() => {
+  const queued = new Set(
+    props.cartItems.flatMap(row =>
+      row.type === 'add_locations'
+        ? (row.locations || []).map(location => location.id)
+        : [],
+    ),
+  )
+  return addOnOptions({
+    kind: 'add_locations',
+    catalog: countryCatalog.value,
+    subscription: {
+      ...props.subscription,
+      tier: hasPremium.value ? 'premium' : currentTier.value,
+    },
+    country,
+  }).filter(row => !queued.has(row.key))
 })
+const selectedCountries = computed(() => {
+  const available = new Set(
+    countryOptions.value.filter(row => !row.locked).map(row => row.key),
+  )
+  return countries.value.filter(id => available.has(id))
+})
+const items = computed(resolveSelection)
+const quoteIncludesQueuedPremium = computed(
+  () =>
+    currentTier.value === 'simple' &&
+    tier.value !== 'premium' &&
+    hasPremium.value &&
+    countryStatus.value === 'ready' &&
+    countryOptions.value.some(
+      row => row.premium && selectedCountries.value.includes(row.key),
+    ),
+)
+const selectionKey = computed(() =>
+  JSON.stringify([items.value, quoteIncludesQueuedPremium.value]),
+)
+
+watch(
+  [currentTier, currentDevices, currentTraffic, () => props.resetVersion],
+  resetSelection,
+  {
+    immediate: true,
+  },
+)
 watch([selectedCode, currencyStatus, revision], loadOptions, {
   immediate: true,
 })
-watch([tier, devices, traffic, status], publishSelection, { immediate: true })
+watch(() => props.section, requestCountryCatalog, { immediate: true })
+watch(
+  [countriesRequested, selectedCode, currencyStatus, countryRevision],
+  loadCountries,
+  { immediate: true },
+)
+watch(countryOptions, updateAvailableCountries)
+watch(selectionKey, publishSelection, { immediate: true })
 
 function resetSelection() {
   tier.value = currentTier.value
   devices.value = currentDevices.value
   traffic.value = currentTraffic.value
+  countries.value = []
 }
 
 async function loadOptions() {
@@ -115,32 +181,93 @@ async function loadOptions() {
   }
 }
 
+function requestCountryCatalog(section) {
+  if (section === 'countries') countriesRequested.value = true
+}
+
+async function loadCountries() {
+  if (!countriesRequested.value) return
+  countryStatus.value = currencyStatus.value === 'error' ? 'error' : 'loading'
+  if (currencyStatus.value !== 'ready') return
+
+  const controller = new AbortController()
+  onWatcherCleanup(() => controller.abort())
+  try {
+    const rows = await referenceData('/catalog/locations', selectedCode.value)
+    if (controller.signal.aborted) return
+    countryCatalog.value = rows
+    countryStatus.value = 'ready'
+  } catch {
+    if (!controller.signal.aborted) countryStatus.value = 'error'
+  }
+}
+
+function updateAvailableCountries() {
+  if (selectedCountries.value.length !== countries.value.length)
+    countries.value = selectedCountries.value
+}
+
 function publishSelection() {
-  const items = []
+  emit('selection', items.value, quoteIncludesQueuedPremium.value)
+}
+
+function resolveSelection() {
+  const result = []
   if (status.value === 'ready') {
     if (currentTier.value === 'simple' && tier.value === 'premium')
-      items.push({ type: 'upgrade_tier', tier: 'premium' })
+      result.push({ type: 'upgrade_tier', tier: 'premium' })
     if (devices.value > currentDevices.value)
-      items.push({ type: 'add_devices', device_limit: devices.value })
+      result.push({ type: 'add_devices', device_limit: devices.value })
     if (traffic.value > currentTraffic.value)
-      items.push({
+      result.push({
         type: 'change_traffic_package',
         ...trafficPayload(traffic.value),
       })
   }
-  emit('selection', items)
+  if (countryStatus.value === 'ready' && selectedCountries.value.length)
+    result.push({
+      type: 'add_locations',
+      location_ids: selectedCountries.value,
+    })
+  return result
 }
 
 function retry() {
   if (currencyStatus.value === 'error') currency.loadCurrencies()
   else revision.value++
 }
+
+function retryCountries() {
+  if (currencyStatus.value === 'error') currency.loadCurrencies()
+  else countryRevision.value++
+}
 </script>
 
 <template>
   <section v-enter-view class="glass account-panel upgrade-options">
     <h2>{{ t('account_upgrade') }}</h2>
-    <BaseAsyncNotice v-if="status !== 'ready'" :state="status" @retry="retry">
+    <template v-if="section === 'countries'">
+      <BaseAsyncNotice
+        v-if="countryStatus !== 'ready'"
+        :state="countryStatus"
+        @retry="retryCountries"
+      >
+        <template #loading
+          ><CabinetSkeleton layout="rows" :count="3"
+        /></template>
+      </BaseAsyncNotice>
+      <UpgradeCountryPicker
+        v-else
+        v-model="countries"
+        :options="countryOptions"
+        :disabled="disabled"
+      />
+    </template>
+    <BaseAsyncNotice
+      v-else-if="status !== 'ready'"
+      :state="status"
+      @retry="retry"
+    >
       <template #loading
         ><CabinetSkeleton layout="fields" :count="4"
       /></template>
