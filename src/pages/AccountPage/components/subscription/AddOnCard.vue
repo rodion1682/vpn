@@ -28,10 +28,14 @@ import { useAccountStore } from '@/stores/accountOverview'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
+import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 
-const props = defineProps({ kind: { type: String, required: true } })
+const props = defineProps({
+  kind: { type: String, required: true },
+  emptyMessage: String,
+})
 const emit = defineEmits(['available'])
 
 const submitButton = ref(null)
@@ -165,7 +169,7 @@ watch(options, reportAvailability, { immediate: true })
 function reportAvailability(rows) {
   emit(
     'available',
-    rows.some(row => !row.locked),
+    rows.some(row => !row.locked && row.body),
   )
 }
 
@@ -200,6 +204,13 @@ const chosenLocations = computed(() =>
 const selected = computed(() =>
   options.value.find(o => o.key === choice.value && !o.locked),
 )
+const tierChoices = computed(() =>
+  options.value.map(row => ({
+    value: row.key,
+    label: row.label,
+    disabled: row.locked,
+  })),
+)
 const item = computed(() => {
   if (props.kind === 'add_locations') {
     const ids = chosenLocations.value.map(o => o.key)
@@ -210,7 +221,9 @@ const item = computed(() => {
       ? { type: props.kind, traffic_mb: customMb.value }
       : null
   }
-  return selected.value ? { type: props.kind, ...selected.value.body } : null
+  return selected.value?.body
+    ? { type: props.kind, ...selected.value.body }
+    : null
 })
 
 watch(options, selectDefaultOption, { immediate: true })
@@ -224,6 +237,8 @@ function selectDefaultOption(rows) {
   let preferred
   if (props.kind === 'renewal') {
     preferred = rows.find(row => row.key === account.subscription?.period)
+  } else if (props.kind === 'upgrade_tier') {
+    preferred = rows.find(row => row.key === account.subscription?.tier)
   } else if (rows.length === 1) {
     preferred = rows[0]
   }
@@ -327,6 +342,7 @@ function selectOption(key) {
     v-if="
       grouped ||
       kind === 'upgrade_tier' ||
+      emptyMessage ||
       status !== 'ready' ||
       options.length ||
       customRules
@@ -353,6 +369,7 @@ function selectOption(key) {
               add_traffic: t('add_ons_single_purchase'),
               change_traffic_package: t('add_ons_larger_package'),
               renewal: t('cart_action_renewal'),
+              upgrade_tier: t('common_tier'),
             }[kind] || t('cart_action_' + kind)
           }}
         </h2>
@@ -427,7 +444,23 @@ function selectOption(key) {
             }}</small></BaseButton
           >
         </div>
-        <div class="catalog-choices">
+        <div
+          v-if="kind === 'upgrade_tier' && tierChoices.length"
+          class="upgrade-tier-options"
+        >
+          <BaseSelect
+            :model-value="choice"
+            :label="t('common_tier')"
+            :options="tierChoices"
+            :disabled="busy"
+            :show-selection="false"
+            @update:model-value="selectOption"
+          />
+          <p v-if="account.subscription?.tier === 'premium'" class="addon-hint">
+            {{ t('account_upgrade_already_premium') }}
+          </p>
+        </div>
+        <div v-else class="catalog-choices">
           <div
             v-if="
               kind === 'change_traffic_package' &&
@@ -549,7 +582,7 @@ function selectOption(key) {
           {{
             kind === 'add_locations' && !options.length
               ? t('add_ons_no_countries')
-              : t('common_none')
+              : emptyMessage || t('common_none')
           }}
         </p>
       </template>
@@ -557,7 +590,8 @@ function selectOption(key) {
     <div
       v-if="
         (status === 'ready' || grouped) &&
-        (kind !== 'upgrade_tier' || options.length)
+        (!emptyMessage || options.length) &&
+        (kind !== 'upgrade_tier' || options.some(row => row.body))
       "
       class="addon-aside"
     >
@@ -694,6 +728,26 @@ function selectOption(key) {
   </div>
 </template>
 <style scoped>
+.upgrade-tier-options {
+  margin-bottom: 16px;
+}
+.upgrade-tier-options :deep(.base-select > button) {
+  width: min(100%, 240px);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 14px;
+}
+.upgrade-tier-options :deep(.base-select > ul) {
+  inset-inline: 0 auto;
+  width: min(100%, 240px);
+}
+.upgrade-tier-options .addon-hint {
+  margin: 12px 0 0;
+}
+
 .addon-layout {
   align-items: start;
 }

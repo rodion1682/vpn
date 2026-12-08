@@ -64,13 +64,16 @@ function renewalOptions({ catalog, renewalChanges, money }) {
 }
 
 function tierOptions({ catalog, subscription }) {
-  return catalog.tiers
-    .filter(row => row.tier === 'premium' && subscription.tier === 'simple')
-    .map(row => ({
+  return catalog.tiers.map(row => {
+    const current = row.tier === subscription.tier
+    const upgrade = row.tier === 'premium' && subscription.tier === 'simple'
+    return {
       key: row.tier,
       label: row.name,
-      body: { tier: row.tier },
-    }))
+      locked: !current && !upgrade,
+      body: upgrade ? { tier: row.tier } : null,
+    }
+  })
 }
 
 function trafficOptions({ catalog, kind, subscription, money }) {
