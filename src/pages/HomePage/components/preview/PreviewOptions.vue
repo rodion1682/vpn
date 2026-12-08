@@ -141,7 +141,7 @@ const traffic = computed(() =>
         <BaseSelect
           v-if="traffic.length"
           :model-value="store.choice.traffic_gb ?? ''"
-          @update:model-value="store.choice.traffic_gb = $event"
+          @update:model-value="store.selectTrafficPackage"
           :options="traffic"
           :label="t('common_traffic')"
         >

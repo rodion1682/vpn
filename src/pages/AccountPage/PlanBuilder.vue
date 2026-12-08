@@ -44,7 +44,8 @@ const store = useBuilder()
             />
             <LimitOptions
               id="traffic"
-              v-model="store.choice.traffic_gb"
+              :model-value="store.choice.traffic_gb"
+              @update:model-value="store.selectTrafficPackage"
               :title="t('common_traffic')"
               :hint="t('common_month_traffic')"
               :step="5"

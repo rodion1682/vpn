@@ -44,6 +44,8 @@ export const useBuilder = defineStore('builder', () => {
     const { traffic_gb, ...rest } = choice
     return { ...rest, ...trafficPayload(traffic_gb) }
   })
+  const customTrafficDraft = ref(null)
+  const customTrafficIssue = computed(checkCustomTraffic)
   const removed = ref([])
   const revision = ref(0)
   const ready = computed(() =>
@@ -168,6 +170,12 @@ export const useBuilder = defineStore('builder', () => {
       'limit',
       choice.device_limit,
     )
+    if (customTrafficDraft.value !== null && data.custom_traffic?.enabled) {
+      applyCustomTraffic()
+      return
+    }
+
+    customTrafficDraft.value = null
     if (isCustomTrafficAllowed(choice.traffic_gb * 1024, data.custom_traffic))
       return
     choice.traffic_gb = catalogChoice(
@@ -175,6 +183,40 @@ export const useBuilder = defineStore('builder', () => {
       'gb',
       choice.traffic_gb,
     )
+  }
+
+  function selectTrafficPackage(gb) {
+    customTrafficDraft.value = null
+    choice.traffic_gb = gb
+  }
+
+  function editCustomTraffic(value) {
+    customTrafficDraft.value = String(value)
+    applyCustomTraffic()
+  }
+
+  function applyCustomTraffic() {
+    choice.traffic_gb = customTrafficIssue.value
+      ? null
+      : Number(customTrafficDraft.value) / 1024
+  }
+
+  function checkCustomTraffic() {
+    if (customTrafficDraft.value === null) return ''
+
+    const draft = customTrafficDraft.value.trim()
+    if (!draft) return 'required'
+
+    const mb = Number(draft)
+    if (!/^\d+$/.test(draft) || !Number.isSafeInteger(mb)) return 'format'
+
+    const limits = options.value.custom_traffic
+    if (!limits?.enabled || mb < limits.min_mb || mb > limits.max_mb)
+      return 'range'
+    if (options.value.traffic_packages.some(row => row.gb * 1024 === mb))
+      return ''
+
+    return isCustomTrafficAllowed(mb, limits) ? '' : 'step'
   }
 
   function isCustomTrafficAllowed(mb, limits) {
@@ -209,6 +251,10 @@ export const useBuilder = defineStore('builder', () => {
 
   return {
     promoCode,
+    customTrafficDraft,
+    customTrafficIssue,
+    editCustomTraffic,
+    selectTrafficPackage,
     config,
     plans,
     locations,
