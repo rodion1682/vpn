@@ -49,11 +49,12 @@ export function useCheckout() {
       return
     }
     checkout.shortfall.value = error.details?.shortfall
-    message.value = checkoutErrors.has(error.code)
-      ? 'common_' + error.code
-      : error.status === 422
-        ? 'common_validation_failed'
-        : 'common_error'
+    if (checkoutErrors.has(error.code)) {
+      message.value = 'common_' + error.code
+    } else {
+      message.value =
+        error.status === 422 ? 'common_validation_failed' : 'common_error'
+    }
   }
 
   async function applyDraft() {

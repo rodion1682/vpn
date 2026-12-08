@@ -4,6 +4,7 @@ import { sessionToken } from '@/storage/apiSession'
 import { clearCheckoutDraft, hasPendingPurchase } from '@/storage/checkout'
 import { useAccountStore } from '@/stores/accountOverview'
 import { useCurrencyStore } from '@/stores/currency'
+import { isSubscriptionItem } from '@/utils/orderItems'
 import { remainingUpgrades } from '../utils/queuedUpgrades'
 
 export function useUpgradeCart(selection) {
@@ -24,7 +25,31 @@ export function useUpgradeCart(selection) {
     () => replacement.value?.selection === selectionKey.value,
   )
 
-  onScopeDispose(() => controller.abort())
+  function publishCart(cart) {
+    cartItems.value = cart.items
+    account.cartCount = cart.items.length
+  }
+
+  function finishAdding(status) {
+    retryPending.value = false
+    saved.value++
+    message.value = status
+  }
+
+  function confirmReplacement(items, selection) {
+    const subscriptionItems = items.filter(isSubscriptionItem)
+    if (!subscriptionItems.length) return true
+
+    const cart = JSON.stringify(subscriptionItems)
+    if (
+      replacement.value?.selection === selection &&
+      replacement.value.cart === cart
+    )
+      return true
+
+    replacement.value = { selection, cart }
+    return false
+  }
 
   async function addUpgrades() {
     if (busy.value || !selection.value.length) return
@@ -34,11 +59,11 @@ export function useUpgradeCart(selection) {
     }
 
     const items = selection.value
+    const key = selectionKey.value
     const code = currency.selectedCode
     const token = sessionToken()
     const { signal } = controller
     const request = { privateRequest: true, currency: code, signal }
-    const key = selectionKey.value
     let writeAttempted = retryPending.value
 
     function stillCurrent() {
@@ -52,43 +77,33 @@ export function useUpgradeCart(selection) {
     busy.value = true
     message.value = ''
     try {
-      let cart = await api('/cart', request)
+      const currentCart = await api('/cart', request)
       if (!stillCurrent()) return
-      const pending = remainingUpgrades(items, cart.items)
+
+      const pending = remainingUpgrades(items, currentCart.items)
       if (!pending.length) {
-        cartItems.value = cart.items
-        account.cartCount = cart.items.length
+        publishCart(currentCart)
         replacement.value = null
-        retryPending.value = false
-        saved.value++
-        message.value = 'account_upgrade_already_queued'
+        finishAdding('account_upgrade_already_queued')
         return
       }
-      const exclusive = cart.items.filter(
-        row => row.type === 'new_subscription' || row.type === 'renewal',
-      )
-      if (exclusive.length) {
-        const signature = JSON.stringify(exclusive)
-        if (!replacing.value || replacement.value.cart !== signature) {
-          replacement.value = { selection: key, cart: signature }
-          return
-        }
-      }
+      if (!confirmReplacement(currentCart.items, key)) return
 
       replacement.value = null
       for (const body of pending) {
         if (!stillCurrent()) return
         writeAttempted = true
-        cart = await api('/cart/items', { ...request, method: 'POST', body })
+        const updatedCart = await api('/cart/items', {
+          ...request,
+          method: 'POST',
+          body,
+        })
         if (token !== sessionToken()) return
         clearCheckoutDraft()
         if (!stillCurrent()) return
-        cartItems.value = cart.items
-        account.cartCount = cart.items.length
+        publishCart(updatedCart)
       }
-      retryPending.value = false
-      saved.value++
-      message.value = 'account_upgrade_added'
+      finishAdding('account_upgrade_added')
     } catch {
       if (!stillCurrent()) return
       retryPending.value = writeAttempted
@@ -99,6 +114,8 @@ export function useUpgradeCart(selection) {
       busy.value = false
     }
   }
+
+  onScopeDispose(() => controller.abort())
 
   return {
     addUpgrades,

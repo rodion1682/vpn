@@ -41,6 +41,12 @@ export function catalogOptions(data) {
   }
 }
 
+export function parseTrafficMegabytes(value) {
+  const text = value.trim()
+  const mb = Number(text)
+  return /^\d+$/.test(text) && Number.isSafeInteger(mb) ? mb : null
+}
+
 export function trafficPayload(gb) {
   return { traffic_mb: Math.round(gb * 1024) }
 }

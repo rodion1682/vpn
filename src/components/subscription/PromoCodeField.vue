@@ -1,6 +1,6 @@
 <script setup>
 import BaseForm from '@/components/base/BaseForm.vue'
-import { computed, ref, useId, watch } from 'vue'
+import { computed, ref, toRef, useId, watch } from 'vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseFormError from '@/components/base/BaseFormError.vue'
@@ -8,19 +8,20 @@ import BaseFormError from '@/components/base/BaseFormError.vue'
 const props = defineProps({ currency: String, state: String, invalid: Boolean })
 const active = defineModel({ type: String, default: '' })
 
+const currency = toRef(props, 'currency')
 const input = ref(active.value)
 const field = ref(null)
 const errorId = useId()
 
 const enteredCode = computed(() => input.value.trim())
 const canApply = computed(
-  () => enteredCode.value && enteredCode.value !== active.value,
+  () => !!enteredCode.value && enteredCode.value !== active.value,
 )
 const rejected = computed(
   () => props.invalid && enteredCode.value === active.value,
 )
 
-watch(() => props.currency, reset)
+watch(currency, reset)
 watch(active, syncInput)
 
 function syncInput(code) {
@@ -28,9 +29,8 @@ function syncInput(code) {
 }
 
 function apply() {
-  if ((!active.value || props.invalid) && canApply.value) {
-    active.value = enteredCode.value
-  }
+  if (active.value && !props.invalid) return
+  if (canApply.value) active.value = enteredCode.value
 }
 
 function reset() {

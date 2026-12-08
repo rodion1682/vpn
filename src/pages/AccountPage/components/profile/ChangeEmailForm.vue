@@ -1,6 +1,6 @@
 <script setup>
 import BaseForm from '@/components/base/BaseForm.vue'
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import ProfileFormError from './ProfileFormError.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -21,26 +21,20 @@ const account = useAccountStore()
 const newEmail = ref('')
 const emailPassword = ref('')
 const formVersion = ref(0)
-const emailEditable = ref(false)
-const passwordEditable = ref(false)
+const editable = reactive({ new_email: false, email_change_password: false })
 
-function unlockField(editable, field) {
-  editable.value = true
+function unlockField(field) {
+  editable[field.name] = true
   field.readOnly = false
 }
 
-function enableEmail(event) {
-  unlockField(emailEditable, event.currentTarget)
-}
-
-function enablePassword(event) {
-  unlockField(passwordEditable, event.currentTarget)
+function enableField(event) {
+  unlockField(event.currentTarget)
 }
 
 function prepareValidation(event) {
   const fields = event.currentTarget.elements
-  unlockField(emailEditable, fields.namedItem('new_email'))
-  unlockField(passwordEditable, fields.namedItem('email_change_password'))
+  for (const name of Object.keys(editable)) unlockField(fields.namedItem(name))
 }
 
 async function submit() {
@@ -52,8 +46,8 @@ async function submit() {
   ) {
     newEmail.value = ''
     emailPassword.value = ''
-    emailEditable.value = false
-    passwordEditable.value = false
+    editable.new_email = false
+    editable.email_change_password = false
     formVersion.value++
   }
 }
@@ -81,7 +75,6 @@ async function submit() {
       >
     </div>
     <BaseInput
-      :key="formVersion + ':newEmail'"
       v-model.trim="newEmail"
       :aria-describedby="
         fields.includes('email') ? 'profile-email-feedback' : undefined
@@ -94,12 +87,11 @@ async function submit() {
       :aria-invalid="fields.includes('email')"
       name="new_email"
       autocomplete="off"
-      :readonly="!emailEditable"
-      @focus="enableEmail"
-      @pointerdown="enableEmail"
+      :readonly="!editable.new_email"
+      @focus="enableField"
+      @pointerdown="enableField"
     />
     <BaseInput
-      :key="formVersion + ':emailPassword'"
       v-model="emailPassword"
       :aria-describedby="
         fields.includes('password') ? 'profile-email-feedback' : undefined
@@ -111,9 +103,9 @@ async function submit() {
       :placeholder="t('profile_forms_confirm_placeholder')"
       name="email_change_password"
       autocomplete="off"
-      :readonly="!passwordEditable"
-      @focus="enablePassword"
-      @pointerdown="enablePassword"
+      :readonly="!editable.email_change_password"
+      @focus="enableField"
+      @pointerdown="enableField"
     />
     <small class="email-hint"
       ><SvgIcon :icon="InfoIcon" />

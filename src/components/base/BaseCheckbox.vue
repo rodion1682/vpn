@@ -1,12 +1,12 @@
 <script setup>
-import { ref, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useFieldValidation } from '@/composables/useFieldValidation'
 import BaseFieldFeedback from './BaseFieldFeedback.vue'
 import SelectionMark from './SelectionMark.vue'
 
 defineOptions({ inheritAttrs: false })
 
-defineProps({
+const props = defineProps({
   disabled: Boolean,
   name: String,
   required: Boolean,
@@ -18,6 +18,12 @@ const checked = defineModel({ type: Boolean })
 const input = ref(null)
 const errorId = useId()
 const { validationMessage, validate } = useFieldValidation(input, checked)
+const feedback = computed(() => {
+  if (props.error) return props.error
+  return validationMessage.value
+    ? props.requiredMessage || validationMessage.value
+    : ''
+})
 </script>
 <template>
   <label v-bind="$attrs">
@@ -30,15 +36,15 @@ const { validationMessage, validate } = useFieldValidation(input, checked)
         :name="name"
         :required="required"
         :disabled="disabled"
-        :aria-invalid="error || validationMessage ? true : undefined"
-        :aria-describedby="error || validationMessage ? errorId : undefined"
+        :aria-invalid="feedback ? true : undefined"
+        :aria-describedby="feedback ? errorId : undefined"
         @invalid="validate"
       />
       <SelectionMark checkbox :selected="checked" />
     </span>
   </label>
-  <BaseFieldFeedback v-if="error || validationMessage" :id="errorId" error>
-    {{ error || requiredMessage || validationMessage }}
+  <BaseFieldFeedback v-if="feedback" :id="errorId" error>
+    {{ feedback }}
   </BaseFieldFeedback>
 </template>
 <style scoped>

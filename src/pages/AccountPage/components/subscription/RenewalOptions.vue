@@ -6,7 +6,7 @@ import {
   trafficPayload,
   trafficLabel,
 } from '@/utils/subscriptionCatalog'
-import { computed, ref, useId, watch, onWatcherCleanup } from 'vue'
+import { computed, onWatcherCleanup, ref, toRef, useId, watch } from 'vue'
 import { referenceData } from '@/services/referenceData'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
@@ -34,6 +34,7 @@ const tier = ref('')
 const devices = ref(0)
 const traffic = ref(0)
 const selected = ref([])
+const openUpgrade = toRef(props, 'openUpgrade')
 const upgradeSection = ref('tier')
 const upgradeOpen = ref(false)
 const upgradeStarted = ref(false)
@@ -141,7 +142,7 @@ watch([tier, devices, traffic, selected, allowed], reportRenewalChanges, {
   immediate: true,
 })
 
-watch([() => props.openUpgrade, status], openRequestedUpgrade, {
+watch([openUpgrade, status], openRequestedUpgrade, {
   immediate: true,
 })
 
@@ -149,10 +150,10 @@ function updateCartItems(items) {
   savedCartItems.value = items
 }
 
-function openRequestedUpgrade([requested, state]) {
+function openRequestedUpgrade() {
   if (
-    requested &&
-    state === 'ready' &&
+    openUpgrade.value &&
+    status.value === 'ready' &&
     tiers.value.length &&
     !upgradeStarted.value
   )

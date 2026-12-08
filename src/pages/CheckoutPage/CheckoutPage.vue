@@ -14,7 +14,7 @@ import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BaseFormError from '@/components/base/BaseFormError.vue'
 import { useCheckout } from './composables/useCheckout'
 import CartItems from './components/CartItems.vue'
-import { isSubscriptionItem } from './utils/quoteItems'
+import { isSubscriptionItem } from '@/utils/orderItems'
 
 const currency = useCurrencyStore()
 const { t, money } = useDisplay()

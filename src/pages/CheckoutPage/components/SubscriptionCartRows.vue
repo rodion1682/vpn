@@ -11,7 +11,7 @@ import {
   trafficPayload,
 } from '@/utils/subscriptionCatalog'
 import CheckoutRow from './CheckoutRow.vue'
-import { cartItemConfiguration } from '../utils/quoteItems'
+import { cartItemConfiguration } from '@/utils/orderItems'
 
 const props = defineProps({
   item: { type: Object, required: true },

@@ -1,4 +1,8 @@
-import { catalogOptions, trafficPayload } from '@/utils/subscriptionCatalog'
+import {
+  catalogOptions,
+  parseTrafficMegabytes,
+  trafficPayload,
+} from '@/utils/subscriptionCatalog'
 import { useBuilderQuote } from '@/composables/useBuilderQuote'
 import { referenceData } from '@/services/referenceData'
 import { useCurrencyStore } from './currency'
@@ -45,6 +49,9 @@ export const useBuilder = defineStore('builder', () => {
     return { ...rest, ...trafficPayload(traffic_gb) }
   })
   const customTrafficDraft = ref(null)
+  const customTrafficMb = computed(() =>
+    parseTrafficMegabytes(customTrafficDraft.value ?? ''),
+  )
   const customTrafficIssue = computed(checkCustomTraffic)
   const removed = ref([])
   const revision = ref(0)
@@ -198,7 +205,7 @@ export const useBuilder = defineStore('builder', () => {
   function applyCustomTraffic() {
     choice.traffic_gb = customTrafficIssue.value
       ? null
-      : Number(customTrafficDraft.value) / 1024
+      : customTrafficMb.value / 1024
   }
 
   function checkCustomTraffic() {
@@ -207,8 +214,8 @@ export const useBuilder = defineStore('builder', () => {
     const draft = customTrafficDraft.value.trim()
     if (!draft) return 'required'
 
-    const mb = Number(draft)
-    if (!/^\d+$/.test(draft) || !Number.isSafeInteger(mb)) return 'format'
+    const mb = customTrafficMb.value
+    if (mb === null) return 'format'
 
     const limits = options.value.custom_traffic
     if (!limits?.enabled || mb < limits.min_mb || mb > limits.max_mb)

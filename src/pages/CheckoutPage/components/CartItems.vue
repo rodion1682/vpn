@@ -10,7 +10,7 @@ import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import CheckoutRow from './CheckoutRow.vue'
 import SubscriptionCartRows from './SubscriptionCartRows.vue'
-import { isSubscriptionItem } from '../utils/quoteItems'
+import { isSubscriptionItem } from '@/utils/orderItems'
 
 const props = defineProps({
   cart: Object,

@@ -10,12 +10,29 @@ import TermsConsent from '@/components/help/TermsConsent.vue'
 import RecaptchaField from './RecaptchaField.vue'
 import { useI18n } from 'vue-i18n'
 
+defineProps({ siteKey: String, supportEmail: String })
+
 const { t } = useI18n()
 
+const emptyForm = {
+  first_name: '',
+  last_name: '',
+  email: '',
+  subject: '',
+  message: '',
+  terms_accepted: false,
+}
+const form = reactive({ ...emptyForm })
 const sentTo = ref('')
 const ticket = ref('')
 const heading = ref(null)
 const successHeading = ref(null)
+const token = ref('')
+const captchaRequired = ref(false)
+const captcha = ref(null)
+const busy = ref(false)
+const notice = ref('')
+const invalid = ref([])
 
 async function anotherMessage() {
   sentTo.value = ''
@@ -24,28 +41,10 @@ async function anotherMessage() {
   heading.value?.focus()
 }
 
-defineProps({ siteKey: String, supportEmail: String })
-
-const empty = {
-  first_name: '',
-  last_name: '',
-  email: '',
-  subject: '',
-  message: '',
-  terms_accepted: false,
-}
-const form = reactive({ ...empty })
-const token = ref('')
-const captchaRequired = ref(false)
-const captcha = ref(null)
-const busy = ref(false)
-const notice = ref('')
-const invalid = ref([])
-
 async function showConfirmation(response) {
   sentTo.value = form.email
   ticket.value = response?.ticket_number ?? response?.ticket_id ?? ''
-  Object.assign(form, empty)
+  Object.assign(form, emptyForm)
   token.value = ''
   await nextTick()
   successHeading.value?.focus()
@@ -106,7 +105,7 @@ async function submit() {
           ? t('contact_form_failure_heading')
           : undefined
       "
-      :message="notice === 'common_validation_failed' ? undefined : t(notice)"
+      :message="t(notice)"
     >
       <a v-if="supportEmail" :href="'mailto:' + supportEmail">{{
         supportEmail

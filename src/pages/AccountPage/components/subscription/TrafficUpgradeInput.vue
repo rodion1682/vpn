@@ -3,6 +3,7 @@ import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
+import { parseTrafficMegabytes } from '@/utils/subscriptionCatalog'
 
 const props = defineProps({
   limits: { type: Object, required: true },
@@ -18,11 +19,7 @@ const limitsId = useId()
 const draft = ref('')
 const edited = ref(false)
 
-const amount = computed(() => {
-  const text = draft.value.trim()
-  const mb = Number(text)
-  return /^\d+$/.test(text) && Number.isSafeInteger(mb) ? mb : null
-})
+const amount = computed(() => parseTrafficMegabytes(draft.value))
 
 const issue = computed(() => {
   const mb = amount.value

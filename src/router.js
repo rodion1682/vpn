@@ -8,6 +8,8 @@ const authPage = () => import('./pages/AuthPage/AuthPage.vue')
 const paymentPage = () => import('./pages/PaymentPage/PaymentPage.vue')
 
 const routeLoadRetryKey = 'tunnel.routeLoadRetry'
+const routeModuleError =
+  /dynamically imported module|importing a module script failed|unable to preload css/i
 
 export const failedRoute = shallowRef(null)
 
@@ -123,7 +125,12 @@ function requireSession(to) {
     return { name: 'login', query: { next: to.fullPath } }
 }
 
-router.beforeEach(to => {
+router.beforeEach(prepareNavigation)
+router.beforeResolve(requireSession)
+router.afterEach(clearRouteLoadRetry)
+router.onError(recoverRouteLoad)
+
+function prepareNavigation(to) {
   pendingRoute = to
   failedRoute.value = null
 
@@ -135,22 +142,14 @@ router.beforeEach(to => {
   }
   if (to.name === 'account' && to.query.connect === '1')
     return { name: 'account-connect', replace: true }
-})
+}
 
-router.beforeResolve(requireSession)
-
-router.afterEach((_to, _from, failure) => {
+function clearRouteLoadRetry(_to, _from, failure) {
   if (!failure) sessionStorage.removeItem(routeLoadRetryKey)
-})
-
-router.onError(recoverRouteLoad)
+}
 
 function recoverRouteLoad(error, to) {
-  const moduleLoadFailed =
-    /dynamically imported module|importing a module script failed|unable to preload css/i.test(
-      error?.message,
-    )
-  if (!moduleLoadFailed) {
+  if (!routeModuleError.test(error?.message)) {
     console.error(error)
     return
   }

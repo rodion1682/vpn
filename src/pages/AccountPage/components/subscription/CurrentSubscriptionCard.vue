@@ -6,6 +6,7 @@ import { sessionToken } from '@/storage/apiSession'
 import { apiFeatures } from '@/config/apiFeatures'
 import { useCurrencyStore } from '@/stores/currency'
 import { useDisplay } from '@/composables/useDisplay'
+import { isSubscriptionItem } from '@/utils/orderItems'
 import { periodLabel } from '@/utils/subscriptionCatalog'
 import InvoiceDownload from '../billing/InvoiceDownload.vue'
 
@@ -96,9 +97,7 @@ async function findLatestOrder(started, request) {
         row.status !== 'paid'
       )
         continue
-      const item = row.items?.find(({ type }) =>
-        ['new_subscription', 'renewal'].includes(type),
-      )
+      const item = row.items?.find(isSubscriptionItem)
       if (item) return { ...row, item }
     }
     const oldest = toSecond(rows.at(-1)?.created_at)
@@ -157,7 +156,6 @@ async function findLatestOrder(started, request) {
   border-radius: 15px;
   background: #ffffff0b;
 }
-.current-expiry,
 .order-meta {
   color: var(--muted);
   font-size: 0.84rem;

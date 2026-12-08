@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onWatcherCleanup, ref, watch } from 'vue'
+import { computed, onWatcherCleanup, ref, toRef, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { referenceData } from '@/services/referenceData'
 import { useCurrencyStore } from '@/stores/currency'
@@ -29,6 +29,9 @@ const emit = defineEmits(['selection'])
 const { t, money, country } = useDisplay()
 const currency = useCurrencyStore()
 const { selectedCode, status: currencyStatus } = storeToRefs(currency)
+
+const section = toRef(props, 'section')
+const resetVersion = toRef(props, 'resetVersion')
 const catalog = ref(null)
 const status = ref('loading')
 const revision = ref(0)
@@ -143,7 +146,7 @@ const selectionKey = computed(() =>
 )
 
 watch(
-  [currentTier, currentDevices, currentTraffic, () => props.resetVersion],
+  [currentTier, currentDevices, currentTraffic, resetVersion],
   resetSelection,
   {
     immediate: true,
@@ -152,7 +155,7 @@ watch(
 watch([selectedCode, currencyStatus, revision], loadOptions, {
   immediate: true,
 })
-watch(() => props.section, requestCountryCatalog, { immediate: true })
+watch(section, requestCountryCatalog, { immediate: true })
 watch(
   [countriesRequested, selectedCode, currencyStatus, countryRevision],
   loadCountries,
@@ -251,6 +254,12 @@ function resolveSelection() {
   return result
 }
 
+function monthlyPrice(price) {
+  return price.amount
+    ? '+' + money(price) + t('prices_per_month')
+    : t('prices_included')
+}
+
 function retry() {
   if (currencyStatus.value === 'error') currency.loadCurrencies()
   else revision.value++
@@ -309,11 +318,7 @@ function retryCountries() {
             <small v-if="row.queued" class="queued-note">{{
               t('account_upgrade_in_cart')
             }}</small>
-            <small v-else-if="row.price">{{
-              row.price.amount
-                ? '+' + money(row.price) + t('prices_per_month')
-                : t('prices_included')
-            }}</small>
+            <small v-else-if="row.price">{{ monthlyPrice(row.price) }}</small>
           </BaseRadio>
         </fieldset>
       </div>
@@ -337,11 +342,7 @@ function retryCountries() {
             <small v-if="row.queued" class="queued-note">{{
               t('account_upgrade_in_cart')
             }}</small>
-            <small v-else-if="row.price">{{
-              row.price.amount
-                ? '+' + money(row.price) + t('prices_per_month')
-                : t('prices_included')
-            }}</small>
+            <small v-else-if="row.price">{{ monthlyPrice(row.price) }}</small>
           </BaseRadio>
         </fieldset>
       </div>

@@ -12,6 +12,11 @@ const { data, state, retry } = useAccountResource(
   '/subscription/traffic?days=30',
 )
 
+const bytesPerMegabyte = 1024 ** 2
+const bytesPerGigabyte = 1024 ** 3
+const millisecondsPerDay = 86_400_000
+
+const days = computed(() => data.value?.daily)
 const summary = computed(() => data.value?.summary)
 const percent = computed(() => {
   const { used_bytes, limit_bytes } = summary.value || {}
@@ -19,35 +24,30 @@ const percent = computed(() => {
   return Math.min(100, Math.round((100 * used_bytes) / limit_bytes))
 })
 const peak = computed(() =>
-  Math.max(1, ...(data.value?.daily || []).map(day => day.bytes)),
+  Math.max(1, ...(days.value || []).map(day => day.bytes)),
 )
 const axisStep = computed(() => {
-  const ideal = Math.max(1, peak.value / (3 * 1024 ** 2))
+  const ideal = Math.max(1, peak.value / (3 * bytesPerMegabyte))
   const magnitude = 10 ** Math.floor(Math.log10(ideal))
   return (
     [1, 2, 5, 10].find(value => value * magnitude >= ideal) *
     magnitude *
-    1024 ** 2
+    bytesPerMegabyte
   )
 })
 const dailyAverage = computed(() => {
-  const rows = data.value?.daily
-  return rows?.length
-    ? dayAmount(
-        Math.round(
-          rows.reduce((total, row) => total + row.bytes, 0) /
-            rows.length /
-            1024 ** 2,
-        ) *
-          1024 ** 2,
-      )
-    : ''
+  const rows = days.value
+  if (!rows?.length) return ''
+
+  const totalBytes = rows.reduce((total, row) => total + row.bytes, 0)
+  const averageMb = Math.round(totalBytes / rows.length / bytesPerMegabyte)
+  return dayAmount(averageMb * bytesPerMegabyte)
 })
 
 function gb(bytes) {
   return (
     new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(
-      bytes / 1024 ** 3,
+      bytes / bytesPerGigabyte,
     ) +
     ' ' +
     t('common_gb')
@@ -59,28 +59,30 @@ const slots = computed(() => {
   if (!daily?.length || !from || !to) return daily || []
   const start = Date.parse(from.slice(0, 10) + 'T00:00:00Z')
   const end = Date.parse(to.slice(0, 10) + 'T00:00:00Z')
-  const count = (end - start) / 86400000 + 1
+  const count = (end - start) / millisecondsPerDay + 1
   if (!Number.isInteger(count) || count < 1 || count > 92) return daily
   const byDate = new Map(daily.map(row => [row.date.slice(0, 10), row]))
   return Array.from({ length: count }, (_, index) => {
-    const date = new Date(start + index * 86400000).toISOString().slice(0, 10)
+    const date = new Date(start + index * millisecondsPerDay)
+      .toISOString()
+      .slice(0, 10)
     return byDate.get(date) || { date, bytes: null }
   })
 })
 
 const selectedDay = ref('')
 
-watch(() => data.value?.daily, clearSelectedDay)
+watch(days, clearSelectedDay)
 
 function clearSelectedDay() {
   selectedDay.value = ''
 }
 
 function dayAmount(bytes) {
-  return bytes >= 1024 ** 3
+  return bytes >= bytesPerGigabyte
     ? gb(bytes)
     : new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(
-        bytes / 1024 ** 2,
+        bytes / bytesPerMegabyte,
       ) +
         (' ' + t('traffic_units_mb'))
 }

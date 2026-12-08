@@ -5,6 +5,7 @@ import SelectionMark from '@/components/base/SelectionMark.vue'
 import { clearCheckoutDraft, hasPendingPurchase } from '@/storage/checkout'
 import { useOrderQuote } from '../../composables/useOrderQuote'
 import { catalogOptions, trafficLabel } from '@/utils/subscriptionCatalog'
+import { isSubscriptionItem } from '@/utils/orderItems'
 import { addOnOptions } from '../../utils/addOnOptions'
 import { regionName } from '../../utils/regions'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
@@ -216,6 +217,8 @@ const item = computed(() => {
   return selected.value ? { type: props.kind, ...selected.value.body } : null
 })
 
+const quoteItems = computed(() => (item.value ? [item.value] : []))
+
 watch(options, selectDefaultOption, { immediate: true })
 
 function selectDefaultOption(rows) {
@@ -237,7 +240,7 @@ const {
   quote: preview,
   state: previewState,
   retry: retryPreview,
-} = useOrderQuote(item, () => currency.selectedCode)
+} = useOrderQuote(quoteItems, () => currency.selectedCode)
 
 function renewalLineLabel(kind) {
   const fallback = te('quote_line_' + kind)
@@ -263,9 +266,7 @@ function countryPrice(row) {
 
 function needsCartReplacement(items) {
   if (props.kind === 'renewal') return items.length > 0
-  return items.some(
-    item => item.type === 'new_subscription' || item.type === 'renewal',
-  )
+  return items.some(isSubscriptionItem)
 }
 
 async function add(confirmed = false) {

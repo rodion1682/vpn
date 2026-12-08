@@ -37,6 +37,16 @@ const upcomingCharge = computed(() => {
     : null
 })
 
+const chargeDate = computed(() =>
+  upcomingCharge.value
+    ? new Date(upcomingCharge.value.at).toLocaleDateString(locale.value, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    : '',
+)
+
 const plans = ref([])
 const period = ref('')
 
@@ -70,6 +80,11 @@ async function loadRenewalPlans(code, signal) {
   } catch {
     if (!signal.aborted) failed.value = true
   }
+}
+
+function selectPeriod(value) {
+  if (sub.value.auto_renew) return toggle(true, value)
+  period.value = value
 }
 
 async function toggle(
@@ -158,9 +173,7 @@ async function toggle(
           :value="plan.value"
           :disabled="busy"
           :show-selection="false"
-          @update:model-value="
-            value => (sub.auto_renew ? toggle(true, value) : (period = value))
-          "
+          @update:model-value="selectPeriod"
           ><span aria-hidden="true">{{ plan.shortLabel }}</span
           ><span class="sr-only">{{ plan.label }}</span></BaseRadio
         >
@@ -168,25 +181,11 @@ async function toggle(
     </fieldset>
     <p v-if="overview && upcomingCharge">
       {{ t('renewal_next_charge') }}
-      {{
-        new Date(upcomingCharge.at).toLocaleDateString(locale, {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        })
-      }}
+      {{ chargeDate }}
       · {{ money(upcomingCharge.amount) }}.
     </p>
     <div v-if="!overview && upcomingCharge" class="funds-row next-debit">
-      <span>{{
-        t('renewal_debit_on', {
-          date: new Date(upcomingCharge.at).toLocaleDateString(locale, {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          }),
-        })
-      }}</span>
+      <span>{{ t('renewal_debit_on', { date: chargeDate }) }}</span>
       <b class="amount">{{ money(upcomingCharge.amount) }}</b>
       <small :class="{ covered: upcomingCharge.covered }">{{
         upcomingCharge.covered

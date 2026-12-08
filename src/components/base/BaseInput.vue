@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onUpdated, ref, useAttrs, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useFieldValidation } from '@/composables/useFieldValidation'
 import BaseFieldFeedback from './BaseFieldFeedback.vue'
 import SvgIcon from '../icons/SvgIcon.vue'
@@ -34,18 +35,19 @@ const props = defineProps({
 })
 const value = defineModel({ type: [String, Number] })
 
+const { t } = useI18n()
 const input = ref(null)
 const generatedId = useId()
 const attrs = useAttrs()
 const visible = ref(false)
-const types = {
+const iconsByType = {
   email: MailIcon,
   search: SearchIcon,
   password: LockIcon,
   url: LinkIcon,
   tel: PhoneIcon,
 }
-const names = {
+const iconsByName = {
   given_name: UserIcon,
   first_name: UserIcon,
   last_name: UserIcon,
@@ -56,8 +58,8 @@ const names = {
 const icon = computed(
   () =>
     props.icon ||
-    types[props.type] ||
-    names[attrs.name] ||
+    iconsByType[props.type] ||
+    iconsByName[attrs.name] ||
     (['given-name', 'family-name', 'name'].includes(attrs.autocomplete)
       ? UserIcon
       : null),
@@ -71,24 +73,23 @@ const { touched, validationMessage, validate, refresh } = useFieldValidation(
 )
 
 function fieldError() {
-  return (
-    validationMessage.value ||
-    props.error ||
-    (attrs['aria-invalid'] === true || attrs['aria-invalid'] === 'true'
-      ? 'server'
-      : '')
-  )
+  if (validationMessage.value) return validationMessage.value
+  if (props.error) return props.error
+  if (attrs['aria-invalid'] === true || attrs['aria-invalid'] === 'true')
+    return t('field_validation_server')
+  return ''
 }
 
 function hasSuccess() {
+  if (fieldError()) return false
+  if (props.success) return true
+  if (!props.validateSuccess || !touched.value) return false
+
+  const field = input.value
   return (
-    !fieldError() &&
-    (props.success ||
-      (props.validateSuccess &&
-        touched.value &&
-        !!String(value.value ?? '').trim() &&
-        !input.value?.readOnly &&
-        !input.value?.disabled))
+    Boolean(String(value.value ?? '').trim()) &&
+    !field?.readOnly &&
+    !field?.disabled
   )
 }
 
@@ -120,7 +121,7 @@ defineExpose({
 <template>
   <div class="base-field">
     <div v-if="label" class="field-heading">
-      <label :for="id || generatedId">{{ label }}</label>
+      <label :for="fieldId">{{ label }}</label>
       <slot name="label-action" />
     </div>
     <div
@@ -161,7 +162,7 @@ defineExpose({
             ? $t('password_visibility_hide')
             : $t('password_visibility_show')
         "
-        :aria-controls="id || generatedId"
+        :aria-controls="fieldId"
         @click="visible = !visible"
       >
         <SvgIcon :icon="visible ? EyeOffIcon : EyeIcon" />
@@ -169,9 +170,7 @@ defineExpose({
       <slot name="control-end" />
     </div>
     <BaseFieldFeedback v-if="fieldError()" :id="fieldId + '-error'" error>
-      {{
-        fieldError() === 'server' ? $t('field_validation_server') : fieldError()
-      }}
+      {{ fieldError() }}
     </BaseFieldFeedback>
     <BaseFieldFeedback v-else-if="hasSuccess()" :id="fieldId + '-success'">
       {{ successMessage || $t('field_validation_valid') }}
