@@ -11,17 +11,16 @@ import { referenceData } from '@/services/referenceData'
 import { useDisplay } from '@/composables/useDisplay'
 import { useCurrencyStore } from '@/stores/currency'
 import { useAccountStore } from '@/stores/accountOverview'
-import BaseButton from '@/components/base/BaseButton.vue'
 import BaseRadio from '@/components/base/BaseRadio.vue'
-import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
+import RenewalCountries from './RenewalCountries.vue'
 
 const emit = defineEmits(['change'])
 
 const account = useAccountStore()
 const { selectedCode } = storeToRefs(useCurrencyStore())
-const { t, country, money } = useDisplay()
+const { t, money } = useDisplay()
 const catalog = ref(null)
 const status = ref('loading')
 const revision = ref(0)
@@ -30,20 +29,27 @@ const devices = ref(0)
 const traffic = ref(0)
 const selected = ref([])
 
-const sub = computed(() => account.subscription)
+const subscriptionId = computed(() => account.subscription?.id)
+const currentTier = computed(() => account.subscription?.tier)
+const currentDeviceLimit = computed(() => account.subscription?.device_limit)
+const currentTraffic = computed(() => account.subscription?.traffic_package_gb)
+const locations = computed(() => account.subscription?.locations)
+const included = computed(() =>
+  (locations.value || []).filter(row => row.is_included),
+)
 const extras = computed(() =>
-  (sub.value?.locations || []).filter(row => !row.is_included),
+  (locations.value || []).filter(row => !row.is_included),
 )
 const allowed = computed(() =>
   extras.value.filter(
     row =>
       row.available_tiers?.includes(tier.value) ||
-      tier.value === sub.value.tier,
+      tier.value === currentTier.value,
   ),
 )
 const tiers = computed(() =>
   (catalog.value?.tiers || [])
-    .filter(row => row.tier === sub.value.tier || row.tier === 'simple')
+    .filter(row => row.tier === currentTier.value || row.tier === 'simple')
     .map(row => ({
       value: row.tier,
       label: row.name,
@@ -52,14 +58,13 @@ const tiers = computed(() =>
 )
 const limits = computed(() =>
   (catalog.value?.device_limits || [])
-    .filter(row => row.limit <= sub.value.device_limit)
+    .filter(row => row.limit <= currentDeviceLimit.value)
     .map(row => ({
       value: row.limit,
       label: String(row.limit),
       price: row.price_per_month,
     })),
 )
-const currentTraffic = computed(() => sub.value?.traffic_package_gb)
 const packages = computed(() => {
   const current = currentTraffic.value
   const choices = (catalog.value?.traffic_packages || [])
@@ -92,16 +97,20 @@ const selectedLabels = computed(() => {
 
 defineExpose({ selectedLabels })
 
-watch(sub, restoreSubscriptionOptions, { immediate: true })
+watch(
+  [subscriptionId, currentTier, currentDeviceLimit, currentTraffic, locations],
+  restoreSubscriptionOptions,
+  { immediate: true },
+)
 watch([selectedCode, revision], loadRenewalOptions, { immediate: true })
 watch([tier, devices, traffic, selected, allowed], reportRenewalChanges, {
   immediate: true,
 })
 
-function restoreSubscriptionOptions(subscription) {
-  if (!subscription) return
-  tier.value = subscription.tier
-  devices.value = subscription.device_limit
+function restoreSubscriptionOptions() {
+  if (!account.subscription) return
+  tier.value = currentTier.value
+  devices.value = currentDeviceLimit.value
   traffic.value = currentTraffic.value
   selected.value = extras.value.map(row => row.id)
 }
@@ -122,13 +131,13 @@ async function loadRenewalOptions() {
 }
 
 function reportRenewalChanges() {
-  if (sub.value) emit('change', renewalChanges(sub.value))
+  if (account.subscription) emit('change', renewalChanges())
 }
 
-function renewalChanges(subscription) {
+function renewalChanges() {
   const changes = {}
-  if (tier.value !== subscription.tier) changes.tier = tier.value
-  if (devices.value !== subscription.device_limit)
+  if (tier.value !== currentTier.value) changes.tier = tier.value
+  if (devices.value !== currentDeviceLimit.value)
     changes.device_limit = devices.value
   if (traffic.value !== currentTraffic.value)
     Object.assign(changes, trafficPayload(traffic.value))
@@ -137,12 +146,6 @@ function renewalChanges(subscription) {
     .map(row => row.id)
   if (ids.length !== extras.value.length) changes.location_ids = ids
   return changes
-}
-
-function toggle(id) {
-  selected.value = selected.value.includes(id)
-    ? selected.value.filter(x => x !== id)
-    : [...selected.value, id]
 }
 </script>
 <template>
@@ -183,25 +186,17 @@ function toggle(id) {
           </BaseRadio>
         </fieldset>
       </div>
-      <div v-if="extras.length" class="renew-row">
+      <div class="renew-row renew-country-row">
         <div>
           <b>{{ t('account_countries') }}</b>
           <small>{{ t('renewal_options_base_included') }}</small>
         </div>
-        <div class="renew-countries">
-          <BaseButton
-            v-for="row in extras"
-            :key="row.id"
-            variant="pill"
-            :disabled="!allowed.includes(row)"
-            :aria-pressed="allowed.includes(row) && selected.includes(row.id)"
-            :show-selection="false"
-            @click="toggle(row.id)"
-            ><BaseCountryFlag :code="row.country_code" />{{
-              country(row)
-            }}</BaseButton
-          >
-        </div>
+        <RenewalCountries
+          v-model="selected"
+          :included="included"
+          :extras="extras"
+          :allowed="allowed"
+        />
       </div>
       <div v-if="limits.length" class="renew-row">
         <div>
@@ -246,7 +241,7 @@ function toggle(id) {
 .limits-heading {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
   gap: 16px;
   margin: 0 0 14px;
 }
@@ -254,8 +249,9 @@ function toggle(id) {
   font-size: 1.1rem;
 }
 .limits-heading p {
-  max-width: 48%;
+  max-width: 53%;
   margin: 0;
+  text-align: end;
   color: var(--muted);
   font-size: 0.78rem;
   line-height: 1.45;
@@ -268,9 +264,15 @@ function toggle(id) {
   display: grid;
   grid-template-columns: minmax(96px, 0.4fr) minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
-  padding: 18px 0;
+  gap: 12px;
+  padding: 14px 0;
   border-top: 1px solid var(--line);
+}
+.renew-country-row {
+  align-items: start;
+}
+.renew-country-row > div:first-child {
+  padding-top: 4px;
 }
 .renew-row:last-child {
   padding-bottom: 0;
@@ -288,15 +290,14 @@ function toggle(id) {
   padding: 4px;
   background: #ffffff0b;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 15px;
 }
 .renew-segments label {
-  --selection-mark-size: 14px;
   display: grid;
   align-content: center;
   justify-items: center;
-  min-height: 44px;
-  padding: 3px;
+  min-height: 40px;
+  padding: 4px;
   cursor: pointer;
   border: 1px solid transparent;
   border-radius: 10px;
@@ -310,36 +311,11 @@ function toggle(id) {
 .renew-segments label.chosen {
   background: #20386b;
   border-color: #759aff;
+  box-shadow: none;
 }
-.renew-segments label:has(:focus-visible),
-.renew-countries .pill:focus-visible {
-  outline: 3px solid #a6c4ff;
+.renew-segments label:has(:focus-visible) {
+  outline: 2px solid #a6c4ff;
   outline-offset: 1px;
-}
-.renew-countries {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.renew-countries .pill {
-  --flag-size: 22px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border-radius: 20px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  max-width: 100%;
-  margin: 0;
-  font-size: 0.8rem;
-}
-.renew-countries [aria-pressed='true'] {
-  border-color: #7292bf;
-  background: #172945;
-}
-.renew-countries .pill:disabled {
-  opacity: 0.5;
-  border-style: dashed;
 }
 .renew-row :deep(.base-select) {
   width: min(100%, 320px);
@@ -348,9 +324,28 @@ function toggle(id) {
   display: flex;
   justify-content: space-between;
   width: 100%;
-  padding: 12px 14px;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 13px;
+  background: #ffffff0b;
+  text-align: start;
+  white-space: normal;
+}
+.renew-row :deep(.base-select > button > svg) {
+  flex: none;
+}
+.renew-row :deep(.base-select > ul) {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .renew-segments label {
+    min-height: 44px;
+  }
 }
 @media (max-width: 700px) {
   .limits-heading {
@@ -359,6 +354,7 @@ function toggle(id) {
   }
   .limits-heading p {
     max-width: none;
+    text-align: start;
   }
   .renew-row {
     grid-template-columns: 1fr;
