@@ -132,7 +132,7 @@ const details = computed(() => {
     /></RouterLink>
     <HeaderPreferences class="more-prefs" />
   </nav>
-  <CabinetLogout class="more-logout" wide
+  <CabinetLogout class="more-logout" tone="danger" wide
     ><SvgIcon :icon="LogoutIcon" />{{ t('common_sign_out') }}</CabinetLogout
   >
 </template>
@@ -214,11 +214,6 @@ small {
 }
 .more-prefs:has(.base-select) {
   padding: 10px 0;
-}
-.more-logout {
-  justify-content: center;
-  color: #ffa3b6;
-  border-color: #87415a;
 }
 @media (max-width: 820px) {
   .more-user {

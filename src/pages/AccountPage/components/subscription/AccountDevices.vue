@@ -191,6 +191,7 @@ function date(value) {
       <BaseButton
         class="remove-device"
         variant="plain"
+        tone="danger"
         :aria-label="t('account_remove')"
         :title="t('account_remove') + ' · ' + (device.model || device.platform)"
         :disabled="busy"
@@ -247,6 +248,7 @@ function date(value) {
           <BaseButton
             :disabled="busy"
             class="confirm-remove"
+            tone="danger-solid"
             @click="remove(selected)"
             ><SvgIcon :icon="TrashIcon" />{{ t('account_remove') }}</BaseButton
           >
@@ -371,11 +373,6 @@ progress::-moz-progress-bar {
 .device-meta small {
   display: none;
 }
-.account-list-row .remove-device {
-  color: #ffa7be;
-  border-color: #79516a;
-  margin: 0;
-}
 .device-dialog {
   position: fixed;
   inset: 0;
@@ -396,10 +393,6 @@ progress::-moz-progress-bar {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
-}
-.confirm-remove {
-  background: #c62e56;
-  color: white;
 }
 .selected-device {
   background: #ffffff0b;
@@ -476,13 +469,15 @@ progress::-moz-progress-bar {
   font-style: normal;
 }
 .account-list-row .remove-device {
+  --danger-button-text: #ffa7be;
+  --danger-button-border: var(--line);
+  --danger-button-fill: #ffffff0b;
+  margin: 0;
   display: grid;
   place-items: center;
   width: 42px;
   height: 42px;
-  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #ffffff0b;
 }
 .account-list-row .remove-device svg {
   width: 16px;
@@ -547,13 +542,12 @@ progress::-moz-progress-bar {
   margin: 0;
 }
 .device-dialog .confirm-remove {
+  --danger-button-border: #fd7493;
+  --danger-button-fill: linear-gradient(115deg, #f4557e, #d73360);
   flex: 1;
   display: flex;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(115deg, #f4557e, #d73360);
-  border-color: #fd7493;
-  color: #fff;
 }
 .confirm-remove svg {
   width: 16px;

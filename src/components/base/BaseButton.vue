@@ -4,6 +4,7 @@ import SelectionMark from './SelectionMark.vue'
 
 defineProps({
   variant: { type: String, default: 'secondary' },
+  tone: String,
   type: { type: String, default: 'button' },
   to: [String, Object],
   href: String,
@@ -24,7 +25,16 @@ const styles = {
   <component
     :is="to != null ? RouterLink : href != null ? 'a' : 'button'"
     v-bind="to != null ? { to } : href != null ? { href } : { type }"
-    :class="[styles[variant], 'selection-control', { small, wide }]"
+    :class="[
+      styles[variant],
+      'selection-control',
+      {
+        small,
+        wide,
+        'button-danger': tone === 'danger',
+        'button-danger-solid': tone === 'danger-solid',
+      },
+    ]"
   >
     <slot />
     <SelectionMark
@@ -35,3 +45,44 @@ const styles = {
     />
   </component>
 </template>
+
+<style scoped>
+.button-danger {
+  color: var(--danger-button-text, #ffafc4);
+  border: 1px solid var(--danger-button-border, #87334f);
+  background: var(--danger-button-fill, #29132988);
+}
+.button-danger-solid {
+  color: #fff;
+  border: 1px solid var(--danger-button-border, #ed577b);
+  background: var(
+    --danger-button-fill,
+    linear-gradient(120deg, #de345f, #bc1e50)
+  );
+}
+@media (hover: hover) {
+  .button-danger:not(:disabled):hover {
+    color: #ffd9e2;
+    border-color: #db688d;
+    background: #461e37;
+    box-shadow: 0 0 15px rgb(232 73 127 / 24%);
+  }
+  .button-danger-solid:not(:disabled):hover {
+    color: #fff;
+    border-color: #ff9cb6;
+    filter: brightness(1.12);
+    box-shadow: 0 0 15px rgb(232 73 127 / 35%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .button-danger,
+  .button-danger-solid {
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      box-shadow 0.2s ease,
+      filter 0.2s ease;
+  }
+}
+</style>

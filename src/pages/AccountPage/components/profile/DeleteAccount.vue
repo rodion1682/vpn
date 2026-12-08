@@ -48,7 +48,9 @@ function open(event) {
       <h2>{{ t('profile_forms_deletion') }}</h2>
       <p>{{ t('account_delete_warning') }}</p>
     </div>
-    <BaseButton @click="open">{{ t('account_delete_account') }}</BaseButton>
+    <BaseButton tone="danger" @click="open">{{
+      t('account_delete_account')
+    }}</BaseButton>
     <dialog
       v-dismiss-on-backdrop="!busy"
       ref="dialog"
@@ -76,6 +78,7 @@ function open(event) {
         }}</BaseButton>
         <BaseButton
           class="remove-button"
+          tone="danger-solid"
           :disabled="busy"
           @click="removeAccount"
           ><SvgIcon :icon="TrashIcon" />{{
@@ -99,9 +102,9 @@ function open(event) {
   max-width: 70ch;
 }
 .delete-account > .button {
-  color: #ffb6bb;
-  border-color: #985e71;
-  background: #28182b;
+  --danger-button-text: #ffb6bb;
+  --danger-button-border: #985e71;
+  --danger-button-fill: #28182b;
   border-radius: 14px;
 }
 dialog {
@@ -153,9 +156,6 @@ dialog::backdrop {
 }
 .remove-actions .remove-button {
   flex: 1;
-  color: white;
-  background: linear-gradient(120deg, #de345f, #bc1e50);
-  border-color: #ed577b;
 }
 @media (max-width: 550px) {
   dialog {

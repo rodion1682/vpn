@@ -653,11 +653,11 @@
   color: #45d7c6;
 }
 .cabinet-main .more-logout {
+  --danger-button-text: #ffb7c7;
+  --danger-button-border: #783c55;
+  --danger-button-fill: #170c1980;
   min-height: 52px;
   justify-content: center;
-  color: #ffb7c7;
-  border-color: #783c55;
-  background: #170c1980;
 }
 @media (min-width: 1101px) {
   .cabinet-main .builder-section .builder-grid {

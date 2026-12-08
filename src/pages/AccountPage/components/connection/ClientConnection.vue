@@ -213,7 +213,7 @@ onMounted(() => {
                 :label="t('connection_help_copy_instead')"
                 readonly
                 :model-value="connection.subscription_url"
-                @focus="$event.target.select()"
+                tabindex="-1"
               />
               <BaseButton
                 variant="primary"
@@ -272,16 +272,19 @@ onMounted(() => {
           </header>
           <p>{{ t('account_reset_hint') }}</p>
           <template v-if="resetState === 'confirm' || resetState === 'loading'">
-            <BaseButton :disabled="resetState === 'loading'" @click="reset">{{
-              t('account_confirm_reset')
-            }}</BaseButton>
+            <BaseButton
+              tone="danger"
+              :disabled="resetState === 'loading'"
+              @click="reset"
+              >{{ t('account_confirm_reset') }}</BaseButton
+            >
             <BaseButton
               :disabled="resetState === 'loading'"
               @click="resetState = 'idle'"
               >{{ t('account_cancel') }}</BaseButton
             >
           </template>
-          <BaseButton v-else @click="resetState = 'confirm'">{{
+          <BaseButton v-else tone="danger" @click="resetState = 'confirm'">{{
             t('account_reset_link')
           }}</BaseButton>
           <p
@@ -470,10 +473,6 @@ onMounted(() => {
   .reset-link {
     order: 1;
   }
-  .reset-link .button {
-    border-color: #97506a;
-    color: #ffb3c6;
-  }
   .connection-clients {
     display: grid;
     gap: 12px;
@@ -542,6 +541,9 @@ onMounted(() => {
   padding-right: 140px;
   text-overflow: ellipsis;
 }
+.link-copy :deep(input:focus) {
+  outline: none;
+}
 .client-actions {
   display: flex;
   flex-wrap: wrap;
@@ -562,9 +564,6 @@ onMounted(() => {
 }
 .reset-link > .button {
   justify-content: center;
-  color: #ffafc4;
-  border-color: #87334f;
-  background: #29132988;
   margin-top: auto;
 }
 .reset-link > .button + .button {
