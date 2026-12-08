@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { storeToRefs } from 'pinia'
 import {
   catalogOptions,
@@ -149,7 +150,11 @@ function toggle(id) {
       v-if="status !== 'ready'"
       :state="status"
       @retry="revision++"
-    />
+    >
+      <template #loading>
+        <CabinetSkeleton layout="fields" :count="3" />
+      </template>
+    </BaseAsyncNotice>
     <div v-else class="renew-limits">
       <div v-if="tiers.length" class="renew-row">
         <div>

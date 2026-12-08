@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import BaseForm from '@/components/base/BaseForm.vue'
 import BaseAmountInput from '@/components/base/BaseAmountInput.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
@@ -141,7 +142,11 @@ const { state, data, retry } = useAccountResource(endpoint)
         t('promo_apply')
       }}</BaseButton>
     </BaseForm>
-    <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
+    <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry">
+      <template #loading>
+        <CabinetSkeleton layout="rows" :count="4" />
+      </template>
+    </BaseAsyncNotice>
     <template v-else>
       <p v-if="!data.data.length">{{ t('deposits_empty') }}</p>
       <table v-if="data.data.length" class="deposit-list">

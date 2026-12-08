@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { ref } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useAccountResource } from '@/composables/useAccountResource'
@@ -29,7 +30,11 @@ async function copyCode() {
         $t('account_invite')
       }}
     </h2>
-    <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
+    <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry">
+      <template #loading>
+        <CabinetSkeleton layout="fields" :count="1" />
+      </template>
+    </BaseAsyncNotice>
     <template v-else>
       <p v-if="data.reward_per_friend">
         {{ money(data.reward_per_friend) }}

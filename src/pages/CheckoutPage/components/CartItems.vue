@@ -1,4 +1,6 @@
 <script setup>
+import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { computed } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
@@ -142,7 +144,9 @@ function validUntil(item) {
         t('account_cart_positions', items.length)
       }}</small>
     </header>
-    <p v-if="state === 'loading'">{{ t('common_loading') }}</p>
+    <BaseAsyncNotice v-if="state === 'loading'" state="loading">
+      <template #loading><CabinetSkeleton layout="rows" :count="3" /></template>
+    </BaseAsyncNotice>
     <template v-else-if="state === 'ready'">
       <template v-for="item in items" :key="item.id ?? item.type">
         <SubscriptionCartRows

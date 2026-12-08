@@ -1,4 +1,5 @@
 <script setup>
+import CabinetPageSkeleton from '@/pages/AccountPage/components/CabinetPageSkeleton.vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/accountOverview'
 import SubscriptionPanel from './components/overview/SubscriptionPanel.vue'
@@ -104,7 +105,8 @@ const steps = computed(() => [
       >{{ t('common_resend') }}</BaseButton
     >
   </div>
-  <div class="account-grid" :class="{ 'empty-overview': empty }">
+  <CabinetPageSkeleton v-if="account.state === 'loading'" page="overview" />
+  <div v-else class="account-grid" :class="{ 'empty-overview': empty }">
     <SubscriptionPanel v-if="account.state === 'ready'" />
     <section v-enter-view v-else class="glass account-panel">
       <h2>{{ t('common_sub') }}</h2>
@@ -126,7 +128,7 @@ const steps = computed(() => [
       <p>{{ step.text }}</p>
     </RouterLink>
   </div>
-  <OverviewMetrics />
+  <OverviewMetrics v-if="account.state !== 'loading'" />
   <ClientConnection
     v-if="compact && account.subscription?.status === 'active'"
     open

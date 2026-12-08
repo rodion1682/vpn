@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import { useDisplay } from '@/composables/useDisplay'
@@ -29,7 +30,16 @@ const store = useBuilder()
       v-if="store.sections.options !== 'ready' || !store.options.tiers.length"
       :state="store.sections.options"
       @retry="store.reload"
-    />
+    >
+      <template #loading>
+        <CabinetSkeleton
+          layout="options"
+          :count="2"
+          :columns="2"
+          class="tier-skeleton"
+        />
+      </template>
+    </BaseAsyncNotice>
     <fieldset v-else class="tier-grid" :aria-label="t('common_tier')">
       <BaseRadio
         v-for="tier in store.options.tiers"
@@ -72,6 +82,9 @@ const store = useBuilder()
 </template>
 
 <style scoped>
+.tier-skeleton {
+  --skeleton-option-height: 174px;
+}
 .tier-heading {
   display: flex;
   justify-content: space-between;
@@ -109,6 +122,9 @@ const store = useBuilder()
   display: none;
 }
 @media (max-width: 820px) {
+  .tier-skeleton {
+    --skeleton-option-height: 52px;
+  }
   .tier-hint {
     display: none;
   }

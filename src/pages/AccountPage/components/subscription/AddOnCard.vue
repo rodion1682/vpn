@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import SelectionMark from '@/components/base/SelectionMark.vue'
 import { clearCheckoutDraft, hasPendingPurchase } from '@/storage/checkout'
 import { useOrderQuote } from '../../composables/useOrderQuote'
@@ -365,11 +366,15 @@ function selectOption(key) {
           {{ account.subscription.device_limit }}</small
         >
       </header>
-      <BaseAsyncNotice
-        v-if="status !== 'ready'"
-        :state="status"
-        @retry="retry"
-      />
+      <BaseAsyncNotice v-if="status !== 'ready'" :state="status" @retry="retry">
+        <template #loading>
+          <CabinetSkeleton
+            :layout="kind === 'add_locations' ? 'rows' : 'options'"
+            :count="kind === 'renewal' ? 5 : 4"
+            :columns="kind === 'renewal' ? 5 : kind === 'add_devices' ? 1 : 4"
+          />
+        </template>
+      </BaseAsyncNotice>
       <template v-else>
         <BaseInput
           v-if="kind === 'add_locations' && options.length"

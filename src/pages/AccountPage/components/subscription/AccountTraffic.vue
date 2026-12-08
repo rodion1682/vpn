@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import SelectionMark from '@/components/base/SelectionMark.vue'
 import { computed, ref, watch } from 'vue'
 import { useAccountResource } from '@/composables/useAccountResource'
@@ -96,7 +97,11 @@ function date(value) {
 <template>
   <div class="account-grid traffic-overview">
     <section v-enter-view class="glass account-panel traffic-period">
-      <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
+      <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry">
+        <template #loading>
+          <CabinetSkeleton layout="usage" />
+        </template>
+      </BaseAsyncNotice>
       <template v-else-if="summary">
         <div class="usage-ring">
           <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -182,7 +187,11 @@ function date(value) {
         >
       </div>
     </div>
-    <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
+    <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry">
+      <template #loading>
+        <CabinetSkeleton layout="chart" />
+      </template>
+    </BaseAsyncNotice>
     <template v-else-if="data?.daily?.length">
       <div class="chart-plot">
         <div class="chart-axis" aria-hidden="true">

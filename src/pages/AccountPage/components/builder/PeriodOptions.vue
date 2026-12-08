@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { periodLabel } from '@/utils/subscriptionCatalog'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
@@ -22,7 +23,16 @@ const store = useBuilder()
       v-if="store.sections.plans !== 'ready' || !store.plans.length"
       :state="store.sections.plans"
       @retry="store.reload"
-    />
+    >
+      <template #loading>
+        <CabinetSkeleton
+          layout="options"
+          :count="5"
+          :columns="5"
+          class="plan-skeleton"
+        />
+      </template>
+    </BaseAsyncNotice>
     <fieldset v-else class="plan-grid" :aria-label="t('common_term')">
       <BaseRadio
         v-for="plan in store.plans"
@@ -55,6 +65,9 @@ const store = useBuilder()
 </template>
 
 <style scoped>
+.plan-skeleton {
+  --skeleton-option-height: 102px;
+}
 .new-term {
   background: white;
   color: #0a1732;

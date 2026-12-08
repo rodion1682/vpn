@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { trafficLabel } from '@/utils/subscriptionCatalog'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -106,6 +107,14 @@ const details = computed(() => {
       <small v-if="user.email">{{ user.email }}</small>
     </div>
   </RouterLink>
+  <div
+    v-else-if="account.state === 'loading'"
+    class="glass more-user"
+    role="status"
+  >
+    <span class="sr-only">{{ t('common_loading') }}</span>
+    <CabinetSkeleton layout="rows" :count="1" class="more-user-skeleton" />
+  </div>
   <nav
     v-enter-view
     class="glass cabinet-more-list account-sections"
@@ -137,6 +146,9 @@ const details = computed(() => {
   >
 </template>
 <style scoped>
+.more-user-skeleton {
+  width: 100%;
+}
 .more-user,
 .cabinet-more-list {
   margin-bottom: 16px;

@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import OrderDetails from './OrderDetails.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { ChevronDownIcon } from '@/components/icons'
@@ -49,7 +50,11 @@ async function loadOrders({ pageNumber }) {
       v-if="orderState !== 'ready'"
       :state="orderState"
       @retry="revision++"
-    />
+    >
+      <template #loading>
+        <CabinetSkeleton layout="rows" :count="3" />
+      </template>
+    </BaseAsyncNotice>
     <template v-else>
       <p v-if="!orders.data.length">{{ t('common_no_orders') }}</p>
       <div v-for="row in orders.data" :key="row.id">

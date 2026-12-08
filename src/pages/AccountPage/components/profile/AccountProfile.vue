@@ -1,4 +1,5 @@
 <script setup>
+import CabinetPageSkeleton from '@/pages/AccountPage/components/CabinetPageSkeleton.vue'
 import { ref } from 'vue'
 import { api } from '@/services/apiClient'
 import { sessionToken } from '@/storage/apiSession'
@@ -62,7 +63,11 @@ async function save(form, body) {
 }
 </script>
 <template>
-  <section v-enter-view v-if="!account.user" class="glass account-panel">
+  <CabinetPageSkeleton
+    v-if="!account.user && account.state === 'loading'"
+    page="profile"
+  />
+  <section v-enter-view v-else-if="!account.user" class="glass account-panel">
     <BaseAsyncValue :state="account.state" />
   </section>
   <div v-else class="profile-grid">
@@ -78,7 +83,9 @@ async function save(form, body) {
       <strong v-if="account.balance" class="amount">{{
         money(account.balance)
       }}</strong>
-      <BaseAsyncValue v-else :state="account.balanceState" />
+      <div v-else class="amount">
+        <BaseAsyncValue :state="account.balanceState" width="7ch" />
+      </div>
       <small v-if="account.balance && account.balanceState !== 'ready'">{{
         t('common_last_known_balance')
       }}</small>

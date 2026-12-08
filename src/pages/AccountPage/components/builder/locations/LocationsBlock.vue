@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -93,7 +94,12 @@ function chipName(row) {
       v-if="store.sections.locations !== 'ready' || !store.locations.length"
       :state="store.sections.locations"
       @retry="store.reload"
-    />
+    >
+      <template #loading>
+        <CabinetSkeleton layout="fields" :count="1" />
+        <CabinetSkeleton layout="options" :count="6" :columns="3" />
+      </template>
+    </BaseAsyncNotice>
     <template v-else>
       <div class="location-search">
         <BaseInput

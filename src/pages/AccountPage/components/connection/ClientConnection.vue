@@ -1,4 +1,6 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
+import CabinetPageSkeleton from '@/pages/AccountPage/components/CabinetPageSkeleton.vue'
 import { computed, nextTick, onMounted, onScopeDispose, ref } from 'vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -115,11 +117,17 @@ onMounted(() => {
     <BaseButton v-if="state === 'idle'" variant="primary" @click="load"
       >{{ t('common_nav_apps') }} →</BaseButton
     >
-    <BaseAsyncNotice
-      v-else-if="state !== 'ready'"
-      :state="state"
-      @retry="load"
+    <CabinetPageSkeleton
+      v-else-if="state === 'loading' && !compact"
+      page="connect"
     />
+    <BaseAsyncNotice v-else-if="state !== 'ready'" :state="state" @retry="load">
+      <template #loading>
+        <div class="glass account-panel">
+          <CabinetSkeleton heading action />
+        </div>
+      </template>
+    </BaseAsyncNotice>
     <section
       v-else-if="compact"
       v-enter-view

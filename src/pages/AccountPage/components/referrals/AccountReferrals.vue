@@ -1,4 +1,5 @@
 <script setup>
+import CabinetPageSkeleton from '@/pages/AccountPage/components/CabinetPageSkeleton.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
@@ -38,7 +39,12 @@ async function copy(key) {
 }
 </script>
 <template>
-  <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
+  <CabinetPageSkeleton v-if="state === 'loading'" page="referrals" />
+  <BaseAsyncNotice
+    v-else-if="state !== 'ready'"
+    :state="state"
+    @retry="retry"
+  />
   <template v-else>
     <div class="account-grid">
       <section v-enter-view class="glass account-panel invite-panel">

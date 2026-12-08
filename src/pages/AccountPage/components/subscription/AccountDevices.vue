@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import AddOnCard from './AddOnCard.vue'
 import { computed, ref, nextTick } from 'vue'
 import { useAccountResource } from '@/composables/useAccountResource'
@@ -140,7 +141,15 @@ function date(value) {
       v-if="state === 'loading' || state === 'error'"
       :state="state"
       @retry="retry"
-    />
+    >
+      <template #loading>
+        <CabinetSkeleton
+          layout="rows"
+          :count="3"
+          class="device-list-skeleton"
+        />
+      </template>
+    </BaseAsyncNotice>
     <p v-else-if="!data?.length">{{ t('account_no_devices') }}</p>
     <div v-if="data?.length" class="device-head" aria-hidden="true">
       <span>{{ t('device_list_device') }}</span>
@@ -273,6 +282,9 @@ function date(value) {
   </section>
 </template>
 <style scoped>
+.device-list-skeleton {
+  --skeleton-row-height: 80px;
+}
 .device-summary {
   position: relative;
   overflow: hidden;

@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { computed, ref, watch } from 'vue'
 import { useSiteSettings } from '@/stores/siteSettings'
 import TopUpDialog from '@/components/billing/TopUpDialog.vue'
@@ -110,11 +111,11 @@ function showShortfallDialog() {
       <h2>
         {{ addOns ? t('checkout_screen_total') : t('common_summary_total') }}
       </h2>
-      <BaseAsyncNotice
-        v-if="state !== 'ready'"
-        :state="state"
-        @retry="reload"
-      />
+      <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="reload">
+        <template #loading>
+          <CabinetSkeleton layout="rows" :count="2" action />
+        </template>
+      </BaseAsyncNotice>
       <template v-else>
         <div v-if="selection || !price" class="key-row">
           <span>{{ t('common_balance') }}</span>

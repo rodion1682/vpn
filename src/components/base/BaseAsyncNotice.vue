@@ -8,10 +8,16 @@ defineEmits(['retry'])
 const { t } = useI18n()
 </script>
 <template>
-  <div v-if="state === 'loading'" class="skeleton" role="status">
+  <div
+    v-if="state === 'loading'"
+    :class="{ skeleton: !$slots.loading }"
+    role="status"
+  >
     <span class="sr-only">{{ t('common_loading') }}</span>
-    <i aria-hidden="true"></i>
-    <i aria-hidden="true"></i>
+    <slot name="loading">
+      <i aria-hidden="true"></i>
+      <i aria-hidden="true"></i>
+    </slot>
   </div>
   <BaseLoadError v-else-if="state === 'error'" @retry="$emit('retry')" />
   <p v-else class="muted">{{ t('common_no_offers') }}</p>

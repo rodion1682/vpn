@@ -1,4 +1,5 @@
 <script setup>
+import CabinetPageSkeleton from '@/pages/AccountPage/components/CabinetPageSkeleton.vue'
 import { computed } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/accountOverview'
@@ -90,6 +91,10 @@ function profileSubtitle(user) {
   <AccountTopUps v-if="section === 'top-ups'" />
   <AccountProfile v-else-if="section === 'profile'" />
   <AccountReferrals v-else-if="section === 'referrals'" />
+  <CabinetPageSkeleton
+    v-else-if="account.state === 'loading'"
+    :page="section"
+  />
   <section
     v-enter-view
     v-else-if="account.state !== 'ready'"

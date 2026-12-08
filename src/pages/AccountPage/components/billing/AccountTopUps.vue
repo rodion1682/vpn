@@ -1,4 +1,6 @@
 <script setup>
+import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { computed, ref, shallowRef, watch } from 'vue'
 import OrderHistory from './OrderHistory.vue'
@@ -95,12 +97,23 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
       <img src="/art/v2/wallet.webp" alt="" width="230" height="230" />
       <p class="funds-label">{{ t('funds_available') }}</p>
       <p class="amount" v-if="account.balance">{{ money(account.balance) }}</p>
-      <BaseAsyncValue v-else :state="account.balanceState" />
+      <div v-else class="amount">
+        <BaseAsyncValue :state="account.balanceState" width="7ch" />
+      </div>
       <small v-if="account.balance && account.balanceState !== 'ready'">{{
         t('common_last_known_balance')
       }}</small>
       <p class="wallet-description">{{ t('funds_description') }}</p>
       <div class="topup-actions">
+        <BaseAsyncNotice
+          v-if="site.status === 'loading' && !methods.length"
+          state="loading"
+          class="topup-skeleton"
+        >
+          <template #loading>
+            <CabinetSkeleton layout="options" :count="3" :columns="3" />
+          </template>
+        </BaseAsyncNotice>
         <BaseButton
           v-if="methods.length && site.settings?.custom_top_up"
           variant="primary"
@@ -219,6 +232,11 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
   />
 </template>
 <style scoped>
+.topup-skeleton {
+  --skeleton-option-height: 50px;
+  width: 350px;
+  max-width: 100%;
+}
 .cabinet-main .wallet-panel {
   background: #09152e url('/art/v2/funds-panel.webp') center/100% 100%;
 }

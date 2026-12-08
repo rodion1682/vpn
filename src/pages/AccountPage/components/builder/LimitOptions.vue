@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { trafficLabel } from '@/utils/subscriptionCatalog'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
@@ -28,7 +29,15 @@ const { t, money } = useDisplay()
       v-if="state !== 'ready' || !options.length"
       :state="state"
       @retry="$emit('retry')"
-    />
+    >
+      <template #loading>
+        <CabinetSkeleton
+          layout="options"
+          :count="unit ? 8 : 4"
+          :columns="unit ? 4 : 2"
+        />
+      </template>
+    </BaseAsyncNotice>
     <fieldset v-else class="segmented" :aria-label="title">
       <BaseRadio
         v-for="option in options"

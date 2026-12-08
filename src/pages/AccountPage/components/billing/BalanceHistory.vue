@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { computed, ref } from 'vue'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
@@ -33,7 +34,11 @@ const rows = computed(() => {
         t('statement_all')
       }}</RouterLink>
     </header>
-    <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
+    <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry">
+      <template #loading>
+        <CabinetSkeleton layout="rows" :count="recent ? 3 : 4" />
+      </template>
+    </BaseAsyncNotice>
     <template v-else>
       <p v-if="!data.data?.length" class="empty-statement">
         {{ t('statement_empty') }}

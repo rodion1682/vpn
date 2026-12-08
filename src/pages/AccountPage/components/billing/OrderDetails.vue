@@ -1,4 +1,5 @@
 <script setup>
+import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
@@ -12,7 +13,11 @@ const { data, state, retry } = useAccountResource(
 const { t, te, locale } = useDisplay()
 </script>
 <template>
-  <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry" />
+  <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry">
+    <template #loading>
+      <CabinetSkeleton layout="rows" :count="2" />
+    </template>
+  </BaseAsyncNotice>
   <div v-else class="order-detail">
     <time v-if="data.created_at" :datetime="data.created_at">{{
       new Date(data.created_at).toLocaleString(locale)
