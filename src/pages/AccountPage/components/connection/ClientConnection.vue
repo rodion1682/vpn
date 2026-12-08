@@ -541,6 +541,9 @@ onMounted(() => {
   padding-right: 140px;
   text-overflow: ellipsis;
 }
+.link-copy :deep(input[readonly]:enabled:hover) {
+  border-color: var(--line);
+}
 .link-copy :deep(input:focus) {
   outline: none;
 }
