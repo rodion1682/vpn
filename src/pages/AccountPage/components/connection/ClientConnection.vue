@@ -1,7 +1,7 @@
 <script setup>
 import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import CabinetPageSkeleton from '@/pages/AccountPage/components/CabinetPageSkeleton.vue'
-import { computed, nextTick, onMounted, onScopeDispose, ref } from 'vue'
+import { computed, nextTick, ref, toRef } from 'vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
@@ -10,30 +10,36 @@ import ConnectionSteps from '@/components/clients/ConnectionSteps.vue'
 import { platforms as platformInfo } from '@/components/clients/platforms'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { LinkIcon, CopyIcon, DownloadIcon } from '@/components/icons'
-import { api } from '@/services/apiClient'
+import { sessionToken } from '@/storage/apiSession'
 import { useDisplay } from '@/composables/useDisplay'
+import { useSubscriptionConnection } from '../../composables/useSubscriptionConnection'
 
 const props = defineProps({ open: Boolean, compact: Boolean })
 
 const { t } = useDisplay()
-const connection = ref(null)
-const state = ref('idle')
+const {
+  connection,
+  state,
+  platform,
+  platforms,
+  resetState,
+  loadConnection,
+  reissueLink,
+} = useSubscriptionConnection(toRef(props, 'open'))
+
 const copied = ref(false)
 const manual = ref(null)
 const manualFallback = ref(false)
-const platform = ref('')
-const resetState = ref('idle')
-const controller = new AbortController()
 
-onScopeDispose(() => controller.abort())
+const clientLinks = computed(() => {
+  const apps = connection.value?.apps ?? []
+  return apps.flatMap((app, index) =>
+    canOpen(app)
+      ? [{ ...app, variant: index === 0 ? 'primary' : 'secondary' }]
+      : [],
+  )
+})
 
-const platforms = computed(() => [
-  ...new Set(
-    connection.value?.apps.flatMap(app =>
-      app.downloads.map(row => row.platform),
-    ) || [],
-  ),
-])
 const downloadableQr = computed(() => {
   const src = connection.value?.qr_code
   if (!src) return ''
@@ -48,29 +54,13 @@ const downloadableQr = computed(() => {
   }
 })
 
-async function load() {
-  state.value = 'loading'
-  try {
-    const data = await api('/subscription/connect', {
-      privateRequest: true,
-      signal: controller.signal,
-    })
-    if (controller.signal.aborted) return
-    connection.value = data
-    platform.value = platforms.value[0] || ''
-    state.value = 'ready'
-  } catch {
-    if (!controller.signal.aborted) state.value = 'error'
-  }
-}
-
 function canOpen(app) {
   try {
-    const u = new URL(app.deep_link)
+    const url = new URL(app.deep_link)
     return (
-      u.protocol === 'https:' ||
+      url.protocol === 'https:' ||
       (['happ', 'hiddify'].includes(app.client) &&
-        u.protocol === app.client + ':')
+        url.protocol === app.client + ':')
     )
   } catch {
     return false
@@ -78,50 +68,47 @@ function canOpen(app) {
 }
 
 async function reset() {
-  if (resetState.value === 'loading') return
-  resetState.value = 'loading'
-  try {
-    const result = await api('/subscription/connect/reset', {
-      method: 'POST',
-      privateRequest: true,
-    })
-    if (controller.signal.aborted) return
-    connection.value = result
-    copied.value = false
-    resetState.value = 'ready'
-  } catch {
-    resetState.value = 'error'
-  }
+  if (await reissueLink()) copied.value = false
 }
 
 async function copy() {
+  const snapshot = connection.value
+  const token = sessionToken()
+  const isCurrent = () =>
+    snapshot === connection.value && token === sessionToken()
+
   try {
-    await navigator.clipboard.writeText(connection.value.subscription_url)
-    copied.value = true
+    await navigator.clipboard.writeText(snapshot.subscription_url)
+    if (isCurrent()) copied.value = true
   } catch {
+    if (!isCurrent()) return
     if (props.compact) {
       manualFallback.value = true
       await nextTick()
     }
+    if (!isCurrent()) return
     manual.value?.focus()
     manual.value?.select()
   }
 }
-
-onMounted(() => {
-  if (props.open) load()
-})
 </script>
 <template>
   <div class="connect-box">
-    <BaseButton v-if="state === 'idle'" variant="primary" @click="load"
+    <BaseButton
+      v-if="state === 'idle'"
+      variant="primary"
+      @click="loadConnection"
       >{{ t('common_nav_apps') }} →</BaseButton
     >
     <CabinetPageSkeleton
       v-else-if="state === 'loading' && !compact"
       page="connect"
     />
-    <BaseAsyncNotice v-else-if="state !== 'ready'" :state="state" @retry="load">
+    <BaseAsyncNotice
+      v-else-if="state !== 'ready'"
+      :state="state"
+      @retry="loadConnection"
+    >
       <template #loading>
         <div class="glass account-panel">
           <CabinetSkeleton heading action />
@@ -140,15 +127,14 @@ onMounted(() => {
           <small>{{ t('account_link_active') }}</small>
         </div>
       </header>
-      <template v-for="(app, index) in connection.apps" :key="app.client">
-        <BaseButton
-          v-if="canOpen(app)"
-          :href="app.deep_link"
-          :variant="index === 0 ? 'primary' : 'secondary'"
-          wide
-          >{{ t('common_open_client', { name: app.name }) }}</BaseButton
-        >
-      </template>
+      <BaseButton
+        v-for="app in clientLinks"
+        :key="app.client"
+        :href="app.deep_link"
+        :variant="app.variant"
+        wide
+        >{{ t('common_open_client', { name: app.name }) }}</BaseButton
+      >
       <BaseButton
         v-if="connection.subscription_url"
         wide
@@ -169,22 +155,21 @@ onMounted(() => {
     <template v-else>
       <div class="connection-layout">
         <section
-          v-if="connection.apps.some(canOpen)"
+          v-if="clientLinks.length"
           v-enter-view
           class="glass account-panel open-on-phone"
         >
           <span class="eyebrow"><i></i>{{ t('account_link_active') }}</span>
           <h2>{{ t('connection_help_phone') }}</h2>
           <p>{{ t('connection_help_open_installed') }}</p>
-          <template v-for="(app, index) in connection.apps" :key="app.client">
-            <BaseButton
-              v-if="canOpen(app)"
-              :variant="index ? 'secondary' : 'primary'"
-              :href="app.deep_link"
-              wide
-              >{{ t('common_open_client', { name: app.name }) }}</BaseButton
-            >
-          </template>
+          <BaseButton
+            v-for="app in clientLinks"
+            :key="app.client"
+            :variant="app.variant"
+            :href="app.deep_link"
+            wide
+            >{{ t('common_open_client', { name: app.name }) }}</BaseButton
+          >
         </section>
         <section v-enter-view class="glass account-panel connection-link">
           <div v-if="connection.qr_code" class="qr-column desktop-link">
@@ -237,17 +222,13 @@ onMounted(() => {
               {{ t('connection_help_paste_hint') }}
             </p>
             <div class="desktop-link client-actions">
-              <template
-                v-for="(app, index) in connection.apps"
+              <BaseButton
+                v-for="app in clientLinks"
                 :key="app.client"
+                :href="app.deep_link"
+                :variant="app.variant"
+                >{{ t('common_open_client', { name: app.name }) }}</BaseButton
               >
-                <BaseButton
-                  v-if="canOpen(app)"
-                  :href="app.deep_link"
-                  :variant="index ? 'secondary' : 'primary'"
-                  >{{ t('common_open_client', { name: app.name }) }}</BaseButton
-                >
-              </template>
             </div>
           </div>
         </section>
@@ -389,24 +370,12 @@ onMounted(() => {
 .connect-box {
   margin-top: 0;
 }
-.connection-qr,
 .connection-clients {
   display: flex;
   align-items: center;
   gap: 22px;
   flex-wrap: wrap;
   margin: 20px 0;
-}
-.connection-qr > div {
-  flex: 1 1 200px;
-}
-.connection-qr img {
-  background: white;
-  border-radius: 16px;
-  padding: 8px;
-}
-.connection-qr h2 {
-  font-size: clamp(1.2rem, 1.8vw, 1.65rem);
 }
 .connection-clients article {
   flex: 1 1 200px;
