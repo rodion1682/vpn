@@ -9,11 +9,12 @@ defineOptions({ inheritAttrs: false })
 const auth = useAuth()
 const router = useRouter()
 const { t } = useDisplay()
+
 function signOut() {
   if (!auth.loggedIn) return
 
   auth.logout()
-  return router.replace({ name: 'login' })
+  return router.replace({ name: 'home' })
 }
 </script>
 <template>

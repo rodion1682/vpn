@@ -263,6 +263,7 @@ form,
 }
 .names {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
 }
 @media (max-width: 480px) {
   .names {
