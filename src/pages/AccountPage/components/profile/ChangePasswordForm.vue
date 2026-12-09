@@ -1,4 +1,5 @@
 <script setup>
+import { newPasswordPattern } from '@/utils/fieldValidation'
 import BaseForm from '@/components/base/BaseForm.vue'
 import { computed, ref } from 'vue'
 import ProfileFormError from './ProfileFormError.vue'
@@ -79,7 +80,7 @@ async function submit() {
       type="password"
       :label="t('account_new_password')"
       autocomplete="new-password"
-      pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])\S{8,64}"
+      :pattern="newPasswordPattern"
       :hint="t('common_password_hint')"
       :format-message="t('common_password_hint')"
     />

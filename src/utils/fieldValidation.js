@@ -1,3 +1,5 @@
+export const newPasswordPattern = String.raw`^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])\S{8,64}$`
+
 export function fieldIssue(field) {
   if (!field.willValidate) return ''
 

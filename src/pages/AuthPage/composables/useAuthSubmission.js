@@ -6,9 +6,10 @@ const knownErrors = new Set([
   'too_many_requests',
 ])
 
-function authErrorMessage(code, fields) {
+function authErrorMessage(error, fields) {
   if (fields.includes('token')) return 'common_bad_token'
-  return knownErrors.has(code) ? 'common_' + code : 'common_error'
+  if (knownErrors.has(error.code)) return 'common_' + error.code
+  return error.status === 422 ? 'common_validation_failed' : 'common_error'
 }
 
 export function useAuthSubmission() {
@@ -30,12 +31,7 @@ export function useAuthSubmission() {
       await action()
     } catch (error) {
       const fields = error.fields || []
-      const code =
-        error.status === 422 && !knownErrors.has(error.code)
-          ? 'validation_failed'
-          : error.code
-      const key = authErrorMessage(code, fields)
-      reject(key, fields)
+      reject(authErrorMessage(error, fields), fields)
     } finally {
       busy.value = false
     }
