@@ -76,3 +76,20 @@ function trafficOptions({ catalog, kind, subscription, money }) {
     body: trafficPayload(row.gb),
   }))
 }
+
+export function customTrafficUpgrade(rules, currentMb) {
+  if (!rules?.enabled) return null
+
+  const { min_mb, max_mb, step_mb } = rules
+  if (
+    ![min_mb, max_mb, step_mb].every(Number.isSafeInteger) ||
+    min_mb < 1 ||
+    step_mb < 1
+  )
+    return null
+
+  const firstStep =
+    Math.ceil(Math.max(min_mb, currentMb + 1) / step_mb) * step_mb
+  const lastStep = Math.floor(max_mb / step_mb) * step_mb
+  return firstStep <= lastStep ? { ...rules, firstStep, lastStep } : null
+}

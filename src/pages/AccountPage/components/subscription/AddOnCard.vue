@@ -16,7 +16,7 @@ import { useCurrencyStore } from '@/stores/currency'
 import { catalogOptions, trafficLabel } from '@/utils/subscriptionCatalog'
 import { useOrderQuote } from '../../composables/useOrderQuote'
 import { useSingleAddOnCart } from '../../composables/useSingleAddOnCart'
-import { addOnOptions } from '../../utils/addOnOptions'
+import { addOnOptions, customTrafficUpgrade } from '../../utils/addOnOptions'
 import { regionName } from '../../utils/regions'
 import CabinetSkeleton from '../CabinetSkeleton.vue'
 import RenewalOptions from './RenewalOptions.vue'
@@ -27,6 +27,14 @@ const props = defineProps({
   openUpgrade: Boolean,
 })
 const emit = defineEmits(['available'])
+
+const headingKeys = {
+  add_locations: 'add_ons_countries',
+  add_devices: 'device_list_increase_limit',
+  add_traffic: 'add_ons_single_purchase',
+  change_traffic_package: 'add_ons_larger_package',
+  renewal: 'cart_action_renewal',
+}
 
 const currency = useCurrencyStore()
 const account = useAccountStore()
@@ -47,6 +55,9 @@ const revision = ref(0)
 
 const customMb = ref(null)
 
+const heading = computed(() =>
+  t(headingKeys[props.kind] || 'cart_action_' + props.kind),
+)
 const grouped = computed(() =>
   ['add_locations', 'renewal'].includes(props.kind),
 )
@@ -55,23 +66,11 @@ const currentTrafficMb = computed(
     account.subscription?.traffic_package_mb ??
     Math.round((account.subscription?.traffic_package_gb ?? 0) * 1024),
 )
-const customRules = computed(() => {
-  const rules = data.value?.custom_traffic
-  if (props.kind !== 'change_traffic_package' || !rules?.enabled) return null
-
-  const { min_mb, max_mb, step_mb } = rules
-  if (
-    ![min_mb, max_mb, step_mb].every(Number.isSafeInteger) ||
-    min_mb < 1 ||
-    step_mb < 1
-  )
-    return null
-
-  const firstStep =
-    Math.ceil(Math.max(min_mb, currentTrafficMb.value + 1) / step_mb) * step_mb
-  const lastStep = Math.floor(max_mb / step_mb) * step_mb
-  return firstStep <= lastStep ? { ...rules, firstStep, lastStep } : null
-})
+const customRules = computed(() =>
+  props.kind === 'change_traffic_package'
+    ? customTrafficUpgrade(data.value?.custom_traffic, currentTrafficMb.value)
+    : null,
+)
 const customSelected = computed(
   () => customRules.value && choice.value === 'custom',
 )
@@ -106,30 +105,35 @@ const visible = computed(() => {
     return [row.label, row.note].join(' ').toLocaleLowerCase().includes(keyword)
   })
 })
-const regions = computed(() => [
-  ...new Set(options.value.map(o => o.region).filter(Boolean)),
-])
+const regionCounts = computed(() => {
+  const counts = new Map()
+  for (const { region } of options.value) {
+    if (region) counts.set(region, (counts.get(region) ?? 0) + 1)
+  }
+  return counts
+})
+const regions = computed(() => [...regionCounts.value.keys()])
 const groups = computed(() =>
   props.kind === 'add_locations'
     ? regions.value
         .map(code => ({
           code,
-          rows: visible.value.filter(o => o.region === code),
+          rows: visible.value.filter(option => option.region === code),
         }))
         .filter(group => group.rows.length)
     : [{ code: '', rows: visible.value }],
 )
 const chosenLocations = computed(() =>
   options.value.filter(
-    o => !o.locked && selectedLocations.value.includes(o.key),
+    option => !option.locked && selectedLocations.value.includes(option.key),
   ),
 )
 const selected = computed(() =>
-  options.value.find(o => o.key === choice.value && !o.locked),
+  options.value.find(option => option.key === choice.value && !option.locked),
 )
 const item = computed(() => {
   if (props.kind === 'add_locations') {
-    const ids = chosenLocations.value.map(o => o.key)
+    const ids = chosenLocations.value.map(option => option.key)
     return ids.length ? { type: props.kind, location_ids: ids } : null
   }
   if (customSelected.value) {
@@ -212,6 +216,12 @@ function retry() {
   else revision.value++
 }
 
+function isSelected(key) {
+  return props.kind === 'add_locations'
+    ? selectedLocations.value.includes(key)
+    : choice.value === key
+}
+
 function selectOption(key) {
   if (props.kind === 'add_locations') {
     selectedLocations.value = selectedLocations.value.includes(key)
@@ -278,15 +288,7 @@ watch(options, selectDefaultOption, { immediate: true })
             height="44"
             alt=""
           />
-          {{
-            {
-              add_locations: t('add_ons_countries'),
-              add_devices: t('device_list_increase_limit'),
-              add_traffic: t('add_ons_single_purchase'),
-              change_traffic_package: t('add_ons_larger_package'),
-              renewal: t('cart_action_renewal'),
-            }[kind] || t('cart_action_' + kind)
-          }}
+          {{ heading }}
         </h2>
         <p
           v-if="
@@ -345,9 +347,7 @@ watch(options, selectDefaultOption, { immediate: true })
             :aria-pressed="selectedRegion === code"
             @click="selectedRegion = code"
             >{{ regionName(code, t) }}
-            <small>{{
-              options.filter(o => o.region === code).length
-            }}</small></BaseButton
+            <small>{{ regionCounts.get(code) }}</small></BaseButton
           >
         </div>
         <div class="catalog-choices">
@@ -369,85 +369,84 @@ watch(options, selectDefaultOption, { immediate: true })
             </h3>
             <div class="addon-grid">
               <BaseButton
-                v-for="o in group.rows"
-                :key="o.key"
+                v-for="option in group.rows"
+                :key="option.key"
                 variant="plain"
-                :disabled="o.locked || busy"
-                :aria-pressed="
-                  kind === 'add_locations'
-                    ? selectedLocations.includes(o.key)
-                    : choice === o.key
-                "
+                :disabled="option.locked || busy"
+                :aria-pressed="isSelected(option.key)"
                 :show-selection="
                   !usesCustomMark && kind !== 'change_traffic_package'
                 "
-                @click="selectOption(o.key)"
+                @click="selectOption(option.key)"
               >
                 <span
                   v-if="kind === 'add_locations' || kind === 'add_devices'"
                   class="option-check"
                   :class="{
-                    'location-check': kind === 'add_locations' && !o.locked,
+                    'location-check':
+                      kind === 'add_locations' && !option.locked,
                   }"
                   aria-hidden="true"
                 >
-                  <SvgIcon v-if="o.locked" :icon="LockIcon" />
+                  <SvgIcon v-if="option.locked" :icon="LockIcon" />
                   <SelectionMark
                     v-else
                     :checkbox="kind === 'add_locations'"
-                    :selected="
-                      kind === 'add_locations'
-                        ? selectedLocations.includes(o.key)
-                        : choice === o.key
-                    "
+                    :selected="isSelected(option.key)"
                   />
                 </span>
                 <SelectionMark
-                  v-if="kind === 'renewal' && choice === o.key"
+                  v-if="kind === 'renewal' && choice === option.key"
                   class="term-check"
                 />
                 <span
                   v-if="
                     kind === 'renewal' &&
-                    !o.popular &&
-                    data.find(plan => plan.period === o.key)?.is_new
+                    !option.popular &&
+                    data.find(plan => plan.period === option.key)?.is_new
                   "
                   class="term-tag term-new"
                   >{{ t('periods_new_badge') }}</span
                 >
-                <span v-if="o.popular" class="term-tag">{{
+                <span v-if="option.popular" class="term-tag">{{
                   t('common_popular')
                 }}</span>
-                <BaseCountryFlag v-if="o.flag" :code="o.flag" />
+                <BaseCountryFlag v-if="option.flag" :code="option.flag" />
                 <span class="option-copy">
                   <span
                     v-if="kind === 'add_locations'"
                     class="block truncate"
-                    :title="o.label"
+                    :title="option.label"
                   >
-                    {{ o.label }}
+                    {{ option.label }}
                   </span>
-                  <template v-else>{{ o.label }}</template>
-                  <b v-if="o.premium && !o.locked" class="premium-tag"
+                  <template v-else>{{ option.label }}</template>
+                  <b v-if="option.premium && !option.locked" class="premium-tag"
                     >Premium</b
-                  ><small v-if="o.note" class="option-note">{{ o.note }}</small
-                  ><small v-if="o.perMonth"
-                    >{{ money(o.perMonth) }}{{ t('prices_per_month') }}</small
-                  ><small v-if="o.locked">{{
+                  ><small v-if="option.note" class="option-note">{{
+                    option.note
+                  }}</small
+                  ><small v-if="option.perMonth"
+                    >{{ money(option.perMonth)
+                    }}{{ t('prices_per_month') }}</small
+                  ><small v-if="option.locked">{{
                     t('common_location_unavailable')
                   }}</small>
                 </span>
                 <span
                   class="option-amounts"
                   v-if="
-                    o.monthly ||
-                    (kind === 'add_devices' && o.key === choice && preview)
+                    option.monthly ||
+                    (kind === 'add_devices' && option.key === choice && preview)
                   "
                   ><strong
-                    v-if="kind === 'add_devices' && o.key === choice && preview"
+                    v-if="
+                      kind === 'add_devices' && option.key === choice && preview
+                    "
                     >{{ money(preview.total) }}</strong
-                  ><small v-if="o.monthly" class="option-rate"
-                    >{{ money(o.monthly) }}{{ t('prices_per_month') }}</small
+                  ><small v-if="option.monthly" class="option-rate"
+                    >{{ money(option.monthly)
+                    }}{{ t('prices_per_month') }}</small
                   ></span
                 >
               </BaseButton>
