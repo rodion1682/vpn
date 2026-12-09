@@ -468,6 +468,8 @@
   "top_up_secure_entry": "Данные карты вводятся на странице платёжной системы",
   "top_up_unsupported_currency": "Пополнение в этой валюте недоступно.",
   "top_up_range": "От {minimum} до {maximum}",
+  "top_up_gateway_unavailable": "Платёжная система временно недоступна. Попробуйте позже.",
+  "top_up_payment_failed": "Не удалось начать оплату. Попробуйте ещё раз.",
   "traffic_units_mb": "МБ",
   "traffic_units_custom_megabytes": "Свой объём, МБ",
   "traffic_custom_range": "Минимум: {minimum} МБ · Максимум: {maximum} МБ",

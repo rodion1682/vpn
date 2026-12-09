@@ -158,10 +158,12 @@ function closeModal() {
 }
 
 function paymentErrorMessage(error) {
+  if (error.code === 'payment_gateway_error')
+    return 'top_up_gateway_unavailable'
   if (error.code === 'email_not_verified' || error.code === 'validation_failed')
     return 'common_' + error.code
   if (error.status === 422) return 'common_validation_failed'
-  return 'common_error'
+  return 'top_up_payment_failed'
 }
 
 async function submit() {

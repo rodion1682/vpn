@@ -468,6 +468,8 @@
   "top_up_secure_entry": "Enter your card details on the provider's page",
   "top_up_unsupported_currency": "Top-ups are unavailable in this currency.",
   "top_up_range": "From {minimum} to {maximum}",
+  "top_up_gateway_unavailable": "The payment provider is temporarily unavailable. Try again later.",
+  "top_up_payment_failed": "Could not start payment. Please try again.",
   "traffic_units_mb": "MB",
   "traffic_units_custom_megabytes": "Custom amount, MB",
   "traffic_custom_range": "Minimum: {minimum} MB · Maximum: {maximum} MB",
