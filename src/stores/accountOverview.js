@@ -80,23 +80,20 @@ export const useAccountStore = defineStore('account-overview', {
       this.balance = lastBalance(currency)
       this.nextCharge = null
       this.balanceState = 'loading'
+
+      const isCurrentBalance = () =>
+        !signal.aborted &&
+        this.balanceCurrency === currency &&
+        token === sessionToken()
+
       try {
         const funds = await fetchBalance(currency, signal)
-        if (
-          signal.aborted ||
-          this.balanceCurrency !== currency ||
-          token !== sessionToken()
-        )
-          return
+        if (!isCurrentBalance()) return
+
         this.acceptBalance(funds.balance, currency)
         this.nextCharge = funds.next_charge
       } catch {
-        if (
-          !signal.aborted &&
-          this.balanceCurrency === currency &&
-          token === sessionToken()
-        )
-          this.balanceState = 'error'
+        if (isCurrentBalance()) this.balanceState = 'error'
       }
     },
     async load(currency, signal) {
@@ -108,18 +105,20 @@ export const useAccountStore = defineStore('account-overview', {
       if (!hasCurrentOverview) this.state = 'loading'
 
       const options = { privateRequest: true, currency, signal }
+      const isCurrentOverview = () =>
+        !signal.aborted && token === sessionToken()
+
       try {
         const [user, subscription] = await Promise.all([
           api('/me', options),
           fetchSubscription(options),
         ])
-        if (signal.aborted || token !== sessionToken()) return
+        if (!isCurrentOverview()) return
         this.user = user
         this.subscription = subscription
         this.state = 'ready'
       } catch {
-        if (!signal.aborted && token === sessionToken() && !hasCurrentOverview)
-          this.state = 'error'
+        if (isCurrentOverview() && !hasCurrentOverview) this.state = 'error'
       }
     },
   },

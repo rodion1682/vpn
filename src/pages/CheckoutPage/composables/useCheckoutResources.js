@@ -53,7 +53,7 @@ export function useCheckoutResources(currencyStore) {
     try {
       return await api(path, {
         privateRequest: true,
-        currency: currencyStore.selectedCode,
+        currency: selectedCode.value,
         ...options,
       })
     } finally {
@@ -151,7 +151,7 @@ export function useCheckoutResources(currencyStore) {
   }
 
   function acceptCart(basket, currency) {
-    if (currency === currencyStore.selectedCode) cart.value = basket
+    if (currency === selectedCode.value) cart.value = basket
     else reload()
   }
 
@@ -160,7 +160,7 @@ export function useCheckoutResources(currencyStore) {
   }
 
   function reload() {
-    if (currencyStore.status === 'error') return currencyStore.loadCurrencies()
+    if (currencyStatus.value === 'error') return currencyStore.loadCurrencies()
     retryCount.value++
   }
 

@@ -6,7 +6,7 @@ import {
 import { useBuilderQuote } from '@/composables/useBuilderQuote'
 import { referenceData } from '@/services/referenceData'
 import { useCurrencyStore } from './currency'
-import { defineStore } from 'pinia'
+import { defineStore, storeToRefs } from 'pinia'
 import { computed, reactive, ref, watch, onWatcherCleanup } from 'vue'
 
 function savedSelection() {
@@ -28,6 +28,8 @@ function catalogChoice(rows, key, previous) {
 
 export const useBuilder = defineStore('builder', () => {
   const currencyStore = useCurrencyStore()
+  const { selectedCode, status: currencyStatus } = storeToRefs(currencyStore)
+
   const plans = ref([])
   const locations = ref([])
   const options = ref({ tiers: [], device_limits: [], traffic_packages: [] })
@@ -44,17 +46,18 @@ export const useBuilder = defineStore('builder', () => {
     traffic_gb: draft.traffic_gb ?? null,
     location_ids: Array.isArray(draft.location_ids) ? draft.location_ids : [],
   })
+  const customTrafficDraft = ref(null)
+  const removed = ref([])
+  const revision = ref(0)
+
   const config = computed(() => {
     const { traffic_gb, ...rest } = choice
     return { ...rest, ...trafficPayload(traffic_gb) }
   })
-  const customTrafficDraft = ref(null)
   const customTrafficMb = computed(() =>
     parseTrafficMegabytes(customTrafficDraft.value ?? ''),
   )
   const customTrafficIssue = computed(checkCustomTraffic)
-  const removed = ref([])
-  const revision = ref(0)
   const ready = computed(() =>
     Object.values(sections).every(value => value === 'ready'),
   )
@@ -131,17 +134,9 @@ export const useBuilder = defineStore('builder', () => {
     options: applyCatalogOptions,
   }
 
-  watch(catalogRequest, refreshCatalog, { immediate: true, flush: 'sync' })
-
-  function catalogRequest() {
-    return {
-      currency: currencyStore.selectedCode,
-      status: currencyStore.status,
-      revision: revision.value,
-    }
-  }
-
-  function refreshCatalog({ currency, status }) {
+  function refreshCatalog() {
+    const currency = selectedCode.value
+    const status = currencyStatus.value
     const sectionNames = Object.keys(sections)
     for (const section of sectionNames) {
       sections[section] = status === 'error' ? 'error' : 'loading'
@@ -236,22 +231,26 @@ export const useBuilder = defineStore('builder', () => {
     )
   }
 
-  watch([selection, valid], saveValidSelection, {
-    immediate: true,
-    flush: 'sync',
-  })
-
   function saveValidSelection() {
     if (valid.value) sessionStorage.setItem('tunnel.selection', selection.value)
   }
 
   function reload() {
-    if (currencyStore.status === 'error') {
+    if (currencyStatus.value === 'error') {
       currencyStore.loadCurrencies()
       return
     }
     if (Object.values(sections).includes('error')) revision.value++
   }
+
+  watch([selectedCode, currencyStatus, revision], refreshCatalog, {
+    immediate: true,
+    flush: 'sync',
+  })
+  watch([selection, valid], saveValidSelection, {
+    immediate: true,
+    flush: 'sync',
+  })
 
   const { promoCode, quote, quoteState, invalidPromo, retryQuote } =
     useBuilderQuote({ selection, config, availability: quoteAvailability })

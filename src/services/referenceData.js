@@ -21,22 +21,30 @@ export async function referenceData(path, currency = '') {
 
   const key = 'tunnel.reference.v2:' + path + ':' + currency
 
+  const cached = cachedReference(key, valid)
+  if (cached !== undefined) return cached
+  if (pending.has(key)) return pending.get(key)
+
+  const request = fetchReference(path, currency, key, valid).finally(() =>
+    pending.delete(key),
+  )
+  pending.set(key, request)
+  return request
+}
+
+function cachedReference(key, valid) {
   try {
     const saved = JSON.parse(sessionStorage.getItem(key))
     if (valid(saved)) return saved
   } catch {}
-  if (pending.has(key)) return pending.get(key)
+}
 
-  const request = api(path, { currency })
-    .then(data => {
-      if (!valid(data)) throw new Error('Invalid reference data: ' + path)
-      try {
-        sessionStorage.setItem(key, JSON.stringify(data))
-      } catch {}
-      return data
-    })
-    .finally(() => pending.delete(key))
+async function fetchReference(path, currency, key, valid) {
+  const data = await api(path, { currency })
+  if (!valid(data)) throw new Error('Invalid reference data: ' + path)
 
-  pending.set(key, request)
-  return request
+  try {
+    sessionStorage.setItem(key, JSON.stringify(data))
+  } catch {}
+  return data
 }
