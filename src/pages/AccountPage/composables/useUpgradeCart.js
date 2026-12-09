@@ -4,17 +4,18 @@ import { sessionToken } from '@/storage/apiSession'
 import { clearCheckoutDraft, hasPendingPurchase } from '@/storage/checkout'
 import { useAccountStore } from '@/stores/accountOverview'
 import { useCurrencyStore } from '@/stores/currency'
+import { isPayableTotal } from '@/utils/formatPrice'
 import { isSubscriptionItem } from '@/utils/orderItems'
 import { remainingUpgrades } from '../utils/queuedUpgrades'
 
-export function useUpgradeCart(selection) {
+export function useUpgradeCart(selection, { quoteBeforeWrite = false } = {}) {
   const account = useAccountStore()
   const currency = useCurrencyStore()
   const busy = ref(false)
   const retryPending = ref(false)
   const message = ref('')
   const saved = ref(0)
-  const cartItems = ref(null)
+  const cart = ref(null)
   const replacement = ref(null)
   const controller = new AbortController()
 
@@ -25,9 +26,15 @@ export function useUpgradeCart(selection) {
     () => replacement.value?.selection === selectionKey.value,
   )
 
-  function publishCart(cart) {
-    cartItems.value = cart.items
-    account.cartCount = cart.items.length
+  function resetAttempt() {
+    replacement.value = null
+    retryPending.value = false
+    message.value = ''
+  }
+
+  function publishCart(updated) {
+    cart.value = updated
+    account.cartCount = updated.items.length
   }
 
   function finishAdding(status) {
@@ -85,11 +92,20 @@ export function useUpgradeCart(selection) {
         publishCart(currentCart)
         replacement.value = null
         finishAdding('account_upgrade_already_queued')
-        return
+        return true
       }
       if (!confirmReplacement(currentCart.items, key)) return
 
       replacement.value = null
+      if (quoteBeforeWrite) {
+        const quote = await api('/orders/quote', {
+          ...request,
+          method: 'POST',
+          body: { items: pending },
+        })
+        if (!isPayableTotal(quote?.total, code))
+          throw new Error('Invalid quote')
+      }
       for (const body of pending) {
         if (!stillCurrent()) return
         writeAttempted = true
@@ -104,6 +120,7 @@ export function useUpgradeCart(selection) {
         publishCart(updatedCart)
       }
       finishAdding('account_upgrade_added')
+      return true
     } catch {
       if (!stillCurrent()) return
       retryPending.value = writeAttempted
@@ -119,11 +136,12 @@ export function useUpgradeCart(selection) {
 
   return {
     addUpgrades,
+    resetAttempt,
     busy,
     retryPending,
     message,
     replacing,
     saved,
-    cartItems,
+    cart,
   }
 }

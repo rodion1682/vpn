@@ -3,6 +3,7 @@ import { computed, ref, useId, useTemplateRef } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
+import BaseDisclosurePanel from '@/components/base/BaseDisclosurePanel.vue'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 
 const props = defineProps({
@@ -87,27 +88,28 @@ function closeEditor(event) {
       >
     </div>
 
-    <fieldset
+    <BaseDisclosurePanel
       v-if="allowed.length"
-      v-show="expanded"
       :id="editorId"
-      class="country-editor"
+      :open="editorOpen"
     >
-      <legend class="sr-only">{{ t('renewal_countries_select') }}</legend>
-      <BaseCheckbox
-        v-for="row in allowed"
-        :key="row.id"
-        name="renew-location"
-        class="country-option"
-        :model-value="selected.includes(row.id)"
-        @update:model-value="selectCountry(row.id, $event)"
-      >
-        <BaseCountryFlag :code="row.country_code" />
-        <span class="country-option-copy">
-          {{ countryLabel(row) }}
-        </span>
-      </BaseCheckbox>
-    </fieldset>
+      <fieldset class="country-editor">
+        <legend class="sr-only">{{ t('renewal_countries_select') }}</legend>
+        <BaseCheckbox
+          v-for="row in allowed"
+          :key="row.id"
+          name="renew-location"
+          class="country-option"
+          :model-value="selected.includes(row.id)"
+          @update:model-value="selectCountry(row.id, $event)"
+        >
+          <BaseCountryFlag :code="row.country_code" />
+          <span class="country-option-copy">
+            {{ countryLabel(row) }}
+          </span>
+        </BaseCheckbox>
+      </fieldset>
+    </BaseDisclosurePanel>
   </div>
 </template>
 

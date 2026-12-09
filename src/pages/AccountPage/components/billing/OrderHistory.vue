@@ -6,19 +6,36 @@ import { ChevronDownIcon } from '@/components/icons'
 import { apiFeatures } from '@/config/apiFeatures'
 import InvoiceDownload from './InvoiceDownload.vue'
 import HistoryPagination from './HistoryPagination.vue'
-import { ref, watch, onWatcherCleanup } from 'vue'
+import { ref, useId, watch, onWatcherCleanup } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { api } from '@/services/apiClient'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 
 const { t, money } = useDisplay()
 const selected = ref(null)
+const detailsId = useId()
 const page = ref(1)
 const revision = ref(0)
 const orders = ref(null)
 const orderState = ref('loading')
 
 watch(orderHistoryRequest, loadOrders, { immediate: true })
+
+function closeOrder(event, id) {
+  if (selected.value !== id) return
+  event.preventDefault()
+  event.stopPropagation()
+  selected.value = null
+  event.currentTarget.querySelector('.order-link')?.focus()
+}
+
+function disableLeavingDetails(panel) {
+  panel.inert = true
+}
+
+function enableEnteringDetails(panel) {
+  panel.inert = false
+}
 
 function orderHistoryRequest() {
   return { pageNumber: page.value, revision: revision.value }
@@ -57,11 +74,16 @@ async function loadOrders({ pageNumber }) {
     </BaseAsyncNotice>
     <template v-else>
       <p v-if="!orders.data.length">{{ t('common_no_orders') }}</p>
-      <div v-for="row in orders.data" :key="row.id">
+      <div
+        v-for="row in orders.data"
+        :key="row.id"
+        @keydown.esc="closeOrder($event, row.id)"
+      >
         <div class="key-row">
           <button
             class="order-link"
             :aria-expanded="selected === row.id"
+            :aria-controls="detailsId + '-' + row.id"
             @click="selected = selected === row.id ? null : row.id"
           >
             #{{ row.number }} · {{ t('common_' + row.status) }}
@@ -76,11 +98,17 @@ async function loadOrders({ pageNumber }) {
             :filename="'order-' + row.number"
           />
         </div>
-        <Transition name="popover">
-          <div v-if="selected === row.id">
-            <OrderDetails :id="row.id" />
-          </div>
-        </Transition>
+        <div :id="detailsId + '-' + row.id">
+          <Transition
+            name="popover"
+            @before-enter="enableEnteringDetails"
+            @before-leave="disableLeavingDetails"
+          >
+            <div v-if="selected === row.id">
+              <OrderDetails :id="row.id" />
+            </div>
+          </Transition>
+        </div>
       </div>
       <HistoryPagination
         v-model="page"

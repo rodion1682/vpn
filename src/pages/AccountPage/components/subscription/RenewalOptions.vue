@@ -6,44 +6,66 @@ import {
   trafficPayload,
   trafficLabel,
 } from '@/utils/subscriptionCatalog'
-import { computed, onWatcherCleanup, ref, toRef, useId, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onWatcherCleanup,
+  ref,
+  toRef,
+  useId,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import { referenceData } from '@/services/referenceData'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import { useCurrencyStore } from '@/stores/currency'
 import { useAccountStore } from '@/stores/accountOverview'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseDisclosurePanel from '@/components/base/BaseDisclosurePanel.vue'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import RenewalCountries from './RenewalCountries.vue'
 import AccountUpgrade from './AccountUpgrade.vue'
+import DirectUpgradeChoices from './DirectUpgradeChoices.vue'
+import { useDirectUpgrades } from '../../composables/useDirectUpgrades'
 import { queuedUpgrades } from '../../utils/queuedUpgrades'
 
 const props = defineProps({ openUpgrade: Boolean })
 const emit = defineEmits(['change'])
 
 const account = useAccountStore()
-const { selectedCode } = storeToRefs(useCurrencyStore())
+const currency = useCurrencyStore()
+const { selectedCode } = storeToRefs(currency)
 const { t, money, country, monthlyOptionPrice } = useDisplay()
 const catalog = ref(null)
 const status = ref('loading')
 const revision = ref(0)
-const { data: cart } = useAccountResource('/cart')
-const savedCartItems = ref(null)
+const {
+  data: cart,
+  state: cartState,
+  retry: retryCart,
+} = useAccountResource('/cart')
+const savedCart = ref(null)
+const direct = useDirectUpgrades(currency)
+const countryEditor = useTemplateRef('countryEditor')
+const countryTrigger = useTemplateRef('countryTrigger')
+const optionsHeading = useTemplateRef('optionsHeading')
 const tier = ref('')
 const devices = ref(0)
 const traffic = ref(0)
 const selected = ref([])
 const openUpgrade = toRef(props, 'openUpgrade')
-const upgradeSection = ref('tier')
-const upgradeOpen = ref(false)
-const upgradeStarted = ref(false)
-const upgradeTargets = {
-  tier: useId(),
-  countries: useId(),
-  devices: useId(),
-  traffic: useId(),
-}
+const countriesOpen = ref(false)
+const countriesStarted = ref(false)
+const countriesId = useId()
+const { message, replacing, running, selection, waiting } = direct
+const directBusy = computed(
+  () => countryEditor.value?.busy === true || cartState.value !== 'ready',
+)
+const canUpgrade = computed(() =>
+  ['active', 'limited'].includes(account.subscription?.status),
+)
 
 const subscriptionId = computed(() => account.subscription?.id)
 const currentTier = computed(() => account.subscription?.tier)
@@ -58,8 +80,13 @@ const deviceUsage = computed(() =>
       })
     : t('renewal_options_connections'),
 )
-const cartItems = computed(
-  () => savedCartItems.value ?? cart.value?.items ?? [],
+const currentCart = computed(() => savedCart.value ?? cart.value)
+const cartItems = computed(() => currentCart.value?.items ?? [])
+const cartTotal = computed(() => currentCart.value?.price?.total)
+const hasQueuedUpgrades = computed(() =>
+  Object.values(queued.value).some(value =>
+    Array.isArray(value) ? value.length : value != null,
+  ),
 )
 const queued = computed(() => queuedUpgrades(cartItems.value))
 const queuedTierLabel = computed(
@@ -70,7 +97,12 @@ const queuedTierLabel = computed(
 const queuedCountries = computed(() =>
   queued.value.locations.map(country).join(', '),
 )
-const currentTraffic = computed(() => account.subscription?.traffic_package_gb)
+const currentTraffic = computed(() => {
+  const subscription = account.subscription
+  return subscription?.traffic_package_mb != null
+    ? subscription.traffic_package_mb / 1024
+    : subscription?.traffic_package_gb
+})
 const locations = computed(() => account.subscription?.locations)
 const included = computed(() =>
   (locations.value || []).filter(row => row.is_included),
@@ -117,6 +149,40 @@ const packages = computed(() => {
   return choices
 })
 
+const tierUpgrades = computed(() => {
+  if (!canUpgrade.value || currentTier.value !== 'simple') return []
+  return (catalog.value?.tiers ?? [])
+    .filter(row => row.tier === 'premium')
+    .map(row => ({
+      value: row.tier,
+      label: row.name,
+      price: row.price_per_month,
+      item: { type: 'upgrade_tier', tier: row.tier },
+    }))
+})
+const deviceUpgrades = computed(() => {
+  if (!canUpgrade.value) return []
+  return (catalog.value?.device_limits ?? [])
+    .filter(row => row.limit > currentDeviceLimit.value)
+    .map(row => ({
+      value: row.limit,
+      label: String(row.limit),
+      price: row.price_per_month,
+      item: { type: 'add_devices', device_limit: row.limit },
+    }))
+})
+const trafficUpgrades = computed(() => {
+  if (!canUpgrade.value) return []
+  return (catalog.value?.traffic_packages ?? [])
+    .filter(row => row.gb > currentTraffic.value)
+    .map(row => ({
+      value: trafficPayload(row.gb).traffic_mb,
+      label: trafficLabel(row.gb),
+      price: row.price_per_month,
+      item: { type: 'change_traffic_package', ...trafficPayload(row.gb) },
+    }))
+})
+
 const selectedLabels = computed(() => {
   if (status.value !== 'ready') return {}
   return {
@@ -142,28 +208,49 @@ watch([tier, devices, traffic, selected, allowed], reportRenewalChanges, {
   immediate: true,
 })
 
-watch([openUpgrade, status], openRequestedUpgrade, {
-  immediate: true,
-})
+watch(openUpgrade, focusRequestedOptions, { immediate: true, flush: 'post' })
+watch(direct.cart, updateCart)
+watch([selectedCode, subscriptionId], resetSavedCart, { flush: 'sync' })
 
-function updateCartItems(items) {
-  savedCartItems.value = items
+function updateCart(updated) {
+  savedCart.value = updated
 }
 
-function openRequestedUpgrade() {
-  if (
-    openUpgrade.value &&
-    status.value === 'ready' &&
-    tiers.value.length &&
-    !upgradeStarted.value
-  )
-    toggleUpgrade('tier')
+function resetSavedCart() {
+  savedCart.value = null
+  direct.cancelUpgrade()
 }
 
-function toggleUpgrade(section) {
-  upgradeOpen.value = upgradeSection.value !== section || !upgradeOpen.value
-  upgradeSection.value = section
-  upgradeStarted.value = true
+function focusRequestedOptions(open) {
+  if (open) nextTick(() => optionsHeading.value?.focus())
+}
+
+function pendingValues(type, field) {
+  if (!running.value) return []
+  return [...selection.value, ...waiting.value]
+    .filter(item => item.type === type)
+    .map(item => item[field])
+}
+
+function displayedUpgrade(type, field, value) {
+  return pendingValues(type, field).length ? undefined : value
+}
+
+function chooseUpgrade(item) {
+  if (!directBusy.value) direct.chooseUpgrade(item)
+}
+
+function toggleCountries() {
+  countriesStarted.value = true
+  countriesOpen.value = !countriesOpen.value
+}
+
+function closeCountries(event) {
+  if (!countriesOpen.value) return
+  event.preventDefault()
+  event.stopPropagation()
+  countriesOpen.value = false
+  countryTrigger.value?.$el.focus()
 }
 
 function restoreSubscriptionOptions() {
@@ -210,7 +297,9 @@ function renewalChanges() {
 <template>
   <div class="renew-options">
     <header class="limits-heading">
-      <h3>{{ t('account_renew_options') }}</h3>
+      <h3 ref="optionsHeading" tabindex="-1">
+        {{ t('account_renew_options') }}
+      </h3>
       <p>{{ t('account_renew_hint') }}</p>
     </header>
     <BaseAsyncNotice
@@ -223,7 +312,7 @@ function renewalChanges() {
       </template>
     </BaseAsyncNotice>
     <div v-else class="renew-limits">
-      <div v-if="tiers.length" class="renew-row">
+      <div v-if="tiers.length || tierUpgrades.length" class="renew-row">
         <div>
           <b>{{ t('common_tier') }}</b>
           <small v-if="queuedTierLabel" class="queued-note">{{
@@ -231,7 +320,11 @@ function renewalChanges() {
           }}</small>
         </div>
         <div class="renew-choices">
-          <fieldset class="renew-segments" :aria-label="t('common_tier')">
+          <fieldset
+            class="renew-segments"
+            :class="{ 'current-renewal-option': tier === currentTier }"
+            :aria-label="t('common_tier')"
+          >
             <BaseRadio
               v-for="row in tiers"
               :key="row.value"
@@ -245,23 +338,16 @@ function renewalChanges() {
                 monthlyOptionPrice(row.price)
               }}</small>
             </BaseRadio>
+            <DirectUpgradeChoices
+              :options="tierUpgrades"
+              :queued="displayedUpgrade('upgrade_tier', 'tier', queued.tier)"
+              :pending="pendingValues('upgrade_tier', 'tier')"
+              :blocked="directBusy"
+              @choose="chooseUpgrade"
+            />
           </fieldset>
-          <BaseButton
-            variant="link"
-            :aria-expanded="upgradeOpen && upgradeSection === 'tier'"
-            :aria-controls="upgradeTargets.tier"
-            @click="toggleUpgrade('tier')"
-            :aria-label="t('renewal_tier_edit')"
-            >{{ t('common_edit') }}</BaseButton
-          >
         </div>
       </div>
-      <div
-        v-if="tiers.length"
-        v-show="upgradeOpen && upgradeSection === 'tier'"
-        :id="upgradeTargets.tier"
-        class="renew-upgrade-slot"
-      ></div>
       <div class="renew-row renew-country-row">
         <div>
           <b>{{ t('account_countries') }}</b>
@@ -278,20 +364,30 @@ function renewalChanges() {
           />
           <BaseButton
             variant="link"
-            :aria-expanded="upgradeOpen && upgradeSection === 'countries'"
-            :aria-controls="upgradeTargets.countries"
+            ref="countryTrigger"
+            :aria-expanded="countriesOpen"
+            :aria-controls="countriesId"
             :aria-label="t('renewal_countries_edit')"
-            @click="toggleUpgrade('countries')"
+            @click="toggleCountries"
+            @keydown.esc="closeCountries"
             >{{ t('common_edit') }}</BaseButton
           >
         </div>
       </div>
-      <div
-        v-show="upgradeOpen && upgradeSection === 'countries'"
-        :id="upgradeTargets.countries"
-        class="renew-upgrade-slot"
-      ></div>
-      <div v-if="limits.length" class="renew-row">
+      <BaseDisclosurePanel
+        :id="countriesId"
+        :open="countriesOpen"
+        @keydown.esc="closeCountries"
+      >
+        <AccountUpgrade
+          v-if="countriesStarted"
+          ref="countryEditor"
+          :cart-items="cartItems"
+          :blocked="running || replacing || cartState !== 'ready'"
+          @cart-updated="updateCart"
+        />
+      </BaseDisclosurePanel>
+      <div v-if="limits.length || deviceUpgrades.length" class="renew-row">
         <div>
           <b>{{ t('common_devices') }}</b>
           <small>{{ deviceUsage }}</small>
@@ -302,7 +398,13 @@ function renewalChanges() {
           }}</small>
         </div>
         <div class="renew-choices">
-          <fieldset class="renew-segments" :aria-label="t('common_devices')">
+          <fieldset
+            class="renew-segments"
+            :class="{
+              'current-renewal-option': devices === currentDeviceLimit,
+            }"
+            :aria-label="t('common_devices')"
+          >
             <BaseRadio
               v-for="row in limits"
               :key="row.value"
@@ -316,24 +418,23 @@ function renewalChanges() {
                 row.price.amount ? '+' + money(row.price) : t('prices_included')
               }}</small>
             </BaseRadio>
+            <DirectUpgradeChoices
+              :options="deviceUpgrades"
+              :queued="
+                displayedUpgrade(
+                  'add_devices',
+                  'device_limit',
+                  queued.deviceLimit,
+                )
+              "
+              :pending="pendingValues('add_devices', 'device_limit')"
+              :blocked="directBusy"
+              @choose="chooseUpgrade"
+            />
           </fieldset>
-          <BaseButton
-            variant="link"
-            :aria-expanded="upgradeOpen && upgradeSection === 'devices'"
-            :aria-controls="upgradeTargets.devices"
-            @click="toggleUpgrade('devices')"
-            :aria-label="t('renewal_devices_edit')"
-            >{{ t('common_edit') }}</BaseButton
-          >
         </div>
       </div>
-      <div
-        v-if="limits.length"
-        v-show="upgradeOpen && upgradeSection === 'devices'"
-        :id="upgradeTargets.devices"
-        class="renew-upgrade-slot"
-      ></div>
-      <div v-if="packages.length" class="renew-row">
+      <div v-if="packages.length || trafficUpgrades.length" class="renew-row">
         <div>
           <b>{{ t('common_traffic') }}</b>
           <small>{{ t('renewal_options_monthly_volume') }}</small>
@@ -344,7 +445,11 @@ function renewalChanges() {
           }}</small>
         </div>
         <div class="renew-choices">
-          <fieldset class="renew-segments" :aria-label="t('common_traffic')">
+          <fieldset
+            class="renew-segments"
+            :class="{ 'current-renewal-option': traffic === currentTraffic }"
+            :aria-label="t('common_traffic')"
+          >
             <BaseRadio
               v-for="row in packages"
               :key="row.value"
@@ -358,34 +463,62 @@ function renewalChanges() {
                 monthlyOptionPrice(row.price)
               }}</small>
             </BaseRadio>
+            <DirectUpgradeChoices
+              :options="trafficUpgrades"
+              :queued="
+                displayedUpgrade(
+                  'change_traffic_package',
+                  'traffic_mb',
+                  queued.trafficMb,
+                )
+              "
+              :pending="pendingValues('change_traffic_package', 'traffic_mb')"
+              :blocked="directBusy"
+              @choose="chooseUpgrade"
+            />
           </fieldset>
-          <BaseButton
-            variant="link"
-            :aria-expanded="upgradeOpen && upgradeSection === 'traffic'"
-            :aria-controls="upgradeTargets.traffic"
-            @click="toggleUpgrade('traffic')"
-            :aria-label="t('renewal_traffic_edit')"
-            >{{ t('common_edit') }}</BaseButton
-          >
         </div>
       </div>
-      <div
-        v-if="packages.length"
-        v-show="upgradeOpen && upgradeSection === 'traffic'"
-        :id="upgradeTargets.traffic"
-        class="renew-upgrade-slot"
-      ></div>
-      <Teleport
-        v-if="upgradeStarted"
-        defer
-        :to="'#' + upgradeTargets[upgradeSection]"
-      >
-        <AccountUpgrade
-          :section="upgradeSection"
-          :cart-items="cartItems"
-          @cart-updated="updateCartItems"
+      <div v-if="canUpgrade" class="renew-add-on-summary">
+        <small>{{ t('account_upgrade_hint') }}</small>
+        <BaseAsyncNotice
+          v-if="cartState === 'error'"
+          state="error"
+          @retry="retryCart"
         />
-      </Teleport>
+        <div
+          v-if="cartState === 'ready' && hasQueuedUpgrades && cartTotal"
+          class="key-row"
+        >
+          <span>{{ t('account_upgrade_total') }}</span>
+          <strong>{{ money(cartTotal) }}</strong>
+        </div>
+        <BaseButton
+          v-if="message === 'account_upgrade_finish_purchase'"
+          variant="link"
+          to="/checkout"
+          >{{ t('account_cart') }}</BaseButton
+        >
+        <p v-if="replacing" role="status">
+          {{ t('account_upgrade_replace_exclusive') }}
+        </p>
+        <p v-else-if="message" role="status">{{ t(message) }}</p>
+        <div
+          v-if="replacing || (message && selection.length && !running)"
+          class="renew-cart-actions"
+        >
+          <BaseButton
+            v-if="replacing || message !== 'account_upgrade_finish_purchase'"
+            :disabled="directBusy"
+            @click="direct.retryUpgrade"
+          >
+            {{ t(replacing ? 'account_replace' : 'common_retry') }}
+          </BaseButton>
+          <BaseButton variant="link" @click="direct.cancelUpgrade">{{
+            t('account_cancel')
+          }}</BaseButton>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -432,8 +565,18 @@ function renewalChanges() {
 .renew-row:last-child {
   padding-bottom: 0;
 }
-.renew-upgrade-slot {
-  padding: 0 0 14px;
+.renew-add-on-summary {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+}
+.renew-add-on-summary small {
+  color: var(--muted);
+}
+.renew-cart-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .renew-row small {
   display: block;
@@ -448,17 +591,20 @@ function renewalChanges() {
 }
 .renew-choices {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 8px;
   min-width: 0;
+}
+.renew-country-row .renew-choices {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .renew-choices > .text-link {
   align-self: start;
   margin-top: 10px;
 }
 .renew-segments {
-  width: min(100%, 12rem);
+  width: 100%;
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(76px, 100%), 1fr));
@@ -468,8 +614,10 @@ function renewalChanges() {
   border: 1px solid var(--line);
   border-radius: 15px;
 }
-.renew-segments:has(label:nth-of-type(3)) {
-  width: min(100%, 18rem);
+.renew-segments:has(.direct-option[aria-pressed='true'])
+  label.chosen:only-of-type {
+  border-color: transparent;
+  background: transparent;
 }
 .renew-segments label {
   display: grid;

@@ -3,9 +3,17 @@ import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseDisclosurePanel from '@/components/base/BaseDisclosurePanel.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CloseIcon } from '@/components/icons/index.js'
-import { computed, ref, watch } from 'vue'
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  ref,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useBuilder } from '@/stores/subscriptionBuilder'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
@@ -18,6 +26,24 @@ const { t, country, locale } = useDisplay()
 const query = ref('')
 const region = ref('')
 const expanded = ref(false)
+const phoneLayout = window.matchMedia('(max-width: 820px)')
+const compact = ref(phoneLayout.matches)
+const expandButton = useTemplateRef('expandButton')
+
+function updateLayout(event) {
+  compact.value = event.matches
+}
+
+function closeExtraLocations(event) {
+  if (!compact.value || !expanded.value) return
+  event.preventDefault()
+  event.stopPropagation()
+  expanded.value = false
+  expandButton.value?.$el.focus()
+}
+
+onMounted(() => phoneLayout.addEventListener('change', updateLayout))
+onUnmounted(() => phoneLayout.removeEventListener('change', updateLayout))
 
 watch([region, query], collapseLocations)
 
@@ -148,18 +174,35 @@ function chipName(row) {
         v-if="filtered.length"
         id="builder-locations-list"
         class="location-list"
-        :class="{ compact: !expanded && !query.trim() }"
+        @keydown.esc="closeExtraLocations"
       >
-        <LocationChoice v-for="row in filtered" :key="row.id" :row="row" />
+        <LocationChoice
+          v-for="row in filtered.slice(0, 6)"
+          :key="row.id"
+          :row="row"
+        />
+        <BaseDisclosurePanel
+          v-if="filtered.length > 6"
+          class="more-locations"
+          :open="!compact || expanded || Boolean(query.trim())"
+        >
+          <LocationChoice
+            v-for="row in filtered.slice(6)"
+            :key="row.id"
+            :row="row"
+          />
+        </BaseDisclosurePanel>
       </div>
       <p v-else class="muted" role="status">{{ t('common_none') }}</p>
       <BaseButton
         v-if="filtered.length > 6 && !query.trim()"
+        ref="expandButton"
         class="expand-countries"
         variant="text"
         aria-controls="builder-locations-list"
         :aria-expanded="expanded"
         @click="expanded = !expanded"
+        @keydown.esc="closeExtraLocations"
         >{{
           expanded
             ? t('country_picker_collapse')
@@ -180,6 +223,13 @@ function chipName(row) {
 .expand-countries {
   display: none;
 }
+@media (min-width: 821px) {
+  .more-locations,
+  .more-locations :deep(.disclosure-content) {
+    display: contents;
+  }
+}
+
 @media (max-width: 820px) {
   .phone-country-count {
     display: inline;
@@ -187,8 +237,12 @@ function chipName(row) {
   .desktop-country-hint {
     display: none;
   }
-  .compact :deep(.location:nth-child(n + 7)) {
-    display: none;
+  .more-locations {
+    grid-column: 1 / -1;
+  }
+  .more-locations :deep(.disclosure-content) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .expand-countries {
     display: inline-flex;

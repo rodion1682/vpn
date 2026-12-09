@@ -11,7 +11,7 @@ import { useOrderQuote } from '../../composables/useOrderQuote'
 import { useUpgradeCart } from '../../composables/useUpgradeCart'
 
 defineProps({
-  section: { type: String, required: true },
+  blocked: Boolean,
   cartItems: { type: Array, required: true },
 })
 const emit = defineEmits(['cart-updated'])
@@ -39,7 +39,7 @@ const {
   message,
   replacing,
   saved,
-  cartItems: savedCart,
+  cart: savedCart,
 } = useUpgradeCart(selection)
 const showCart = computed(
   () =>
@@ -56,10 +56,12 @@ const submitLabel = computed(() => {
   return retryPending.value ? 'common_retry' : 'account_upgrade_add_to_cart'
 })
 
+defineExpose({ busy })
+
 watch(savedCart, publishCart)
 
-function publishCart(items) {
-  if (items) emit('cart-updated', items)
+function publishCart(cart) {
+  if (cart) emit('cart-updated', cart)
 }
 
 function updateSelection(items, withQueuedPremium) {
@@ -72,10 +74,9 @@ function updateSelection(items, withQueuedPremium) {
   <div v-if="canUpgrade" class="inline-upgrade">
     <UpgradeOptions
       :subscription="subscription"
-      :section="section"
       :cart-items="cartItems"
       :reset-version="saved"
-      :disabled="busy || retryPending"
+      :disabled="blocked || busy || retryPending"
       @selection="updateSelection"
     />
     <section v-enter-view class="glass account-panel upgrade-summary">
@@ -110,7 +111,7 @@ function updateSelection(items, withQueuedPremium) {
       <BaseButton
         variant="primary"
         wide
-        :disabled="!quote || busy"
+        :disabled="blocked || !quote || busy"
         @click="addUpgrades"
       >
         {{ t(submitLabel) }}
