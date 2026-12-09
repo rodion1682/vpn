@@ -4,11 +4,11 @@ import BaseInput from './BaseInput.vue'
 
 const amount = defineModel({ type: String, default: '' })
 
-const input = useTemplateRef('input')
+const input = useTemplateRef('amountInput')
 
 const editing = /^\d*(?:[.,]\d{0,2})?$/
 
-function beforeInput(event) {
+function filterInsertion(event) {
   const input = event.target
 
   if (
@@ -26,7 +26,7 @@ function beforeInput(event) {
   if (!editing.test(next)) event.preventDefault()
 }
 
-function update(event) {
+function updateAmount(event) {
   if (editing.test(event.target.value)) amount.value = event.target.value
   else event.target.value = amount.value
 }
@@ -39,13 +39,13 @@ defineExpose({ focus })
 </script>
 <template>
   <BaseInput
-    ref="input"
+    ref="amountInput"
     :model-value="amount"
     inputmode="decimal"
     pattern="[0-9]+([.,][0-9]{1,2})?"
     :format-message="$t('field_validation_amount')"
-    @beforeinput="beforeInput"
-    @input="update"
+    @beforeinput="filterInsertion"
+    @input="updateAmount"
   >
     <template #control-end><slot name="control-end" /></template>
   </BaseInput>

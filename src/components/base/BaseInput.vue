@@ -39,7 +39,8 @@ const { t } = useI18n()
 const input = ref(null)
 const generatedId = useId()
 const attrs = useAttrs()
-const visible = ref(false)
+const passwordVisible = ref(false)
+
 const iconsByType = {
   email: MailIcon,
   search: SearchIcon,
@@ -66,6 +67,10 @@ const icon = computed(
 )
 
 const fieldId = computed(() => props.id || generatedId)
+const inputType = computed(() =>
+  props.type === 'password' && passwordVisible.value ? 'text' : props.type,
+)
+
 const { touched, validationMessage, validate, refresh } = useFieldValidation(
   input,
   value,
@@ -80,8 +85,8 @@ function fieldError() {
   return ''
 }
 
-function hasSuccess() {
-  if (fieldError()) return false
+function hasSuccess(error = fieldError()) {
+  if (error) return false
   if (props.success) return true
   if (!props.validateSuccess || !touched.value) return false
 
@@ -94,20 +99,25 @@ function hasSuccess() {
 }
 
 function fieldAttributes() {
+  const id = fieldId.value
+  const error = fieldError()
+  const descriptions = [
+    attrs['aria-describedby'],
+    props.hint && !value.value && !error && id + '-hint',
+    error && id + '-error',
+    hasSuccess(error) && id + '-success',
+  ]
+
   return {
     ...attrs,
-    id: fieldId.value,
-    'aria-invalid': fieldError() ? true : attrs['aria-invalid'],
-    'aria-describedby':
-      [
-        attrs['aria-describedby'],
-        props.hint && !value.value && !fieldError() && fieldId.value + '-hint',
-        fieldError() && fieldId.value + '-error',
-        hasSuccess() && fieldId.value + '-success',
-      ]
-        .filter(Boolean)
-        .join(' ') || undefined,
+    id,
+    'aria-invalid': error ? true : attrs['aria-invalid'],
+    'aria-describedby': descriptions.filter(Boolean).join(' ') || undefined,
   }
+}
+
+function togglePasswordVisibility() {
+  passwordVisible.value = !passwordVisible.value
 }
 
 onUpdated(refresh)
@@ -145,7 +155,7 @@ defineExpose({
         ref="input"
         v-model="value"
         v-bind="fieldAttributes()"
-        :type="type === 'password' && visible ? 'text' : type"
+        :type="inputType"
         class="base-input"
         :class="{ success: hasSuccess() }"
         @blur="validate"
@@ -158,14 +168,14 @@ defineExpose({
         class="eye"
         :disabled="$attrs.disabled"
         :aria-label="
-          visible
+          passwordVisible
             ? $t('password_visibility_hide')
             : $t('password_visibility_show')
         "
         :aria-controls="fieldId"
-        @click="visible = !visible"
+        @click="togglePasswordVisibility"
       >
-        <SvgIcon :icon="visible ? EyeOffIcon : EyeIcon" />
+        <SvgIcon :icon="passwordVisible ? EyeOffIcon : EyeIcon" />
       </button>
       <slot name="control-end" />
     </div>
