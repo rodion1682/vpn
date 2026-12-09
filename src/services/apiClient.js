@@ -30,7 +30,9 @@ export async function api(
 
   if (currency) url.searchParams.set('currency', currency)
 
-  const headers = { Accept: pdf ? 'application/pdf' : 'application/json' }
+  const headers = {
+    Accept: pdf ? 'application/json, application/pdf' : 'application/json',
+  }
   const token = privateRequest ? sessionToken() : null
 
   if (token) headers.Authorization = 'Bearer ' + token
