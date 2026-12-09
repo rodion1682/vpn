@@ -19,7 +19,7 @@ import AccountCountries from './components/subscription/AccountCountries.vue'
 
 const props = defineProps({ section: { type: String, required: true } })
 
-const { t, locale } = useDisplay()
+const { t, fullDate } = useDisplay()
 const account = useAccountStore()
 
 const key = computed(() =>
@@ -39,20 +39,12 @@ const subtitle = computed(() => {
 
 const purchaseCompleted = window.history.state?.purchaseCompleted === true
 
-function formatDate(value) {
-  return new Date(value).toLocaleDateString(locale.value, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
-
 function subscriptionSubtitle(subscription) {
   const { tier, status, expires_at, days_left } = subscription
   const plan = tier && tier[0].toUpperCase() + tier.slice(1)
   const expiry = t('cabinet_page_subscription_ends', {
     status: t('common_' + status),
-    date: formatDate(expires_at),
+    date: fullDate(expires_at),
   })
   const remaining =
     days_left != null &&
@@ -67,7 +59,7 @@ function profileSubtitle(user) {
     [user.first_name, user.last_name].filter(Boolean).join(' ') || user.name
   const joined =
     user.created_at &&
-    t('cabinet_page_member_since', { date: formatDate(user.created_at) })
+    t('cabinet_page_member_since', { date: fullDate(user.created_at) })
   return [name, user.email, joined].filter(Boolean).join(' · ')
 }
 </script>

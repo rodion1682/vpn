@@ -9,14 +9,7 @@ import { CopyIcon, LinkIcon, TagIcon } from '@/components/icons'
 import { computed, ref } from 'vue'
 import { useAccountResource } from '@/composables/useAccountResource'
 
-function displayDate(value) {
-  return new Date(value).toLocaleDateString(locale.value, {
-    day: 'numeric',
-    month: 'long',
-  })
-}
-
-const { t, money, locale } = useDisplay()
+const { t, money, dayAndMonth } = useDisplay()
 const copied = ref('')
 const codeInput = ref(null)
 const linkInput = ref(null)
@@ -151,7 +144,7 @@ async function copy(key) {
             ></span
           >
           <time v-if="row.created_at" :datetime="row.created_at">{{
-            displayDate(row.created_at)
+            dayAndMonth(row.created_at)
           }}</time>
           <span v-else>—</span>
           <div>
@@ -159,7 +152,7 @@ async function copy(key) {
               rewardLabels[row.status] || row.status
             }}</span>
             <small v-if="row.credited_at">{{
-              displayDate(row.credited_at)
+              dayAndMonth(row.credited_at)
             }}</small>
           </div>
           <b>{{

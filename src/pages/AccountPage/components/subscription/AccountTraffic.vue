@@ -5,16 +5,19 @@ import { computed, ref, watch } from 'vue'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import AddOnCard from './AddOnCard.vue'
+import {
+  bytesPerGigabyte,
+  bytesPerMegabyte,
+  trafficAxisIntervals,
+  trafficAxisStep,
+  trafficSlots,
+} from '../../utils/trafficChart'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 
-const { t, locale } = useDisplay()
+const { t, locale, dayAndMonth } = useDisplay()
 const { data, state, retry } = useAccountResource(
   '/subscription/traffic?days=30',
 )
-
-const bytesPerMegabyte = 1024 ** 2
-const bytesPerGigabyte = 1024 ** 3
-const millisecondsPerDay = 86_400_000
 
 const days = computed(() => data.value?.daily)
 const summary = computed(() => data.value?.summary)
@@ -23,18 +26,8 @@ const percent = computed(() => {
   if (!limit_bytes) return 0
   return Math.min(100, Math.round((100 * used_bytes) / limit_bytes))
 })
-const peak = computed(() =>
-  Math.max(1, ...(days.value || []).map(day => day.bytes)),
-)
-const axisStep = computed(() => {
-  const ideal = Math.max(1, peak.value / (3 * bytesPerMegabyte))
-  const magnitude = 10 ** Math.floor(Math.log10(ideal))
-  return (
-    [1, 2, 5, 10].find(value => value * magnitude >= ideal) *
-    magnitude *
-    bytesPerMegabyte
-  )
-})
+const axisStep = computed(() => trafficAxisStep(days.value))
+const chartHeight = computed(() => trafficAxisIntervals * axisStep.value)
 const dailyAverage = computed(() => {
   const rows = days.value
   if (!rows?.length) return ''
@@ -54,22 +47,7 @@ function gb(bytes) {
   )
 }
 
-const slots = computed(() => {
-  const { from, to, daily } = data.value || {}
-  if (!daily?.length || !from || !to) return daily || []
-  const start = Date.parse(from.slice(0, 10) + 'T00:00:00Z')
-  const end = Date.parse(to.slice(0, 10) + 'T00:00:00Z')
-  const count = (end - start) / millisecondsPerDay + 1
-  if (!Number.isInteger(count) || count < 1 || count > 92) return daily
-  const byDate = new Map(daily.map(row => [row.date.slice(0, 10), row]))
-  return Array.from({ length: count }, (_, index) => {
-    const date = new Date(start + index * millisecondsPerDay)
-      .toISOString()
-      .slice(0, 10)
-    return byDate.get(date) || { date, bytes: null }
-  })
-})
-
+const slots = computed(() => trafficSlots(data.value ?? undefined))
 const selectedDay = ref('')
 
 watch(days, clearSelectedDay)
@@ -87,11 +65,8 @@ function dayAmount(bytes) {
         (' ' + t('traffic_units_mb'))
 }
 
-function date(value) {
-  return new Date(value).toLocaleDateString(locale.value, {
-    day: 'numeric',
-    month: 'long',
-  })
+function barHeight(bytes) {
+  return Math.max(1, (100 * bytes) / chartHeight.value) + '%'
 }
 </script>
 <template>
@@ -149,7 +124,7 @@ function date(value) {
             </div>
             <div v-if="summary.resets_at" class="key-row">
               <span>{{ t('account_traffic_reset') }}</span>
-              <b>{{ date(summary.resets_at) }}</b>
+              <b>{{ dayAndMonth(summary.resets_at) }}</b>
             </div>
           </div>
           <progress
@@ -159,8 +134,9 @@ function date(value) {
           />
           <div class="period-caption">
             <small v-if="summary.period_started_at && summary.resets_at"
-              >{{ t('usage_stats_from') }} {{ date(summary.period_started_at) }}
-              {{ t('top_up_to') }} {{ date(summary.resets_at) }}</small
+              >{{ t('usage_stats_from') }}
+              {{ dayAndMonth(summary.period_started_at) }} {{ t('top_up_to') }}
+              {{ dayAndMonth(summary.resets_at) }}</small
             >
             <small>{{ percent }}%</small>
           </div>
@@ -202,7 +178,7 @@ function date(value) {
             <label
               v-else
               :style="{
-                height: Math.max(1, (100 * day.bytes) / (axisStep * 3)) + '%',
+                height: barHeight(day.bytes),
               }"
             >
               <input
@@ -210,7 +186,9 @@ function date(value) {
                 type="radio"
                 name="usage-day"
                 :value="day.date"
-                :aria-label="date(day.date) + ' · ' + dayAmount(day.bytes)"
+                :aria-label="
+                  dayAndMonth(day.date) + ' · ' + dayAmount(day.bytes)
+                "
                 class="sr-only"
               />
               <i aria-hidden="true"></i>
@@ -219,21 +197,23 @@ function date(value) {
                 class="chart-selection"
               /><span class="chart-tip" aria-hidden="true"
                 ><b>{{ dayAmount(day.bytes) }}</b
-                >{{ date(day.date) }}</span
+                >{{ dayAndMonth(day.date) }}</span
               >
             </label>
           </template>
         </fieldset>
       </div>
       <div class="chart-dates">
-        <time>{{ date(slots[0].date) }}</time>
-        <time v-if="data.daily.length > 1">{{ date(slots.at(-1).date) }}</time>
+        <time>{{ dayAndMonth(slots[0].date) }}</time>
+        <time v-if="data.daily.length > 1">{{
+          dayAndMonth(slots.at(-1).date)
+        }}</time>
       </div>
       <details v-disclosure>
         <summary>{{ t('account_daily') }}</summary>
         <div>
           <div v-for="day in data.daily" :key="day.date" class="key-row">
-            <time :datetime="day.date">{{ date(day.date) }}</time>
+            <time :datetime="day.date">{{ dayAndMonth(day.date) }}</time>
             <b>{{ dayAmount(day.bytes) }}</b>
           </div>
         </div>

@@ -9,7 +9,7 @@ import HistoryPagination from './HistoryPagination.vue'
 const props = defineProps({ recent: Boolean })
 
 const page = ref(1)
-const { t, money, locale } = useDisplay()
+const { t, money, dayAndMonth } = useDisplay()
 const labels = computed(() => ({
   top_up: t('statement_deposit'),
   purchase: t('guide_buy_tab'),
@@ -59,10 +59,7 @@ const rows = computed(() => {
           }}</small>
         </div>
         <time :datetime="row.created_at">{{
-          new Date(row.created_at).toLocaleDateString(locale, {
-            day: 'numeric',
-            month: 'long',
-          })
+          dayAndMonth(row.created_at)
         }}</time>
         <div class="operation-amount">
           <strong :class="{ credit: row.amount.amount > 0 }"

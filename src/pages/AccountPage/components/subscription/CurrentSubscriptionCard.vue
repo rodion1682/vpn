@@ -15,7 +15,7 @@ const props = defineProps({
   plans: { type: Array, default: () => [] },
 })
 
-const { t, money, locale } = useDisplay()
+const { t, money, fullDate } = useDisplay()
 const { selectedCode, status: currencyStatus } = storeToRefs(useCurrencyStore())
 const order = ref(null)
 const subscriptionId = computed(() => props.subscription.id)
@@ -53,12 +53,7 @@ function toSecond(value) {
 
 function formatDate(value) {
   const date = Date.parse(value)
-  if (!Number.isFinite(date)) return ''
-  return new Intl.DateTimeFormat(locale.value, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(date)
+  return Number.isFinite(date) ? fullDate(date) : ''
 }
 
 async function refreshOrder() {

@@ -17,7 +17,7 @@ import {
   AndroidIcon,
 } from '@/components/icons'
 
-const { t, locale } = useDisplay()
+const { t, dayAndMonth } = useDisplay()
 const account = useAccountStore()
 const { data, state, retry } = useAccountResource('/subscription/devices')
 
@@ -73,13 +73,6 @@ async function confirmRemoval(device, event) {
   failed.value = false
   await nextTick()
   dialog.value.showModal()
-}
-
-function date(value) {
-  return new Date(value).toLocaleDateString(locale.value, {
-    day: 'numeric',
-    month: 'long',
-  })
 }
 </script>
 <template>
@@ -186,14 +179,14 @@ function date(value) {
       <span class="device-meta"
         ><small>{{ t('common_selected') }}</small
         ><time v-if="device.added_at" :datetime="device.added_at">{{
-          date(device.added_at)
+          dayAndMonth(device.added_at)
         }}</time
         ><template v-else>—</template></span
       >
       <span class="device-meta"
         ><small>{{ t('device_list_last_seen') }}</small
         ><time v-if="device.last_seen_at" :datetime="device.last_seen_at">{{
-          date(device.last_seen_at)
+          dayAndMonth(device.last_seen_at)
         }}</time
         ><template v-else>—</template></span
       >

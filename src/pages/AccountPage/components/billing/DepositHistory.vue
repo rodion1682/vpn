@@ -8,6 +8,7 @@ import { computed, ref } from 'vue'
 import { apiFeatures } from '@/config/apiFeatures'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
+import { toMinorUnits } from '@/utils/formatPrice'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import HistoryPagination from './HistoryPagination.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
@@ -60,20 +61,16 @@ const invalidAmountRange = computed(() => {
   return (
     amount_min !== '' &&
     amount_max !== '' &&
-    minorUnits(amount_min) > minorUnits(amount_max)
+    toMinorUnits(amount_min) > toMinorUnits(amount_max)
   )
 })
-
-function minorUnits(amount) {
-  return Math.round(Number(amount.replace(',', '.')) * 100)
-}
 
 function apply() {
   if (invalidAmountRange.value) return
 
   const query = { ...filters.value }
   for (const key of ['amount_min', 'amount_max']) {
-    if (query[key] !== '') query[key] = minorUnits(query[key])
+    if (query[key] !== '') query[key] = toMinorUnits(query[key])
   }
   page.value = 1
   applied.value = Object.fromEntries(

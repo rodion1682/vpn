@@ -16,7 +16,7 @@ defineProps({ overview: Boolean })
 
 const account = useAccountStore()
 const currency = useCurrencyStore()
-const { t, money, locale } = useDisplay()
+const { t, money, fullDate } = useDisplay()
 const controller = new AbortController()
 
 onScopeDispose(() => controller.abort())
@@ -38,13 +38,7 @@ const upcomingCharge = computed(() => {
 })
 
 const chargeDate = computed(() =>
-  upcomingCharge.value
-    ? new Date(upcomingCharge.value.at).toLocaleDateString(locale.value, {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
-    : '',
+  upcomingCharge.value ? fullDate(upcomingCharge.value.at) : '',
 )
 
 const plans = ref([])

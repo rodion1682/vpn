@@ -24,7 +24,7 @@ function clearFundingQuery() {
   router.replace({ path: route.path, query, hash: route.hash })
 }
 
-const { t, money, locale } = useDisplay()
+const { t, money, fullDate } = useDisplay()
 const site = useSiteSettings()
 const account = useAccountStore()
 const dialog = ref(null)
@@ -148,13 +148,7 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
       </h2>
       <template v-if="account.nextCharge">
         <p>
-          {{
-            new Date(account.nextCharge.at).toLocaleDateString(locale, {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })
-          }}
+          {{ fullDate(account.nextCharge.at) }}
         </p>
         <strong class="amount">{{ money(account.nextCharge.amount) }}</strong>
         <p v-if="account.nextCharge.covered" class="covered">

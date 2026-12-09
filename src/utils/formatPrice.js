@@ -1,3 +1,7 @@
+export function toMinorUnits(amount) {
+  return Math.round(Number(amount.replace(',', '.')) * 100)
+}
+
 export function formatPrice(money, locale) {
   if (money == null) return ''
   const parts = new Intl.NumberFormat(locale, {

@@ -31,7 +31,8 @@ const emit = defineEmits(['available'])
 const currency = useCurrencyStore()
 const account = useAccountStore()
 const { selectedCode, status: currencyStatus } = storeToRefs(currency)
-const { t, money, country, locale, quoteLineLabel } = useDisplay()
+const { t, money, country, dayAndMonth, fullDate, quoteLineLabel } =
+  useDisplay()
 
 const submitButton = ref(null)
 const renewalChanges = ref({})
@@ -297,16 +298,7 @@ watch(options, selectDefaultOption, { immediate: true })
         </p>
         <small v-if="kind === 'renewal' && account.subscription?.expires_at"
           >{{ t('common_until') }}
-          {{
-            new Date(account.subscription.expires_at).toLocaleDateString(
-              locale,
-              {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              },
-            )
-          }}</small
+          {{ fullDate(account.subscription.expires_at) }}</small
         >
         <small
           v-if="
@@ -571,11 +563,7 @@ watch(options, selectDefaultOption, { immediate: true })
         >
           <SvgIcon :icon="InfoIcon" /><span>
             {{ t('add_ons_single_until') }}
-            {{
-              new Date(
-                account.subscription.traffic.resets_at,
-              ).toLocaleDateString(locale, { day: 'numeric', month: 'long' })
-            }}.</span
+            {{ dayAndMonth(account.subscription.traffic.resets_at) }}.</span
           >
         </p>
         <p

@@ -8,6 +8,7 @@ import BaseFormError from '@/components/base/BaseFormError.vue'
 import { createTopUpPayment } from '@/services/topUpPayment'
 import { sessionToken } from '@/storage/apiSession'
 import { useDisplay } from '@/composables/useDisplay'
+import { toMinorUnits } from '@/utils/formatPrice'
 import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseAmountInput from '@/components/base/BaseAmountInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -52,7 +53,7 @@ const suggestedAmount = computed(() => {
 
 const minor = computed(() =>
   /^\d+(?:[.,]\d{1,2})?$/.test(String(amount.value))
-    ? Math.round(Number(String(amount.value).replace(',', '.')) * 100)
+    ? toMinorUnits(String(amount.value))
     : NaN,
 )
 

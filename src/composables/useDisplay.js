@@ -22,6 +22,21 @@ export function useDisplay() {
     return regions.value.of(row.country_code) || row.country_name
   }
 
+  function dayAndMonth(value) {
+    return new Date(value).toLocaleDateString(locale.value, {
+      day: 'numeric',
+      month: 'long',
+    })
+  }
+
+  function fullDate(value) {
+    return new Date(value).toLocaleDateString(locale.value, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+  }
+
   function quoteLineLabel(kind) {
     const key = 'quote_line_' + kind
     return t(te(key) ? key : 'quote_line_other')
@@ -33,6 +48,8 @@ export function useDisplay() {
     locale,
     money: value => formatPrice(value, locale.value) || t('common_empty'),
     country,
+    dayAndMonth,
+    fullDate,
     quoteLineLabel,
     months: number => unit.value.format(number),
   }
