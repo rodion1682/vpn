@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import PaymentResultDetails from './components/PaymentResultDetails.vue'
 import PaymentSupport from './components/PaymentSupport.vue'
 import BasePagePanel from '@/components/base/BasePagePanel.vue'
@@ -30,7 +31,11 @@ const { state, status, funds, balanceFailed, payment, reload } =
         <img src="/art/v2/payment-error.webp" width="108" height="108" alt="" />
       </div>
     </template>
-    <p v-if="state === 'invalid'">{{ t('common_bad_token') }}</p>
+    <BaseNotice
+      v-if="state === 'invalid'"
+      tone="error"
+      :title="t('common_bad_token')"
+    />
     <BaseAsyncNotice
       v-else-if="state !== 'ready'"
       :state="state"

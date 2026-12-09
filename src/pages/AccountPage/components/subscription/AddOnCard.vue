@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import { storeToRefs } from 'pinia'
 import { computed, nextTick, onWatcherCleanup, ref, watch } from 'vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
@@ -582,7 +583,11 @@ watch(options, selectDefaultOption, { immediate: true })
           {{ t('add_ons_surcharge') }}
           {{ t('account_days', preview.period_days) }}
         </p>
-        <p v-if="message" role="status">{{ t(message) }}</p>
+        <BaseNotice
+          v-if="message"
+          :tone="confirmingReplacement ? 'info' : 'error'"
+          :title="t(message)"
+        />
         <BaseButton
           ref="submitButton"
           :disabled="!item || !preview || busy"

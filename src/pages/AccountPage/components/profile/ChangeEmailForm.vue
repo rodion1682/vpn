@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseForm from '@/components/base/BaseForm.vue'
 import { reactive, ref } from 'vue'
 import ProfileFormError from './ProfileFormError.vue'
@@ -105,9 +106,11 @@ async function submit() {
     <BaseButton variant="primary" type="submit" :disabled="busy">{{
       t('profile_forms_change_email')
     }}</BaseButton>
-    <p v-if="feedback === 'account_saved'" role="status">
-      {{ t(feedback) }}
-    </p>
+    <BaseNotice
+      v-if="feedback === 'account_saved'"
+      tone="success"
+      :title="t(feedback)"
+    />
   </BaseForm>
 </template>
 <style scoped>

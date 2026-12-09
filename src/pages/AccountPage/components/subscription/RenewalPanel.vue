@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseRadio from '@/components/base/BaseRadio.vue'
 import { referenceData } from '@/services/referenceData'
 import { periodLabel } from '@/utils/subscriptionCatalog'
@@ -221,7 +222,7 @@ async function toggle(
         }}</small
       >
     </div>
-    <p v-if="failed" role="status">{{ t('common_error') }}</p>
+    <BaseNotice v-if="failed" tone="error" :title="t('common_error')" />
     <BaseButton
       v-if="overview"
       variant="link"

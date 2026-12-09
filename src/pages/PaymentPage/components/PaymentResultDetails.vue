@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import { computed } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
@@ -21,23 +22,32 @@ const paymentMethod = computed(() => {
 })
 </script>
 <template>
+  <BaseNotice
+    v-if="status === 'credited'"
+    tone="success"
+    :title="t('common_credited')"
+    :message="
+      funds ? t('funds_balance_now', { balance: money(funds) }) : undefined
+    "
+  />
+  <BaseNotice
+    v-else-if="status === 'paymentExpired'"
+    tone="error"
+    :title="t('common_payment_expired')"
+  />
   <h2
-    v-if="status !== 'failed'"
+    v-else-if="status !== 'failed'"
     role="status"
     class="payment-state"
     :class="status"
   >
-    {{
-      t(
-        status === 'paymentExpired'
-          ? 'common_payment_expired'
-          : 'common_' + status,
-      )
-    }}
+    {{ t('common_' + status) }}
   </h2>
-  <p v-if="status === 'failed'" class="payment-description">
-    {{ t('payment_result_cannot_fund') }}
-  </p>
+  <BaseNotice
+    v-if="status === 'failed'"
+    tone="error"
+    :message="t('payment_result_cannot_fund')"
+  />
   <div class="receipt">
     <div v-if="payment?.id" class="key-row">
       <span>{{ t('payment_result_payment_id') }}</span>
@@ -56,16 +66,21 @@ const paymentMethod = computed(() => {
         t('deposits_failed')
       }}</strong>
     </div>
-    <div v-if="funds" class="key-row">
+    <div v-if="funds && status !== 'credited'" class="key-row">
       <span>{{ t('common_balance') }}</span><b>{{ money(funds) }}</b>
     </div>
   </div>
-  <p v-if="balanceFailed" role="status">
-    {{ t('payment_result_balance_unavailable') }}
-    <BaseButton @click="emit('reload')">{{
-      t('payment_result_reload')
-    }}</BaseButton>
-  </p>
+  <BaseNotice
+    v-if="balanceFailed"
+    tone="error"
+    :title="t('payment_result_balance_unavailable')"
+  >
+    <template #actions
+      ><BaseButton @click="emit('reload')">{{
+        t('payment_result_reload')
+      }}</BaseButton></template
+    >
+  </BaseNotice>
   <BaseButton
     v-if="status === 'failed' || status === 'paymentExpired'"
     variant="primary"
@@ -78,12 +93,6 @@ const paymentMethod = computed(() => {
   </BaseButton>
 </template>
 <style scoped>
-.payment-description {
-  color: #c4cfe4;
-  font-size: 0.94rem;
-  line-height: 1.55;
-  margin-top: -10px;
-}
 .receipt {
   padding: 4px 16px;
   border: 1px solid var(--line);
@@ -122,14 +131,6 @@ const paymentMethod = computed(() => {
   font-size: 1rem;
   line-height: 1.35;
   letter-spacing: normal;
-}
-.payment-state.credited {
-  background: #10353e;
-  color: #66e4ce;
-}
-.payment-state.paymentExpired {
-  background: #292b40;
-  color: #e0dced;
 }
 .error-chip {
   display: inline-flex;

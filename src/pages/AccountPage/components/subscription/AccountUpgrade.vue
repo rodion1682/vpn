@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDisplay } from '@/composables/useDisplay'
@@ -37,6 +38,7 @@ const {
   busy,
   retryPending,
   message,
+  messageTone,
   replacing,
   saved,
   cart: savedCart,
@@ -104,10 +106,11 @@ function updateSelection(items, withQueuedPremium) {
           t('account_upgrade_queued_premium')
         }}</small>
       </template>
-      <p v-if="replacing" role="status">
-        {{ t('account_upgrade_replace_exclusive') }}
-      </p>
-      <p v-else-if="message" role="status">{{ t(message) }}</p>
+      <BaseNotice
+        v-if="replacing"
+        :title="t('account_upgrade_replace_exclusive')"
+      />
+      <BaseNotice v-else-if="message" :tone="messageTone" :title="t(message)" />
       <BaseButton
         variant="primary"
         wide

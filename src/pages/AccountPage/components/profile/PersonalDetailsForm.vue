@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseForm from '@/components/base/BaseForm.vue'
 import { storeToRefs } from 'pinia'
 import { ref, watch } from 'vue'
@@ -74,9 +75,11 @@ function submit() {
     <BaseButton type="submit" variant="primary" :disabled="busy">{{
       t('common_save')
     }}</BaseButton>
-    <p v-if="feedback === 'account_saved'" role="status">
-      {{ t(feedback) }}
-    </p>
+    <BaseNotice
+      v-if="feedback === 'account_saved'"
+      tone="success"
+      :title="t(feedback)"
+    />
   </BaseForm>
 </template>
 <style scoped>

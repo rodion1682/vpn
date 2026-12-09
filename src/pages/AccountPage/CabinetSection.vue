@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import CabinetPageSkeleton from '@/pages/AccountPage/components/CabinetPageSkeleton.vue'
 import { computed } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
@@ -63,13 +64,12 @@ function profileSubtitle(user) {
 }
 </script>
 <template>
-  <p
+  <BaseNotice
     v-if="section === 'connect' && purchaseCompleted"
-    role="status"
-    class="notice"
-  >
-    {{ t('cabinet_page_purchase_success') }}
-  </p>
+    tone="success"
+    :title="t('cabinet_page_purchase_success')"
+    :message="t('cabinet_page_purchase_connect')"
+  />
   <header v-enter-view class="cabinet-title">
     <h1>{{ t('account_' + key) }}</h1>
     <p>{{ subtitle }}</p>

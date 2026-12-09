@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseFormError from '@/components/base/BaseFormError.vue'
 
 defineProps({ message: String })
@@ -11,14 +12,12 @@ const formErrors = [
 ]
 </script>
 <template>
-  <p
+  <BaseNotice
     v-if="successes.includes(message)"
     id="auth-feedback"
-    class="notice"
-    role="status"
-  >
-    {{ $t(message) }}
-  </p>
+    tone="success"
+    :title="$t(message)"
+  />
   <BaseFormError
     v-else-if="message"
     id="auth-feedback"

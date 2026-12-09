@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import { saveCheckoutDraft } from '@/storage/checkout'
 import PromoCodeField from '@/components/subscription/PromoCodeField.vue'
 import { apiFeatures } from '@/config/apiFeatures'
@@ -86,9 +87,9 @@ function checkout() {
       :invalid="store.invalidPromo"
       :currency="currencyStore.selectedCode"
     />
-    <p v-if="store.removed.length" class="notice" role="status">
+    <BaseNotice v-if="store.removed.length">
       {{ t('common_removed') }}: {{ store.removed.map(country).join(', ') }}
-    </p>
+    </BaseNotice>
     <div
       class="order-total"
       aria-live="polite"

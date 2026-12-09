@@ -24,6 +24,7 @@ function loadCaptcha() {
 }
 </script>
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 
@@ -79,8 +80,11 @@ defineExpose({ reset })
 </script>
 <template>
   <div ref="container"></div>
-  <p v-if="failed" class="notice" role="status">
-    {{ $t('captcha_load_failed') }}
-    <BaseButton @click="retry">{{ $t('common_retry') }}</BaseButton>
-  </p>
+  <BaseNotice v-if="failed" tone="error" :title="$t('captcha_load_failed')">
+    <template #actions
+      ><BaseButton @click="retry">{{
+        $t('common_retry')
+      }}</BaseButton></template
+    >
+  </BaseNotice>
 </template>

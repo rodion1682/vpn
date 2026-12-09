@@ -372,13 +372,6 @@
   font-size: 0.875rem;
   line-height: 1.5;
 }
-.notice {
-  padding: 10px 12px;
-  border-radius: 10px;
-  color: #f5dfc2;
-  background: #372f32;
-  font-size: 0.9rem;
-}
 .skeleton {
   display: grid;
   gap: 8px;

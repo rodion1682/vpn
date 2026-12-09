@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -170,9 +171,13 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
               : t('funds_sufficient')
           }}
         </p>
-        <p v-else-if="account.nextCharge.shortfall">
-          {{ t('funds_shortfall') }} {{ money(account.nextCharge.shortfall) }}
-        </p>
+        <BaseNotice
+          v-else-if="account.nextCharge.shortfall"
+          tone="error"
+          :title="
+            t('funds_shortfall') + ' ' + money(account.nextCharge.shortfall)
+          "
+        />
       </template>
       <p v-else>
         {{

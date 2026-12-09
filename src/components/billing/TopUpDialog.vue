@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseForm from '@/components/base/BaseForm.vue'
 import { ref, watch, computed, nextTick, onScopeDispose } from 'vue'
 import { useCurrencyStore } from '@/stores/currency'
@@ -331,12 +332,11 @@ defineExpose({ showModal })
             :invalid="invalid"
             @edit="changePayer"
           />
-          <p
+          <BaseNotice
             v-if="message && message !== 'common_validation_failed'"
-            role="status"
-          >
-            {{ t(message) }}
-          </p>
+            tone="error"
+            :title="t(message)"
+          />
           <BaseButton type="submit" variant="primary" wide :disabled="busy"
             >{{ t(busy ? 'common_loading' : 'account_to_payment')
             }}<template v-if="payable && !busy">

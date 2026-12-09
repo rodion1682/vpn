@@ -1,12 +1,11 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/services/apiClient'
 import { useAuth } from '@/stores/auth'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BasePagePanel from '@/components/base/BasePagePanel.vue'
-import SvgIcon from '@/components/icons/SvgIcon.vue'
-import { CheckIcon, InfoIcon } from '@/components/icons'
 import AuthAccountPrompt from './AuthAccountPrompt.vue'
 import AuthFeedback from './AuthFeedback.vue'
 import { useAuthSubmission } from '../composables/useAuthSubmission'
@@ -61,18 +60,12 @@ onMounted(() => {
     <p v-else-if="busy" role="status" class="verify-instructions">
       {{ $t('auth_form_checking_link') }}
     </p>
-    <p v-if="done" class="verification-feedback success" role="status">
-      <SvgIcon :icon="CheckIcon" />{{ $t('auth_form_verification_complete') }}
-    </p>
-    <div
-      v-else-if="message"
-      class="verification-feedback"
-      :class="message === 'common_sent' ? 'success' : 'issue'"
-    >
-      <SvgIcon
-        :icon="message === 'common_sent' ? CheckIcon : InfoIcon"
-      /><AuthFeedback :message="message" />
-    </div>
+    <BaseNotice
+      v-if="done"
+      tone="success"
+      :title="$t('auth_form_verification_complete')"
+    />
+    <AuthFeedback v-else-if="message" :message="message" />
     <BaseButton
       v-if="awaitingVerification"
       variant="primary"
@@ -115,36 +108,6 @@ onMounted(() => {
   min-height: 54px;
   justify-content: center;
   border-radius: 16px;
-}
-.verification-feedback {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  border: 1px solid;
-  border-radius: 14px;
-  padding: 14px 16px;
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-.verification-feedback .svg-icon {
-  margin-top: 3px;
-}
-.verification-feedback.success {
-  color: #a4f6e8;
-  background: #102b36;
-  border-color: #317b78;
-}
-.verification-feedback.issue {
-  color: #ffd2e0;
-  background: #33182d;
-  border-color: #834358;
-}
-.verification-feedback :deep(.notice) {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  color: inherit;
-  background: transparent;
 }
 @media (max-width: 550px) {
   .verify-email :deep(.form-panel) {

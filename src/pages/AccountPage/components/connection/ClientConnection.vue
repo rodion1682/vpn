@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import CabinetPageSkeleton from '@/pages/AccountPage/components/CabinetPageSkeleton.vue'
 import { computed, nextTick, ref, toRef } from 'vue'
@@ -285,12 +286,13 @@ async function copy() {
           <BaseButton v-else tone="danger" @click="resetState = 'confirm'">{{
             t('account_reset_link')
           }}</BaseButton>
-          <p
+          <BaseNotice
             v-if="resetState === 'ready' || resetState === 'error'"
-            role="status"
-          >
-            {{ t(resetState === 'ready' ? 'account_saved' : 'common_error') }}
-          </p>
+            :tone="resetState === 'ready' ? 'success' : 'error'"
+            :title="
+              t(resetState === 'ready' ? 'account_saved' : 'common_error')
+            "
+          />
         </section>
         <section v-enter-view class="glass account-panel connection-apps">
           <h2>{{ t('account_apps_guide') }}</h2>

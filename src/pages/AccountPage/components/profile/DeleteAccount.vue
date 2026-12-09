@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -71,7 +72,7 @@ function open(event) {
         /></BaseButton>
       </header>
       <p id="delete-description">{{ t('account_delete_warning') }}</p>
-      <p v-if="failed" role="status">{{ t('common_error') }}</p>
+      <BaseNotice v-if="failed" tone="error" :title="t('common_error')" />
       <div class="remove-actions">
         <BaseButton autofocus :disabled="busy" @click="dialog.close()">{{
           t('account_cancel')

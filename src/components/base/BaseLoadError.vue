@@ -4,6 +4,7 @@ import { shallowReactive } from 'vue'
 const failures = shallowReactive(new Set())
 </script>
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import { onScopeDispose } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseButton from './BaseButton.vue'
@@ -25,14 +26,15 @@ function retryFailedLoads() {
 </script>
 
 <template>
-  <div
+  <BaseNotice
     v-if="failures.values().next().value === retry"
-    class="notice"
-    role="status"
+    tone="error"
+    :title="failures.size === 1 && message ? message : t('common_error')"
   >
-    {{ failures.size === 1 && message ? message : t('common_error') }}
-    <BaseButton variant="text" @click="retryFailedLoads">{{
-      t('common_retry')
-    }}</BaseButton>
-  </div>
+    <template #actions>
+      <BaseButton variant="text" @click="retryFailedLoads">{{
+        t('common_retry')
+      }}</BaseButton>
+    </template>
+  </BaseNotice>
 </template>

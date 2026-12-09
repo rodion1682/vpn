@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { storeToRefs } from 'pinia'
 import {
@@ -61,7 +62,7 @@ const openUpgrade = toRef(props, 'openUpgrade')
 const countriesOpen = ref(false)
 const countriesStarted = ref(false)
 const countriesId = useId()
-const { message, replacing, running, selection, waiting } = direct
+const { message, messageTone, replacing, running, selection, waiting } = direct
 const directBusy = computed(
   () => countryEditor.value?.busy === true || cartState.value !== 'ready',
 )
@@ -530,10 +531,15 @@ function renewalChanges() {
           to="/checkout"
           >{{ t('account_cart') }}</BaseButton
         >
-        <p v-if="replacing" role="status">
-          {{ t('account_upgrade_replace_exclusive') }}
-        </p>
-        <p v-else-if="message" role="status">{{ t(message) }}</p>
+        <BaseNotice
+          v-if="replacing"
+          :title="t('account_upgrade_replace_exclusive')"
+        />
+        <BaseNotice
+          v-else-if="message"
+          :tone="messageTone"
+          :title="t(message)"
+        />
         <div
           v-if="replacing || (message && selection.length && !running)"
           class="renew-cart-actions"

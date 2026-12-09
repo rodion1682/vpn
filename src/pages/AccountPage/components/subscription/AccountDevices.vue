@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import AddOnCard from './AddOnCard.vue'
 import { computed, ref, nextTick } from 'vue'
@@ -238,7 +239,7 @@ async function confirmRemoval(device, event) {
         <p>
           {{ t('device_list_removal_help') }}
         </p>
-        <p v-if="failed" role="alert">{{ t('common_error') }}</p>
+        <BaseNotice v-if="failed" tone="error" :title="t('common_error')" />
         <div class="dialog-actions">
           <BaseButton autofocus :disabled="busy" @click="dialog.close()">{{
             t('account_cancel')

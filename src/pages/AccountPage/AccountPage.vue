@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import CabinetPageSkeleton from '@/pages/AccountPage/components/CabinetPageSkeleton.vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/accountOverview'
@@ -89,15 +90,13 @@ const steps = computed(() => [
       <p>
         {{ t('onboarding_verification', { email: account.user.email }) }}
       </p>
-      <small
+      <BaseNotice
         v-if="resendState === 'sent' || resendState === 'error'"
-        role="status"
-        >{{
-          resendState === 'sent'
-            ? t('onboarding_email_resent')
-            : t('common_error')
-        }}</small
-      >
+        :tone="resendState === 'sent' ? 'success' : 'error'"
+        :title="
+          t(resendState === 'sent' ? 'onboarding_email_resent' : 'common_error')
+        "
+      />
     </div>
     <BaseButton
       :disabled="resendState === 'sending'"
@@ -168,7 +167,7 @@ const steps = computed(() => [
   background: linear-gradient(100deg, #111a32ec, #163667ab);
   margin-bottom: 24px;
 }
-.verification-note svg {
+.verification-note > svg {
   color: #9dbbff;
   width: 24px;
   height: 24px;

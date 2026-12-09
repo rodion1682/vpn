@@ -17,6 +17,18 @@ export function useUpgradeCart(selection, { quoteBeforeWrite = false } = {}) {
   const saved = ref(0)
   const cart = ref(null)
   const replacement = ref(null)
+
+  const messageTone = computed(() => {
+    if (
+      ['account_upgrade_added', 'account_upgrade_already_queued'].includes(
+        message.value,
+      )
+    )
+      return 'success'
+    return message.value === 'account_upgrade_finish_purchase'
+      ? 'info'
+      : 'error'
+  })
   const controller = new AbortController()
 
   const selectionKey = computed(() =>
@@ -140,6 +152,7 @@ export function useUpgradeCart(selection, { quoteBeforeWrite = false } = {}) {
     busy,
     retryPending,
     message,
+    messageTone,
     replacing,
     saved,
     cart,

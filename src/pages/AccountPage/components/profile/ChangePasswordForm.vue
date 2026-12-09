@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import { newPasswordPattern } from '@/utils/fieldValidation'
 import BaseForm from '@/components/base/BaseForm.vue'
 import { computed, ref } from 'vue'
@@ -93,8 +94,10 @@ async function submit() {
     <BaseButton variant="primary" type="submit" :disabled="busy">{{
       t('profile_forms_change_password')
     }}</BaseButton>
-    <p v-if="feedback === 'account_saved'" role="status">
-      {{ t(feedback) }}
-    </p>
+    <BaseNotice
+      v-if="feedback === 'account_saved'"
+      tone="success"
+      :title="t(feedback)"
+    />
   </BaseForm>
 </template>

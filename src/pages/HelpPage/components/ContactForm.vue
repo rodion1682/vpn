@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseForm from '@/components/base/BaseForm.vue'
 import { nextTick, reactive, ref } from 'vue'
 import { api } from '@/services/apiClient'
@@ -174,7 +175,7 @@ async function submit() {
       v-model="token"
       :site-key="siteKey"
     />
-    <p v-else class="notice">{{ t('contact_form_unavailable') }}</p>
+    <BaseNotice v-else tone="error" :title="t('contact_form_unavailable')" />
     <BaseFieldFeedback
       v-if="siteKey && !token && captchaRequired"
       error

@@ -1,4 +1,5 @@
 <script setup>
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { computed, ref, watch } from 'vue'
 import { useSiteSettings } from '@/stores/siteSettings'
@@ -55,6 +56,13 @@ const cartName = computed(() =>
 const confirmedPrice = computed(
   () => pending.value ?? (draft.value ? null : price.value),
 )
+
+const messageTone = computed(() => {
+  if (message.value === 'common_sent') return 'success'
+  return ['common_changed', 'common_cart_empty'].includes(message.value)
+    ? 'info'
+    : 'error'
+})
 
 const payControl = ref(null)
 
@@ -171,18 +179,31 @@ function showShortfallDialog() {
           :busy="busy"
           @purchase="purchase"
         />
-        <div v-if="shortfall" class="notice" role="status">
-          {{ t('common_shortfall') }} · {{ money(shortfall) }}
-          <RouterLink
-            :to="{
-              path: '/account/top-ups',
-              query: { amount: shortfall.amount, currency: shortfall.currency },
-            }"
-            >{{ t('account_topups') }} →</RouterLink
-          >
-        </div>
+        <BaseNotice
+          v-if="shortfall"
+          tone="error"
+          :title="t('common_shortfall') + ' · ' + money(shortfall)"
+        >
+          <template #actions>
+            <BaseButton
+              variant="link"
+              :to="{
+                path: '/account/top-ups',
+                query: {
+                  amount: shortfall.amount,
+                  currency: shortfall.currency,
+                },
+              }"
+              >{{ t('account_topups') }} →</BaseButton
+            >
+          </template>
+        </BaseNotice>
         <BaseFormError v-else-if="message === 'common_validation_failed'" />
-        <p v-else-if="message" class="notice" role="status">{{ t(message) }}</p>
+        <BaseNotice
+          v-else-if="message"
+          :tone="messageTone"
+          :title="t(message)"
+        />
         <BaseButton
           v-if="message === 'common_email_not_verified'"
           variant="text"
