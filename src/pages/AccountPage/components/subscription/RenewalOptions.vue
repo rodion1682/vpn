@@ -24,6 +24,7 @@ import { useAccountStore } from '@/stores/accountOverview'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseDisclosurePanel from '@/components/base/BaseDisclosurePanel.vue'
 import BaseRadio from '@/components/base/BaseRadio.vue'
+import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import RenewalCountries from './RenewalCountries.vue'
 import AccountUpgrade from './AccountUpgrade.vue'
@@ -54,6 +55,7 @@ const optionsHeading = useTemplateRef('optionsHeading')
 const tier = ref('')
 const devices = ref(0)
 const traffic = ref(0)
+const showRenewalTraffic = ref(false)
 const selected = ref([])
 const openUpgrade = toRef(props, 'openUpgrade')
 const countriesOpen = ref(false)
@@ -183,6 +185,41 @@ const trafficUpgrades = computed(() => {
     }))
 })
 
+const trafficOptions = computed(() => {
+  const renewalOptions = packages.value.map(row => ({
+    ...row,
+    value: trafficPayload(row.value).traffic_mb,
+    renewalGb: row.value,
+  }))
+
+  return [...renewalOptions, ...trafficUpgrades.value]
+    .sort((left, right) => left.value - right.value)
+    .map(row => {
+      const volume = row.label + ' ' + t('common_per_month')
+      return {
+        ...row,
+        disabled: !!row.item && directBusy.value,
+        label:
+          row.price?.amount > 0
+            ? volume + ' · ' + monthlyOptionPrice(row.price)
+            : volume,
+      }
+    })
+})
+const selectedTrafficMb = computed(() => {
+  const renewalMb = trafficPayload(traffic.value).traffic_mb
+  if (showRenewalTraffic.value) return renewalMb
+
+  const queuedMb = displayedUpgrade(
+    'change_traffic_package',
+    'traffic_mb',
+    queued.value.trafficMb,
+  )
+  return trafficOptions.value.some(option => option.value === queuedMb)
+    ? queuedMb
+    : renewalMb
+})
+
 const selectedLabels = computed(() => {
   if (status.value !== 'ready') return {}
   return {
@@ -218,6 +255,7 @@ function updateCart(updated) {
 
 function resetSavedCart() {
   savedCart.value = null
+  showRenewalTraffic.value = false
   direct.cancelUpgrade()
 }
 
@@ -238,6 +276,25 @@ function displayedUpgrade(type, field, value) {
 
 function chooseUpgrade(item) {
   if (!directBusy.value) direct.chooseUpgrade(item)
+}
+
+function chooseTraffic(value) {
+  const option = trafficOptions.value.find(row => row.value === value)
+  if (!option) return
+
+  if (!option.item) {
+    traffic.value = option.renewalGb
+    showRenewalTraffic.value = true
+    return
+  }
+
+  if (directBusy.value) return
+  showRenewalTraffic.value = false
+  if (
+    value !==
+    displayedUpgrade(option.item.type, 'traffic_mb', queued.value.trafficMb)
+  )
+    chooseUpgrade(option.item)
 }
 
 function toggleCountries() {
@@ -434,7 +491,7 @@ function renewalChanges() {
           </fieldset>
         </div>
       </div>
-      <div v-if="packages.length || trafficUpgrades.length" class="renew-row">
+      <div v-if="trafficOptions.length" class="renew-row">
         <div>
           <b>{{ t('common_traffic') }}</b>
           <small>{{ t('renewal_options_monthly_volume') }}</small>
@@ -444,40 +501,14 @@ function renewalChanges() {
             })
           }}</small>
         </div>
-        <div class="renew-choices">
-          <fieldset
-            class="renew-segments"
-            :class="{ 'current-renewal-option': traffic === currentTraffic }"
-            :aria-label="t('common_traffic')"
-          >
-            <BaseRadio
-              v-for="row in packages"
-              :key="row.value"
-              v-model="traffic"
-              :value="row.value"
-              name="renew-traffic"
-              :show-selection="false"
-            >
-              <b>{{ row.label }}</b>
-              <small v-if="row.price?.amount">{{
-                monthlyOptionPrice(row.price)
-              }}</small>
-            </BaseRadio>
-            <DirectUpgradeChoices
-              :options="trafficUpgrades"
-              :queued="
-                displayedUpgrade(
-                  'change_traffic_package',
-                  'traffic_mb',
-                  queued.trafficMb,
-                )
-              "
-              :pending="pendingValues('change_traffic_package', 'traffic_mb')"
-              :blocked="directBusy"
-              @choose="chooseUpgrade"
-            />
-          </fieldset>
-        </div>
+        <BaseSelect
+          class="renew-traffic-select"
+          :model-value="selectedTrafficMb"
+          :options="trafficOptions"
+          :label="t('common_traffic')"
+          :show-selection="false"
+          @update:model-value="chooseTraffic"
+        />
       </div>
       <div v-if="canUpgrade" class="renew-add-on-summary">
         <small>{{ t('account_upgrade_hint') }}</small>
@@ -602,6 +633,28 @@ function renewalChanges() {
 .renew-choices > .text-link {
   align-self: start;
   margin-top: 10px;
+}
+.renew-traffic-select {
+  width: min(100%, 320px);
+}
+.renew-traffic-select :deep(.pill) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  text-align: start;
+  white-space: normal;
+}
+.renew-traffic-select :deep(.pill svg) {
+  flex: none;
+}
+.renew-traffic-select :deep(ul) {
+  width: 100%;
+  min-width: 0;
 }
 .renew-segments {
   width: 100%;

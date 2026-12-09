@@ -25,14 +25,17 @@ const busy = ref(false)
 const failed = ref(false)
 
 const sub = computed(() => account.subscription)
+const expectsCharge = computed(
+  () =>
+    sub.value?.auto_renew && ['active', 'limited'].includes(sub.value.status),
+)
 const upcomingCharge = computed(() => {
   const charge = account.nextCharge
-  if (
-    !sub.value?.auto_renew ||
-    !['active', 'limited'].includes(sub.value.status)
-  )
+  if (!expectsCharge.value || account.balanceCurrency !== currency.selectedCode)
     return null
-  return Date.parse(charge?.at) > Date.now() && isPayableTotal(charge?.amount)
+
+  return Number.isFinite(Date.parse(charge?.at)) &&
+    isPayableTotal(charge?.amount, currency.selectedCode)
     ? charge
     : null
 })
@@ -42,7 +45,11 @@ const chargeDate = computed(() =>
 )
 
 const plans = ref([])
-const period = ref('')
+const draftPeriod = ref('')
+const savedPeriod = computed(
+  () => sub.value?.auto_renew_period || sub.value?.period,
+)
+const period = computed(() => draftPeriod.value || savedPeriod.value)
 
 watch(renewalRequest, refreshRenewalPlans, { immediate: true })
 
@@ -52,6 +59,7 @@ function renewalRequest() {
 
 function refreshRenewalPlans({ currencyCode, subscriptionId }) {
   plans.value = []
+  draftPeriod.value = ''
   if (!subscriptionId || !currencyCode) return
   const controller = new AbortController()
   onWatcherCleanup(() => controller.abort())
@@ -62,23 +70,25 @@ async function loadRenewalPlans(code, signal) {
   try {
     const rows = await referenceData('/catalog/plans', code)
     if (signal.aborted) return
-    plans.value = rows.map(row => ({
-      value: row.period,
-      label: periodLabel(row),
-      shortLabel: periodLabel(row, 'short'),
-    }))
-    const activePeriod = sub.value.auto_renew_period || sub.value.period
-    period.value = rows.some(row => row.period === activePeriod)
-      ? activePeriod
-      : ''
+    plans.value = rows.map(row => {
+      const label = periodLabel(row) || row.name || row.period
+      return {
+        value: row.period,
+        label,
+        shortLabel: periodLabel(row, 'short') || label,
+      }
+    })
   } catch {
     if (!signal.aborted) failed.value = true
   }
 }
 
-function selectPeriod(value) {
-  if (sub.value.auto_renew) return toggle(true, value)
-  period.value = value
+async function selectPeriod(value) {
+  draftPeriod.value = value
+  if (sub.value.auto_renew) {
+    await toggle(true, value)
+    draftPeriod.value = ''
+  }
 }
 
 async function toggle(
@@ -105,12 +115,14 @@ async function toggle(
       account.subscription = {
         ...account.subscription,
         auto_renew: result.auto_renew,
+        auto_renew_period: result.auto_renew_period,
+        period: result.period ?? account.subscription.period,
       }
       return
     }
 
     account.subscription = { ...account.subscription, ...result }
-    period.value = selectedPeriod
+    draftPeriod.value = ''
     await account.loadBalance(code, controller.signal)
   } catch {
     failed.value = true
@@ -188,6 +200,10 @@ async function toggle(
             ? t('funds_shortfall') + ' ' + money(upcomingCharge.shortfall)
             : ''
       }}</small>
+    </div>
+    <div v-else-if="!overview && expectsCharge" class="funds-row next-debit">
+      <span>{{ t('renewal_next_charge') }}</span>
+      <BaseAsyncValue :state="account.balanceState" />
     </div>
     <div v-if="overview || !upcomingCharge" class="funds-row">
       <span>{{ t('common_balance') }}</span>
@@ -377,6 +393,14 @@ async function toggle(
   gap: 4px 8px;
   padding: 12px 15px;
 }
+.next-debit > span:first-child {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.next-debit .amount {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
 .renewal-settings .next-debit small {
   font-size: 0.78rem;
 }
@@ -388,7 +412,11 @@ async function toggle(
   min-width: 0;
   padding-inline: 1px;
   min-height: 44px;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  color: #b8c6e0;
+}
+.renew-period-selector .chosen {
+  color: var(--ink);
 }
 .renew-period-selector label:not(:has(:disabled)):hover {
   background: #263650;

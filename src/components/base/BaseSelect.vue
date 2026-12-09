@@ -57,7 +57,10 @@ function revealActiveOption() {
 }
 
 function choose(index) {
-  value.value = options.value[index].value
+  const option = options.value[index]
+  if (!option || option.disabled) return
+
+  value.value = option.value
   closeList()
 }
 
@@ -147,6 +150,7 @@ watch(options, closeList)
           :key="item.value"
           role="option"
           :aria-selected="value === item.value"
+          :aria-disabled="item.disabled || undefined"
           class="selection-control"
           :class="{ active: activeIndex === index }"
           @pointerdown.prevent
@@ -197,5 +201,9 @@ li:hover,
 [aria-selected='true'] {
   color: var(--cyan);
   background: #193052;
+}
+[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 </style>
