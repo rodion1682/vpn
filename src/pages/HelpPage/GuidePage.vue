@@ -7,8 +7,17 @@ import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import ClientDownloads from '@/components/clients/ClientDownloads.vue'
 import ConnectionSteps from '@/components/clients/ConnectionSteps.vue'
 import { platforms } from '@/components/clients/platforms'
+import {
+  AndroidHeadIcon,
+  GlobeIcon,
+  NotebookIcon,
+  PhoneIcon,
+  TerminalWindowIcon,
+  WindowPanesIcon,
+} from '@/components/icons'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { useClientCatalog } from '@/composables/useClientCatalog'
+import GuideConnectionQr from './components/GuideConnectionQr.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -28,6 +37,13 @@ const platform = computed(() =>
 
 const stages = ['buy', 'install', 'connect', 'devices']
 const actions = ['register', 'fund', 'configure', 'pay']
+const deviceIcons = new Map([
+  ['ios', PhoneIcon],
+  ['android', AndroidHeadIcon],
+  ['windows', WindowPanesIcon],
+  ['macos', NotebookIcon],
+  ['linux', TerminalWindowIcon],
+])
 </script>
 <template>
   <main class="public-page guide-page">
@@ -45,6 +61,7 @@ const actions = ['register', 'fund', 'configure', 'pay']
           v-for="(key, i) in stages"
           :key="key"
           class="pill"
+          :style="{ '--step-index': i }"
           :to="'/how-it-works#guide-' + key"
           :aria-current="route.hash === '#guide-' + key ? 'location' : 'false'"
           ><b>0{{ i + 1 }}</b
@@ -84,20 +101,7 @@ const actions = ['register', 'fund', 'configure', 'pay']
           class="glass guide-connect"
         >
           <ConnectionSteps :platform="platform" />
-          <aside class="guide-qr">
-            <img
-              src="/art/connection-qr-example.svg"
-              width="220"
-              height="220"
-              :alt="t('common_example_qr')"
-            />
-            <p>
-              {{ t('guide_page_qr_location') }}
-            </p>
-            <BaseButton to="/account/connect">{{
-              t('guide_page_open_connection')
-            }}</BaseButton>
-          </aside>
+          <GuideConnectionQr />
         </div>
         <BaseAsyncNotice
           v-else-if="appState !== 'ready'"
@@ -143,7 +147,9 @@ const actions = ['register', 'fund', 'configure', 'pay']
                 v-if="app.downloads.some(link => link.platform === platform)"
                 class="guide-download"
               >
-                <b class="app-initial">{{ app.name.slice(0, 1) }}</b>
+                <span class="app-initial" aria-hidden="true">{{
+                  Array.from(app.name.trim() || app.client)[0]
+                }}</span>
                 <strong>{{ app.name }}</strong>
                 <ClientDownloads
                   :downloads="
@@ -157,11 +163,10 @@ const actions = ['register', 'fund', 'configure', 'pay']
         </div>
         <div v-else v-enter-view class="guide-grid guide-devices">
           <article v-for="os in available" :key="os" class="glass">
-            <span v-if="platforms[os]" class="device-icon"
-              ><SvgIcon :icon="platforms[os].icon"
-            /></span>
+            <span class="device-icon">
+              <SvgIcon :icon="deviceIcons.get(os) ?? GlobeIcon" />
+            </span>
             <h3>{{ platforms[os]?.name || os }}</h3>
-            <p>{{ platforms[os] ? t(platforms[os].devicesKey) : '' }}</p>
             <div class="client-tags">
               <span
                 v-for="app in apps.filter(app =>
@@ -198,7 +203,10 @@ const actions = ['register', 'fund', 'configure', 'pay']
   min-height: 48px;
   gap: 12px;
   padding-inline: 18px;
-  border-radius: 16px;
+  border-color: rgb(255 255 255 / 15%);
+  border-radius: 15px;
+  background: #040a1c url('/art/v2/guide-nav.webp') center
+    calc(var(--step-index) * 100% / 3) / 100% 400% no-repeat;
 }
 .guide-nav b,
 .guide-step-label {
@@ -207,6 +215,16 @@ const actions = ['register', 'fund', 'configure', 'pay']
 .guide-nav [aria-current='location'] {
   border-color: #607ab3;
   background: #142244;
+}
+@media (forced-colors: active) {
+  .guide-nav .pill {
+    background: Canvas;
+    border-color: LinkText;
+  }
+  .guide-nav [aria-current='location'] {
+    border-color: Highlight;
+    text-decoration: underline;
+  }
 }
 .guide-section {
   padding-top: clamp(44px, 4vw, 70px);
@@ -273,22 +291,6 @@ const actions = ['register', 'fund', 'configure', 'pay']
 .guide-connect {
   background: #091126 url('/art/v2/guide-connect.webp') center/100% 100%;
 }
-.guide-qr {
-  display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: 14px;
-  padding: clamp(20px, 2vw, 28px);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: #ffffff08;
-}
-.guide-qr img {
-  width: min(220px, 100%);
-  background: white;
-  border-radius: 18px;
-  padding: 12px;
-}
 .guide-install {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
   background: #091126 url('/art/v2/guide-install.webp') center/100% 100%;
@@ -311,6 +313,7 @@ const actions = ['register', 'fund', 'configure', 'pay']
 }
 .guide-download {
   margin-top: 12px;
+  gap: 14px;
   border: 1px solid var(--line);
 }
 .guide-download .download-list {
@@ -320,23 +323,39 @@ const actions = ['register', 'fund', 'configure', 'pay']
 .device-icon {
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  background: #293e70;
-  width: 44px;
-  height: 44px;
+  flex: none;
+  color: white;
+}
+.app-initial {
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #1b2a55, #0e1736);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 27px;
 }
 .guide-devices article {
   min-height: 210px;
   background: #091126 url('/art/v2/guide-device.webp') center/100% 100%;
 }
 .device-icon {
-  margin-bottom: 18px;
-  width: 54px;
-  height: 54px;
+  margin-bottom: 14px;
+  width: 60px;
+  height: 60px;
+  border: 1px solid rgb(140 175 255 / 45%);
+  border-radius: 18px;
+  background: linear-gradient(
+    140deg,
+    rgb(69 128 255 / 45%),
+    rgb(34 211 197 / 18%)
+  );
 }
 .device-icon :deep(svg) {
   width: 28px;
   height: 28px;
+  stroke-width: 1.7;
 }
 .client-tags {
   margin-top: 14px;

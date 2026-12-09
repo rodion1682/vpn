@@ -237,6 +237,26 @@ button[role='switch']:enabled:active {
   font-size: 0.8rem;
   font-weight: 650;
 }
+.pill[aria-pressed],
+.history-tabs [role='tab'] {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 6%);
+}
+.guide-page .pill[aria-pressed] {
+  border-radius: 13px;
+}
+@media (forced-colors: active) {
+  .pill[aria-pressed],
+  .history-tabs [role='tab'] {
+    border-color: ButtonText;
+  }
+  .pill[aria-pressed='true'],
+  .history-tabs [aria-selected='true'] {
+    border-color: Highlight;
+    text-decoration: underline;
+  }
+}
 .hero-buttons,
 .download-list,
 .form-links {

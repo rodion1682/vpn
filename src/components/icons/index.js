@@ -42,6 +42,14 @@ export const AndroidIcon =
 export const WindowsIcon = 'M3 5.5 21 3v18L3 18.5z M11 4.5v15 M3 12h18'
 export const LaptopIcon = 'M5 4h14v12H5z M2 19h20l-3-3H5z'
 export const TerminalIcon = 'M3 4h18v16H3z M6.5 8.5l3 3-3 3M12 15h4'
+export const AndroidHeadIcon =
+  'M7 10h10v8a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 18z M7 9a5 5 0 0 1 10 0 M9.5 6.5 8 4.5m6.5 2 1.5-2'
+export const WindowPanesIcon =
+  'm3 5.5 8-1.2V11H3z M13 4l8-1.2V11h-8z M3 13h8v6.7l-8-1.2z M13 13h8v8.2L13 20z'
+export const NotebookIcon =
+  'M5 5h14a1.5 1.5 0 0 1 1.5 1.5V15h-17V6.5A1.5 1.5 0 0 1 5 5z M2 18h20'
+export const TerminalWindowIcon =
+  'M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z M7 9l3 3-3 3m6 0h4'
 
 export const MailIcon = 'M3 5.5h18v13H3z M3.5 6l8.5 6.5L20.5 6'
 export const EyeIcon =

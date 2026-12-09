@@ -91,6 +91,7 @@ h1 {
 }
 h1 span {
   display: block;
+  color: #8fc9ff;
 }
 .hero-copy p {
   max-width: 540px;

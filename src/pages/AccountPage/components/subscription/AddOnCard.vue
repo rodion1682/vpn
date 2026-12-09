@@ -749,10 +749,7 @@ watch(options, selectDefaultOption, { immediate: true })
 }
 .country-filters button {
   margin: 0;
-  border: 0;
-  border-radius: 20px;
   min-height: 36px;
-  background: #ffffff0c;
   color: #c1cde0;
   font-size: 0.81rem;
   font-weight: 600;

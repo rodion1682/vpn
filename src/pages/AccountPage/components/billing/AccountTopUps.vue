@@ -329,8 +329,6 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
   font-size: 0.86rem;
   font-weight: 600;
   color: var(--muted);
-  background: #151b2d;
-  border-radius: 12px;
   min-height: 40px;
   padding: 8px 14px;
 }

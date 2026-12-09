@@ -598,11 +598,6 @@ onMounted(() => {
   gap: 6px;
   justify-content: flex-end;
 }
-.connection-apps .filter-links button {
-  border: 0;
-  background: #ffffff0b;
-  border-radius: 12px;
-}
 .connection-apps .filter-links button[aria-pressed='true'] {
   color: #10203a;
   background: white;
