@@ -1,0 +1,205 @@
+.public-page.guide-page {
+  --page-art: url('/art/v2/guide.webp');
+}
+.guide-page .guide-nav {
+  gap: 10px;
+}
+.guide-page .guide-nav .pill {
+  min-height: 48px;
+  gap: 12px;
+  padding-inline: 18px;
+  border-color: rgb(255 255 255 / 15%);
+  border-radius: 15px;
+  background: #040a1c url('/art/v2/guide-nav.webp') center
+    calc(var(--step-index) * 100% / 3) / 100% 400% no-repeat;
+}
+.guide-page .guide-nav b,
+.guide-page .guide-step-label {
+  color: #49e4d7;
+}
+.guide-page .guide-nav [aria-current='location'] {
+  border-color: #607ab3;
+  background: #142244;
+}
+@media (forced-colors: active) {
+  .guide-page .guide-nav .pill {
+    background: Canvas;
+    border-color: LinkText;
+  }
+  .guide-page .guide-nav [aria-current='location'] {
+    border-color: Highlight;
+    text-decoration: underline;
+  }
+}
+.guide-page .guide-section {
+  padding-top: clamp(44px, 4vw, 70px);
+  scroll-margin-top: 12px;
+}
+.guide-page .guide-section .public-heading {
+  margin-bottom: 32px;
+}
+.guide-page .guide-step-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.guide-page .guide-section h2 {
+  font-size: clamp(1.7rem, 2.4vw, 2.4rem);
+  margin: 10px 0 12px;
+}
+.guide-page .purchase-steps h3,
+.guide-page .guide-devices h3 {
+  font-size: 1.2rem;
+}
+.guide-page .guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+}
+.guide-page .guide-grid > * {
+  position: relative;
+  padding: clamp(18px, 2vw, 26px);
+}
+.guide-page .purchase-steps li {
+  min-height: 232px;
+  background: #080d1e url('/art/v2/guide-step.webp') center/100% 100%;
+}
+.guide-page .purchase-steps img {
+  width: 84px;
+  height: 84px;
+  margin: -14px 0 0 -14px;
+  object-fit: contain;
+}
+.guide-page .purchase-steps b {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  color: #ffffff20;
+  font-size: 2.6rem;
+}
+.guide-page .guide-grid p,
+.guide-page .guide-install p,
+.guide-page .guide-end p {
+  margin-top: 10px;
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+.guide-page .guide-connect,
+.guide-page .guide-install {
+  display: grid;
+  grid-template-columns: minmax(0, 1.66fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 3vw, 48px);
+  padding: clamp(20px, 3vw, 36px);
+}
+.guide-page .guide-connect {
+  background: #091126 url('/art/v2/guide-connect.webp') center/100% 100%;
+}
+.guide-page .guide-install {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  background: #091126 url('/art/v2/guide-install.webp') center/100% 100%;
+}
+.guide-page .guide-install h3 {
+  font-size: 1.65rem;
+}
+.guide-page .download-note,
+.guide-page .guide-download {
+  padding: 14px;
+  border-radius: 14px;
+  background: #ffffff0b;
+}
+.guide-page .guide-download,
+.guide-page .client-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guide-page .guide-download {
+  margin-top: 12px;
+  gap: 14px;
+  border: 1px solid var(--line);
+}
+.guide-page .guide-download .download-list {
+  margin-left: auto;
+}
+.guide-page .app-initial,
+.guide-page .device-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: white;
+}
+.guide-page .app-initial {
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #1b2a55, #0e1736);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 27px;
+}
+.guide-page .guide-devices article {
+  min-height: 210px;
+  background: #091126 url('/art/v2/guide-device.webp') center/100% 100%;
+}
+.guide-page .device-icon {
+  margin-bottom: 14px;
+  width: 60px;
+  height: 60px;
+  border: 1px solid rgb(140 175 255 / 45%);
+  border-radius: 18px;
+  background: linear-gradient(
+    140deg,
+    rgb(69 128 255 / 45%),
+    rgb(34 211 197 / 18%)
+  );
+}
+.guide-page .device-icon svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.7;
+}
+.guide-page .client-tags {
+  margin-top: 14px;
+}
+.guide-page .client-tags span {
+  padding: 4px 9px;
+  font-size: 0.76rem;
+  background: #ffffff10;
+  border-radius: 8px;
+}
+.guide-page .guide-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding: clamp(20px, 2.5vw, 36px);
+  margin-top: clamp(32px, 4vw, 72px);
+  background: #091126 url('/art/v2/guide-cta.webp') center/100% 100%;
+}
+.guide-page .guide-end img {
+  width: clamp(70px, 8vw, 130px);
+}
+.guide-page .guide-end .button {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .guide-page .guide-connect,
+  .guide-page .guide-install {
+    grid-template-columns: 1fr;
+  }
+  .guide-page .guide-end .button {
+    margin: 0;
+  }
+  .guide-page .guide-devices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .guide-page .purchase-steps li {
+    min-height: 0;
+  }
+}
