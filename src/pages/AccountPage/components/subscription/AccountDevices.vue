@@ -49,6 +49,20 @@ const selected = ref(null)
 const busy = ref(false)
 const failed = ref(false)
 
+function deviceIcon(platform) {
+  if (platform === 'android') return AndroidIcon
+  if (platform === 'ios') return PhoneIcon
+  return LaptopIcon
+}
+
+function deviceName(device) {
+  return device.model || device.platform
+}
+
+function deviceDetails(device, app) {
+  return [device.platform, device.os_version, app].filter(Boolean).join(' · ')
+}
+
 async function remove(device) {
   if (busy.value || selected.value?.id !== device.id) return
   busy.value = true
@@ -153,20 +167,11 @@ async function confirmRemoval(device, event) {
     <article v-for="device in data" :key="device.id" class="account-list-row">
       <div class="device-name">
         <span class="device-icon"
-          ><SvgIcon
-            :icon="
-              device.platform === 'android'
-                ? AndroidIcon
-                : device.platform === 'ios'
-                  ? PhoneIcon
-                  : LaptopIcon
-            "
+          ><SvgIcon :icon="deviceIcon(device.platform)"
         /></span>
         <div>
-          <b>{{ device.model || device.platform }}</b>
-          <small>{{
-            [device.platform, device.os_version].filter(Boolean).join(' · ')
-          }}</small>
+          <b>{{ deviceName(device) }}</b>
+          <small>{{ deviceDetails(device) }}</small>
         </div>
       </div>
       <span class="device-meta"
@@ -195,7 +200,7 @@ async function confirmRemoval(device, event) {
         variant="plain"
         tone="danger"
         :aria-label="t('account_remove')"
-        :title="t('account_remove') + ' · ' + (device.model || device.platform)"
+        :title="t('account_remove') + ' · ' + deviceName(device)"
         :disabled="busy"
         @click="confirmRemoval(device, $event)"
       >
@@ -222,20 +227,11 @@ async function confirmRemoval(device, event) {
         /></BaseButton>
         <div class="selected-device">
           <span class="device-icon"
-            ><SvgIcon
-              :icon="
-                selected.platform === 'android'
-                  ? AndroidIcon
-                  : selected.platform === 'ios'
-                    ? PhoneIcon
-                    : LaptopIcon
-              "
+            ><SvgIcon :icon="deviceIcon(selected.platform)"
           /></span>
           <div>
-            <b>{{ selected.model || selected.platform }}</b><small>{{
-              [selected.platform, selected.os_version, selected.app]
-                .filter(Boolean)
-                .join(' · ')
+            <b>{{ deviceName(selected) }}</b><small>{{
+              deviceDetails(selected, selected.app)
             }}</small>
           </div>
         </div>

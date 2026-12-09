@@ -7,13 +7,10 @@ import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/accountOverview'
+import { fieldErrorAttributes, profileFormProps } from './profileForm'
 
-const props = defineProps({
-  busy: Boolean,
-  save: { type: Function, required: true },
-  feedback: String,
-  fields: { type: Array, default: () => [] },
-})
+const props = defineProps(profileFormProps)
+const feedbackId = 'profile-personal-feedback'
 
 const { t, locale } = useDisplay()
 const { user } = storeToRefs(useAccountStore())
@@ -45,16 +42,16 @@ function submit() {
         t('account_personal')
       }}
     </h2>
-    <ProfileFormError id="profile-personal-feedback" :feedback="feedback" />
+    <ProfileFormError :id="feedbackId" :feedback="feedback" />
     <div class="profile-names">
       <BaseInput
         v-model.trim="firstName"
-        :aria-describedby="
-          fields.includes('first_name') || fields.includes('name')
-            ? 'profile-personal-feedback'
-            : undefined
+        v-bind="
+          fieldErrorAttributes(
+            fields.includes('first_name') || fields.includes('name'),
+            feedbackId,
+          )
         "
-        :aria-invalid="fields.includes('first_name') || fields.includes('name')"
         required
         :label="t('payer_first_name')"
         autocomplete="given-name"
@@ -62,12 +59,12 @@ function submit() {
       />
       <BaseInput
         v-model.trim="lastName"
-        :aria-describedby="
-          fields.includes('last_name') || fields.includes('name')
-            ? 'profile-personal-feedback'
-            : undefined
+        v-bind="
+          fieldErrorAttributes(
+            fields.includes('last_name') || fields.includes('name'),
+            feedbackId,
+          )
         "
-        :aria-invalid="fields.includes('last_name') || fields.includes('name')"
         required
         :label="t('payer_last_name')"
         autocomplete="family-name"

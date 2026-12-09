@@ -26,8 +26,22 @@ export const cabinetNav = [
   { path: '/account/referrals', key: 'referrals', icon: GiftIcon },
   { path: '/account/profile', key: 'profile', icon: UserIcon },
 ]
+
+function sectionsByKey(keys) {
+  return keys.map(key => cabinetNav.find(item => item.key === key))
+}
+
 export const mobileNav = [
-  ...cabinetNav.slice(0, 3),
-  cabinetNav[8],
+  ...sectionsByKey(['overview', 'buy', 'connect', 'topups']),
   { path: '/account/more', key: 'more', icon: MoreIcon },
 ]
+
+export const moreNav = sectionsByKey([
+  'subscription',
+  'countries',
+  'devices',
+  'traffic',
+  'cart',
+  'referrals',
+  'profile',
+])

@@ -67,14 +67,17 @@ export function useCheckout() {
       checkout.discardDraft()
   }
 
-  async function replaceSubscription(config) {
+  async function updateCart(path, options) {
     const currency = currencyStore.selectedCode
-    const basket = await checkout.request('/cart/items', {
-      currency,
+    const basket = await checkout.request(path, { ...options, currency })
+    checkout.acceptCart(basket, currency)
+  }
+
+  function replaceSubscription(config) {
+    return updateCart('/cart/items', {
       method: 'POST',
       body: { ...config, type: 'new_subscription' },
     })
-    checkout.acceptCart(basket, currency)
   }
 
   function changeSubscription(item, config) {
@@ -96,16 +99,10 @@ export function useCheckout() {
     checkout.discardDraft()
   }
 
-  async function removeCartItem(item) {
-    const currency = currencyStore.selectedCode
-    const basket = await checkout.request(
-      '/cart/items/' + encodeURIComponent(item.id),
-      {
-        method: 'DELETE',
-        currency,
-      },
-    )
-    checkout.acceptCart(basket, currency)
+  function removeCartItem(item) {
+    return updateCart('/cart/items/' + encodeURIComponent(item.id), {
+      method: 'DELETE',
+    })
   }
 
   async function resendVerificationEmail() {

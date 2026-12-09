@@ -27,14 +27,20 @@ const currencyStore = useCurrencyStore()
 const router = useRouter()
 const account = useAccountStore()
 
+const quotePrice = computed(() => store.quote && money(store.quote.total))
 const balanceAfter = computed(() => {
   const total = store.quote?.total
   const funds = account.balance
-  return account.balanceState === 'ready' &&
-    total &&
-    funds?.currency === total.currency &&
-    funds.amount >= total.amount
-    ? money({ currency: total.currency, amount: funds.amount - total.amount })
+  if (
+    account.balanceState !== 'ready' ||
+    !total ||
+    funds?.currency !== total.currency
+  )
+    return ''
+
+  const remainder = funds.amount - total.amount
+  return remainder >= 0
+    ? money({ currency: total.currency, amount: remainder })
     : ''
 })
 const summaryPeriod = computed(() => {
@@ -96,7 +102,7 @@ function checkout() {
       <strong v-else
         ><BaseAsyncValue
           :state="store.quoteState"
-          :value="store.quote && money(store.quote.total)"
+          :value="quotePrice"
           width="5ch"
       /></strong>
     </div>
@@ -108,7 +114,7 @@ function checkout() {
     >
       {{
         store.quote
-          ? t('common_buy_for', { price: money(store.quote.total) })
+          ? t('common_buy_for', { price: quotePrice })
           : t('common_buy')
       }}
       <SvgIcon :icon="ArrowRightIcon" />
@@ -130,7 +136,7 @@ function checkout() {
       <strong
         ><BaseAsyncValue
           :state="store.quoteState"
-          :value="store.quote && money(store.quote.total)"
+          :value="quotePrice"
           width="5ch"
       /></strong>
       <span v-if="summaryPeriod" class="sr-only">{{

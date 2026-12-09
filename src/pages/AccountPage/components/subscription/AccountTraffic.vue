@@ -14,13 +14,16 @@ import {
 } from '../../utils/trafficChart'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 
-const { t, locale, dayAndMonth } = useDisplay()
+const { t, locale, dayAndMonth, gigabyteNumber } = useDisplay()
 const { data, state, retry } = useAccountResource(
   '/subscription/traffic?days=30',
 )
 
 const days = computed(() => data.value?.daily)
 const summary = computed(() => data.value?.summary)
+const megabyteFormatter = computed(
+  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }),
+)
 const percent = computed(() => {
   const { used_bytes, limit_bytes } = summary.value || {}
   if (!limit_bytes) return 0
@@ -37,16 +40,6 @@ const dailyAverage = computed(() => {
   return dayAmount(averageMb * bytesPerMegabyte)
 })
 
-function gb(bytes) {
-  return (
-    new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(
-      bytes / bytesPerGigabyte,
-    ) +
-    ' ' +
-    t('common_gb')
-  )
-}
-
 const slots = computed(() => trafficSlots(data.value ?? undefined))
 const selectedDay = ref('')
 
@@ -56,13 +49,14 @@ function clearSelectedDay() {
   selectedDay.value = ''
 }
 
+function gigabyteLabel(bytes) {
+  return gigabyteNumber(bytes) + ' ' + t('common_gb')
+}
+
 function dayAmount(bytes) {
-  return bytes >= bytesPerGigabyte
-    ? gb(bytes)
-    : new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(
-        bytes / bytesPerMegabyte,
-      ) +
-        (' ' + t('traffic_units_mb'))
+  if (bytes >= bytesPerGigabyte) return gigabyteLabel(bytes)
+  const number = megabyteFormatter.value.format(bytes / bytesPerMegabyte)
+  return number + ' ' + t('traffic_units_mb')
 }
 
 function barHeight(bytes) {
@@ -108,7 +102,7 @@ function barHeight(bytes) {
               transform="rotate(-90 50 50)"
             />
           </svg>
-          <strong>{{ gb(summary.remaining_bytes) }}</strong>
+          <strong>{{ gigabyteLabel(summary.remaining_bytes) }}</strong>
           <small>{{ t('account_available') }}</small>
         </div>
         <div class="period-details">
@@ -116,11 +110,11 @@ function barHeight(bytes) {
           <div class="period-values">
             <div class="key-row">
               <span>{{ t('account_used') }}</span>
-              <b>{{ gb(summary.used_bytes) }}</b>
+              <b>{{ gigabyteLabel(summary.used_bytes) }}</b>
             </div>
             <div class="key-row">
               <span>{{ t('account_limit') }}</span>
-              <b>{{ gb(summary.limit_bytes) }}</b>
+              <b>{{ gigabyteLabel(summary.limit_bytes) }}</b>
             </div>
             <div v-if="summary.resets_at" class="key-row">
               <span>{{ t('account_traffic_reset') }}</span>

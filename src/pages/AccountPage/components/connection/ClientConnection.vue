@@ -6,12 +6,14 @@ import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import ClientDownloads from '@/components/clients/ClientDownloads.vue'
+import ClientPlatformPicker from '@/components/clients/ClientPlatformPicker.vue'
 import ConnectionSteps from '@/components/clients/ConnectionSteps.vue'
 import { platforms as platformInfo } from '@/components/clients/platforms'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { LinkIcon, CopyIcon, DownloadIcon } from '@/components/icons'
 import { sessionToken } from '@/storage/apiSession'
 import { useDisplay } from '@/composables/useDisplay'
+import { clientDownloadsForPlatform } from '@/utils/clientCatalog'
 import { useSubscriptionConnection } from '../../composables/useSubscriptionConnection'
 
 const props = defineProps({ open: Boolean, compact: Boolean })
@@ -30,6 +32,13 @@ const {
 const copied = ref(false)
 const manual = ref(null)
 const manualFallback = ref(false)
+
+const platformDownloads = computed(() =>
+  clientDownloadsForPlatform(connection.value?.apps ?? [], platform.value),
+)
+const platformName = computed(
+  () => platformInfo[platform.value]?.name || platform.value,
+)
 
 const clientLinks = computed(() => {
   const apps = connection.value?.apps ?? []
@@ -285,28 +294,15 @@ async function copy() {
         </section>
         <section v-enter-view class="glass account-panel connection-apps">
           <h2>{{ t('account_apps_guide') }}</h2>
-          <div class="filter-links">
-            <BaseButton
-              v-for="name in platforms"
-              :key="name"
-              variant="pill"
-              :show-selection="false"
-              :aria-pressed="platform === name"
-              @click="platform = name"
-              ><SvgIcon
-                v-if="platformInfo[name]"
-                :icon="platformInfo[name].icon"
-              />{{ platformInfo[name]?.name || name }}</BaseButton
-            >
-          </div>
+          <ClientPlatformPicker v-model="platform" :available="platforms" />
           <div class="instructions-body">
             <div class="connection-clients">
               <p class="client-caption">
                 {{ t('connection_help_download_for') }}
-                {{ platformInfo[platform]?.name || platform }}
+                {{ platformName }}
               </p>
               <article
-                v-for="app in connection.apps"
+                v-for="app in platformDownloads"
                 :key="app.client"
                 class="client-row"
               >
@@ -315,14 +311,9 @@ async function copy() {
                 }}</span>
                 <div class="app-name">
                   <h3>{{ app.name }}</h3>
-                  <small>{{ platformInfo[platform]?.name || platform }}</small>
+                  <small>{{ platformName }}</small>
                 </div>
-                <ClientDownloads
-                  :downloads="
-                    app.downloads.filter(d => d.platform === platform)
-                  "
-                  show-store
-                />
+                <ClientDownloads :downloads="app.downloads" show-store />
               </article>
             </div>
             <div class="platform-instructions">
@@ -567,7 +558,7 @@ async function copy() {
   gap: 6px;
   justify-content: flex-end;
 }
-.connection-apps .filter-links button[aria-pressed='true'] {
+.connection-apps .filter-links :deep(button[aria-pressed='true']) {
   color: #10203a;
   background: white;
 }
@@ -687,7 +678,7 @@ async function copy() {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 4px;
   }
-  .connection-apps .filter-links button {
+  .connection-apps .filter-links :deep(button) {
     display: grid;
     justify-items: center;
     align-content: center;
@@ -766,7 +757,7 @@ async function copy() {
 .platform-instructions > .client-caption {
   margin-bottom: 12px;
 }
-.connection-apps .filter-links button {
+.connection-apps .filter-links :deep(button) {
   min-height: 40px;
   padding-inline: 14px;
   font-size: 0.875rem;
@@ -817,7 +808,7 @@ async function copy() {
     font-weight: 600;
     line-height: 1.2;
   }
-  .connection-apps .filter-links button {
+  .connection-apps .filter-links :deep(button) {
     padding: 4px 1px;
     min-height: 56px;
     font-size: 0.6875rem;

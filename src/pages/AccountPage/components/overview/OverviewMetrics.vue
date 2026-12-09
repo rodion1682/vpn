@@ -5,16 +5,14 @@ import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/accountOverview'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
 
-const { t, locale } = useDisplay()
+const { t, dayAndMonth, gigabyteNumber } = useDisplay()
 const account = useAccountStore()
 const sub = computed(() => account.subscription)
 
 const used = computed(() =>
   sub.value?.traffic?.used_bytes == null
     ? null
-    : new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(
-        sub.value.traffic.used_bytes / 1024 ** 3,
-      ),
+    : gigabyteNumber(sub.value.traffic.used_bytes),
 )
 const included = computed(
   () => sub.value?.locations?.filter(row => row.is_included).length ?? 0,
@@ -22,10 +20,7 @@ const included = computed(
 const availableTraffic = computed(() =>
   sub.value?.traffic?.remaining_bytes == null
     ? ''
-    : new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(
-        sub.value.traffic.remaining_bytes / 1024 ** 3,
-      ) +
-      (' ' + t('common_gb')),
+    : gigabyteNumber(sub.value.traffic.remaining_bytes) + ' ' + t('common_gb'),
 )
 </script>
 <template>
@@ -138,10 +133,7 @@ const availableTraffic = computed(() =>
           }}<span v-if="sub.traffic?.resets_at" class="full-detail"
             ><br />{{
               t('overview_counts_traffic_reset', {
-                date: new Date(sub.traffic.resets_at).toLocaleDateString(
-                  locale,
-                  { day: 'numeric', month: 'long' },
-                ),
+                date: dayAndMonth(sub.traffic.resets_at),
               })
             }}</span
           ></small

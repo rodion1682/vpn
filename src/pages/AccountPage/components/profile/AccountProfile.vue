@@ -19,6 +19,16 @@ const busy = ref(false)
 const feedback = ref('')
 const fields = ref([])
 
+function formProps(form) {
+  const active = activeForm.value === form
+  return {
+    busy: busy.value,
+    save,
+    feedback: active ? feedback.value : undefined,
+    fields: active ? fields.value : undefined,
+  }
+}
+
 function showMismatch() {
   activeForm.value = 'password'
   feedback.value = 'common_mismatch'
@@ -71,12 +81,7 @@ async function save(form, body) {
     <BaseAsyncValue :state="account.state" />
   </section>
   <div v-else class="profile-grid">
-    <PersonalDetailsForm
-      :busy="busy"
-      :save="save"
-      :feedback="activeForm === 'profile' ? feedback : undefined"
-      :fields="activeForm === 'profile' ? fields : undefined"
-    />
+    <PersonalDetailsForm v-bind="formProps('profile')" />
     <section v-enter-view class="glass account-panel profile-funds">
       <img src="/art/v2/profile-art.webp" width="160" height="160" alt="" />
       <h2>{{ t('common_balance') }}</h2>
@@ -99,17 +104,9 @@ async function save(form, body) {
         }}</BaseButton>
       </div>
     </section>
-    <ChangeEmailForm
-      :busy="busy"
-      :save="save"
-      :feedback="activeForm === 'email' ? feedback : undefined"
-      :fields="activeForm === 'email' ? fields : undefined"
-    />
+    <ChangeEmailForm v-bind="formProps('email')" />
     <ChangePasswordForm
-      :busy="busy"
-      :save="save"
-      :feedback="activeForm === 'password' ? feedback : undefined"
-      :fields="activeForm === 'password' ? fields : undefined"
+      v-bind="formProps('password')"
       @mismatch="showMismatch"
     />
   </div>

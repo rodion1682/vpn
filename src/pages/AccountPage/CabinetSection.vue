@@ -2,6 +2,7 @@
 import CabinetPageSkeleton from '@/pages/AccountPage/components/CabinetPageSkeleton.vue'
 import { computed } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
+import { profileName } from './utils/profileName'
 import { useAccountStore } from '@/stores/accountOverview'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
@@ -55,12 +56,10 @@ function subscriptionSubtitle(subscription) {
 }
 
 function profileSubtitle(user) {
-  const name =
-    [user.first_name, user.last_name].filter(Boolean).join(' ') || user.name
   const joined =
     user.created_at &&
     t('cabinet_page_member_since', { date: fullDate(user.created_at) })
-  return [name, user.email, joined].filter(Boolean).join(' · ')
+  return [profileName(user), user.email, joined].filter(Boolean).join(' · ')
 }
 </script>
 <template>

@@ -7,6 +7,13 @@ import { platforms } from './platforms'
 defineProps({ downloads: { type: Array, required: true }, showStore: Boolean })
 
 const { t } = useI18n()
+
+function downloadLabel(link) {
+  if (link.label) return link.label
+  const isAppStore =
+    link.platform === 'ios' && /^https:\/\/apps\.apple\.com\//i.test(link.url)
+  return t(isAppStore ? 'download_sources_app_store' : 'common_download')
+}
 </script>
 <template>
   <div class="download-list">
@@ -18,12 +25,7 @@ const { t } = useI18n()
       rel="noopener noreferrer"
     >
       <template v-if="showStore"
-        ><SvgIcon :icon="DownloadIcon" />{{
-          link.label ||
-          (link.platform === 'ios' &&
-          /^https:\/\/apps\.apple\.com\//i.test(link.url)
-            ? t('download_sources_app_store')
-            : t('common_download'))
+        ><SvgIcon :icon="DownloadIcon" />{{ downloadLabel(link)
         }}<span class="sr-only">
           · {{ platforms[link.platform]?.name || link.platform }}</span
         ></template

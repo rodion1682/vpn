@@ -2,7 +2,7 @@
 import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import { trafficLabel } from '@/utils/subscriptionCatalog'
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useDisplay } from '@/composables/useDisplay'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import {
   InfoIcon,
@@ -13,30 +13,18 @@ import {
 } from '@/components/icons'
 import CabinetLogout from './components/CabinetLogout.vue'
 import HeaderPreferences from '@/components/layout/HeaderPreferences.vue'
-import { cabinetNav } from './cabinetNav'
+import { moreNav } from './cabinetNav'
+import { profileName } from './utils/profileName'
 import { useAccountStore } from '@/stores/accountOverview'
 import { useAuth } from '@/stores/auth'
 
-const { t, locale } = useI18n()
+const { t, fullDate } = useDisplay()
 const account = useAccountStore()
 const auth = useAuth()
 
 const user = computed(() => account.user || auth.user)
-const name = computed(
-  () =>
-    [user.value?.first_name, user.value?.last_name].filter(Boolean).join(' ') ||
-    user.value?.name,
-)
+const name = computed(() => profileName(user.value))
 
-const sections = [
-  'subscription',
-  'countries',
-  'devices',
-  'traffic',
-  'cart',
-  'referrals',
-  'profile',
-].map(key => cabinetNav.find(item => item.key === key))
 const publicLinks = computed(() => [
   { path: '/faq', label: t('footer_copy_faq_link'), icon: InfoIcon },
   { path: '/how-it-works', label: t('site_guide'), icon: InfoIcon },
@@ -49,14 +37,7 @@ const details = computed(() => {
     subscription: sub
       ? [
           sub.tier,
-          sub.expires_at &&
-            t('top_up_to') +
-              ' ' +
-              new Date(sub.expires_at).toLocaleDateString(locale.value, {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              }),
+          sub.expires_at && t('top_up_to') + ' ' + fullDate(sub.expires_at),
         ]
           .filter(Boolean)
           .join(' · ')
@@ -120,7 +101,7 @@ const details = computed(() => {
     class="glass cabinet-more-list account-sections"
     :aria-label="t('more_menu_sections')"
   >
-    <RouterLink v-for="item in sections" :key="item.key" :to="item.path">
+    <RouterLink v-for="item in moreNav" :key="item.key" :to="item.path">
       <span class="more-icon"><SvgIcon :icon="item.icon" /></span>
       <span class="more-label"
         >{{ t('account_' + item.key)

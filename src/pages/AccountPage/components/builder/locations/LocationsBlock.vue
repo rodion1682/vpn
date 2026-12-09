@@ -51,9 +51,14 @@ function collapseLocations() {
   expanded.value = false
 }
 
-const regions = computed(() => [
-  ...new Set(store.locations.map(locationRegion).filter(Boolean)),
-])
+const regionCounts = computed(() => {
+  const counts = new Map()
+  for (const location of store.locations) {
+    const code = locationRegion(location)
+    counts.set(code, (counts.get(code) ?? 0) + 1)
+  }
+  return counts
+})
 
 const included = computed(() => store.locations.filter(row => row.is_included))
 const includedHint = computed(() => {
@@ -67,24 +72,26 @@ const includedHint = computed(() => {
 const selected = computed(() =>
   store.locations.filter(row => store.choice.location_ids.includes(row.id)),
 )
-const filtered = computed(() => {
-  const term = query.value.trim().toLocaleLowerCase()
-  const ordered = [
-    ...included.value,
-    ...store.locations.filter(row => !row.is_included),
-  ]
-  return ordered
-    .filter(row => !region.value || locationRegion(row) === region.value)
-    .filter(row =>
-      [
-        country(row),
-        row.country_name,
-        row.city,
-        row.country_code,
-        regionName(locationRegion(row), t),
-      ].some(text => text?.toLocaleLowerCase().includes(term)),
-    )
-})
+const orderedLocations = computed(() => [
+  ...included.value,
+  ...store.locations.filter(row => !row.is_included),
+])
+const searchTerm = computed(() => query.value.trim().toLocaleLowerCase())
+const filtered = computed(() => orderedLocations.value.filter(matchesFilters))
+
+function matchesFilters(row) {
+  const code = locationRegion(row)
+  if (region.value && code !== region.value) return false
+  if (!searchTerm.value) return true
+
+  return [
+    country(row),
+    row.country_name,
+    row.city,
+    row.country_code,
+    regionName(code, t),
+  ].some(text => text?.toLocaleLowerCase().includes(searchTerm.value))
+}
 
 function chipName(row) {
   const multipleCities = store.locations.some(
@@ -135,7 +142,7 @@ function chipName(row) {
           :placeholder="t('common_search')"
         />
       </div>
-      <div v-if="regions.length" class="filter-links">
+      <div v-if="regionCounts.size" class="filter-links">
         <BaseButton
           variant="pill"
           :show-selection="false"
@@ -144,17 +151,15 @@ function chipName(row) {
           >{{ t('site_filters_all') }}</BaseButton
         >
         <BaseButton
-          v-for="code in regions"
+          v-for="[code, count] in regionCounts"
           :key="code"
           variant="pill"
           :show-selection="false"
           :aria-pressed="region === code"
           @click="region = code"
-          >{{ regionName(code, t) }}
-          <small>{{
-            store.locations.filter(row => locationRegion(row) === code).length
-          }}</small></BaseButton
         >
+          {{ regionName(code, t) }} <small>{{ count }}</small>
+        </BaseButton>
       </div>
       <div v-if="selected.length" class="chips">
         <span>{{ t('common_selected') }}</span>
@@ -184,7 +189,7 @@ function chipName(row) {
         <BaseDisclosurePanel
           v-if="filtered.length > 6"
           class="more-locations"
-          :open="!compact || expanded || Boolean(query.trim())"
+          :open="!compact || expanded || Boolean(searchTerm)"
         >
           <LocationChoice
             v-for="row in filtered.slice(6)"
@@ -195,7 +200,7 @@ function chipName(row) {
       </div>
       <p v-else class="muted" role="status">{{ t('common_none') }}</p>
       <BaseButton
-        v-if="filtered.length > 6 && !query.trim()"
+        v-if="filtered.length > 6 && !searchTerm"
         ref="expandButton"
         class="expand-countries"
         variant="text"

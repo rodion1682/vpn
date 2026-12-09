@@ -5,21 +5,21 @@ import BaseRadio from '@/components/base/BaseRadio.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import OptionBlock from './OptionBlock.vue'
 import { useDisplay } from '@/composables/useDisplay'
+import { computed } from 'vue'
 
-defineProps({
+const props = defineProps({
   id: String,
   title: String,
   hint: String,
   step: Number,
   options: Array,
-  valueKey: String,
-  unit: String,
+  traffic: Boolean,
   state: String,
 })
 defineEmits(['retry'])
 
 const selected = defineModel({ type: Number })
-
+const valueKey = computed(() => (props.traffic ? 'gb' : 'limit'))
 const { t, money } = useDisplay()
 </script>
 
@@ -33,8 +33,8 @@ const { t, money } = useDisplay()
       <template #loading>
         <CabinetSkeleton
           layout="options"
-          :count="unit ? 8 : 4"
-          :columns="unit ? 4 : 2"
+          :count="traffic ? 8 : 4"
+          :columns="traffic ? 4 : 2"
         />
       </template>
     </BaseAsyncNotice>
@@ -47,7 +47,7 @@ const { t, money } = useDisplay()
         :show-selection="false"
         :value="option[valueKey]"
       >
-        {{ unit ? trafficLabel(option[valueKey]) : option[valueKey] }}
+        {{ traffic ? trafficLabel(option.gb) : option.limit }}
         <small v-if="option.price_per_month?.amount">{{
           '+' + money(option.price_per_month)
         }}</small><small

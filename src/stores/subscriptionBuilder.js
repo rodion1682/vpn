@@ -1,13 +1,10 @@
-import {
-  catalogOptions,
-  parseTrafficMegabytes,
-  trafficPayload,
-} from '@/utils/subscriptionCatalog'
+import { catalogOptions, trafficPayload } from '@/utils/subscriptionCatalog'
 import { useBuilderQuote } from '@/composables/useBuilderQuote'
+import { useBuilderTraffic } from '@/composables/useBuilderTraffic'
 import { referenceData } from '@/services/referenceData'
 import { useCurrencyStore } from './currency'
 import { defineStore, storeToRefs } from 'pinia'
-import { computed, reactive, ref, watch, onWatcherCleanup } from 'vue'
+import { computed, reactive, ref, toRef, watch, onWatcherCleanup } from 'vue'
 
 function savedSelection() {
   try {
@@ -46,18 +43,21 @@ export const useBuilder = defineStore('builder', () => {
     traffic_gb: draft.traffic_gb ?? null,
     location_ids: Array.isArray(draft.location_ids) ? draft.location_ids : [],
   })
-  const customTrafficDraft = ref(null)
   const removed = ref([])
   const revision = ref(0)
+
+  const {
+    customTrafficDraft,
+    customTrafficIssue,
+    editCustomTraffic,
+    selectTrafficPackage,
+    restoreTrafficSelection,
+  } = useBuilderTraffic(toRef(choice, 'traffic_gb'), options)
 
   const config = computed(() => {
     const { traffic_gb, ...rest } = choice
     return { ...rest, ...trafficPayload(traffic_gb) }
   })
-  const customTrafficMb = computed(() =>
-    parseTrafficMegabytes(customTrafficDraft.value ?? ''),
-  )
-  const customTrafficIssue = computed(checkCustomTraffic)
   const ready = computed(() =>
     Object.values(sections).every(value => value === 'ready'),
   )
@@ -99,10 +99,10 @@ export const useBuilder = defineStore('builder', () => {
   }
 
   function reconcileLocations() {
-    const allowed = locations.value.filter(canAddLocation)
-    choice.location_ids = choice.location_ids.filter(id =>
-      allowed.some(row => row.id === id),
+    const eligibleIds = new Set(
+      locations.value.filter(canAddLocation).map(row => row.id),
     )
+    choice.location_ids = choice.location_ids.filter(id => eligibleIds.has(id))
   }
 
   function selectTier(tier) {
@@ -172,63 +172,12 @@ export const useBuilder = defineStore('builder', () => {
       'limit',
       choice.device_limit,
     )
-    if (customTrafficDraft.value !== null && data.custom_traffic?.enabled) {
-      applyCustomTraffic()
-      return
-    }
-
-    customTrafficDraft.value = null
-    if (isCustomTrafficAllowed(choice.traffic_gb * 1024, data.custom_traffic))
-      return
-    choice.traffic_gb = catalogChoice(
+    const catalogPackageGb = catalogChoice(
       options.value.traffic_packages,
       'gb',
       choice.traffic_gb,
     )
-  }
-
-  function selectTrafficPackage(gb) {
-    customTrafficDraft.value = null
-    choice.traffic_gb = gb
-  }
-
-  function editCustomTraffic(value) {
-    customTrafficDraft.value = String(value)
-    applyCustomTraffic()
-  }
-
-  function applyCustomTraffic() {
-    choice.traffic_gb = customTrafficIssue.value
-      ? null
-      : customTrafficMb.value / 1024
-  }
-
-  function checkCustomTraffic() {
-    if (customTrafficDraft.value === null) return ''
-
-    const draft = customTrafficDraft.value.trim()
-    if (!draft) return 'required'
-
-    const mb = customTrafficMb.value
-    if (mb === null) return 'format'
-
-    const limits = options.value.custom_traffic
-    if (!limits?.enabled || mb < limits.min_mb || mb > limits.max_mb)
-      return 'range'
-    if (options.value.traffic_packages.some(row => row.gb * 1024 === mb))
-      return ''
-
-    return isCustomTrafficAllowed(mb, limits) ? '' : 'step'
-  }
-
-  function isCustomTrafficAllowed(mb, limits) {
-    return (
-      limits?.enabled &&
-      Number.isInteger(mb) &&
-      mb >= limits.min_mb &&
-      mb <= limits.max_mb &&
-      (mb - limits.min_mb) % limits.step_mb === 0
-    )
+    restoreTrafficSelection(catalogPackageGb)
   }
 
   function saveValidSelection() {

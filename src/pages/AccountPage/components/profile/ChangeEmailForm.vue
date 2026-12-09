@@ -8,13 +8,10 @@ import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/accountOverview'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { InfoIcon } from '@/components/icons'
+import { fieldErrorAttributes, profileFormProps } from './profileForm'
 
-const props = defineProps({
-  busy: Boolean,
-  save: { type: Function, required: true },
-  feedback: String,
-  fields: { type: Array, default: () => [] },
-})
+const props = defineProps(profileFormProps)
+const feedbackId = 'profile-email-feedback'
 
 const { t } = useDisplay()
 const account = useAccountStore()
@@ -62,7 +59,7 @@ async function submit() {
     @submit="submit"
   >
     <h2>{{ t('profile_forms_email_heading') }}</h2>
-    <ProfileFormError id="profile-email-feedback" :feedback="feedback" />
+    <ProfileFormError :id="feedbackId" :feedback="feedback" />
     <div class="email-summary">
       <b>{{ account.user.email }}</b>
       <small v-if="account.user.is_email_verified" class="verified-email">{{
@@ -76,15 +73,12 @@ async function submit() {
     </div>
     <BaseInput
       v-model.trim="newEmail"
-      :aria-describedby="
-        fields.includes('email') ? 'profile-email-feedback' : undefined
-      "
+      v-bind="fieldErrorAttributes(fields.includes('email'), feedbackId)"
       type="email"
       required
       maxlength="255"
       :placeholder="t('auth_form_example_email')"
       :label="t('profile_forms_new_email')"
-      :aria-invalid="fields.includes('email')"
       name="new_email"
       autocomplete="off"
       :readonly="!editable.new_email"
@@ -93,10 +87,7 @@ async function submit() {
     />
     <BaseInput
       v-model="emailPassword"
-      :aria-describedby="
-        fields.includes('password') ? 'profile-email-feedback' : undefined
-      "
-      :aria-invalid="fields.includes('password')"
+      v-bind="fieldErrorAttributes(fields.includes('password'), feedbackId)"
       required
       type="password"
       :label="t('profile_forms_account_password')"

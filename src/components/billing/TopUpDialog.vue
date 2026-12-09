@@ -50,6 +50,20 @@ const amountChecked = ref(false)
 const amountVersion = ref(0)
 
 const currency = computed(() => props.limits?.min_amount?.currency)
+const currencySymbol = computed(
+  () =>
+    currencies.currencies.find(item => item.code === currency.value)?.symbol ||
+    currency.value,
+)
+const currencyTitle = computed(() => {
+  if (!currency.value) return ''
+
+  const names = new Intl.DisplayNames(locale.value, { type: 'currency' })
+  return names.of(currency.value) + ' · ' + currency.value
+})
+const hasTopUpOptions = computed(() =>
+  Boolean(props.limits && props.methods.length),
+)
 
 const suggestedAmount = computed(() => {
   const needed = suggested.value
@@ -62,35 +76,31 @@ const suggestedAmount = computed(() => {
     : ''
 })
 
-const minor = computed(() =>
-  /^\d+(?:[.,]\d{1,2})?$/.test(String(amount.value))
-    ? toMinorUnits(String(amount.value))
-    : NaN,
-)
-
-const currencyTitle = computed(() =>
-  currency.value
-    ? new Intl.DisplayNames(locale.value, { type: 'currency' }).of(
-        currency.value,
-      ) +
-      ' · ' +
-      currency.value
-    : '',
+const amountInMinorUnits = computed(() => {
+  const text = String(amount.value)
+  return /^\d+(?:[.,]\d{1,2})?$/.test(text) ? toMinorUnits(text) : NaN
+})
+const hasParsedAmount = computed(() =>
+  Number.isSafeInteger(amountInMinorUnits.value),
 )
 const payable = computed(() =>
-  Number.isSafeInteger(minor.value) && minor.value > 0 && currency.value
-    ? money({ amount: minor.value, currency: currency.value })
+  hasParsedAmount.value && amountInMinorUnits.value > 0 && currency.value
+    ? money({ amount: amountInMinorUnits.value, currency: currency.value })
     : '',
 )
 const amountOutOfRange = computed(
   () =>
     props.limits &&
-    Number.isSafeInteger(minor.value) &&
-    (minor.value < props.limits.min_amount.amount ||
-      minor.value > props.limits.max_amount.amount),
+    hasParsedAmount.value &&
+    (amountInMinorUnits.value < props.limits.min_amount.amount ||
+      amountInMinorUnits.value > props.limits.max_amount.amount),
 )
 
 let live = true
+
+function currencyOptions() {
+  return currencies.currencies.map(({ code }) => ({ value: code, label: code }))
+}
 
 function paymentOptions() {
   return {
@@ -138,7 +148,7 @@ function paymentErrorMessage(error, fields) {
 async function submit() {
   const hasPaymentMethod = props.methods.some(row => row.code === method.value)
   if (busy.value || !props.limits || !hasPaymentMethod) return
-  if (!Number.isSafeInteger(minor.value) || amountOutOfRange.value) {
+  if (!hasParsedAmount.value || amountOutOfRange.value) {
     amountChecked.value = true
     await nextTick()
     focusAmount()
@@ -151,7 +161,7 @@ async function submit() {
   const token = sessionToken()
   const isCurrent = () => live && token === sessionToken()
   const body = {
-    amount: minor.value,
+    amount: amountInMinorUnits.value,
     currency: currency.value,
     payment_method: method.value,
   }
@@ -220,7 +230,7 @@ defineExpose({ showModal })
     <BaseForm v-else @submit="submit">
       <BaseFormError v-if="message === 'common_validation_failed'" />
       <fieldset :disabled="busy">
-        <template v-if="limits && methods.length">
+        <template v-if="hasTopUpOptions">
           <div class="amount-field">
             <div class="amount-entry">
               <BaseAmountInput
@@ -236,7 +246,7 @@ defineExpose({ showModal })
                     : undefined
                 "
                 @blur="amountChecked = true"
-                :aria-describedby="'topup-range'"
+                aria-describedby="topup-range"
                 autofocus
                 required
               >
@@ -248,10 +258,7 @@ defineExpose({ showModal })
                   >
                     <span v-if="amount" class="amount-width">{{
                       amount
-                    }}</span><span>{{
-                      currencies.currencies.find(c => c.code === currency)
-                        ?.symbol || currency
-                    }}</span></span
+                    }}</span><span>{{ currencySymbol }}</span></span
                   >
                 </template>
               </BaseAmountInput>
@@ -267,7 +274,7 @@ defineExpose({ showModal })
             <BaseButton
               v-for="preset in limits.presets"
               :key="preset.amount"
-              :aria-pressed="minor === preset.amount"
+              :aria-pressed="amountInMinorUnits === preset.amount"
               @click="amount = String(preset.amount / 100)"
               >{{ money(preset) }}</BaseButton
             >
@@ -279,9 +286,7 @@ defineExpose({ showModal })
             v-if="currencies.currencies.length > 1"
             :label="t('common_currency')"
             :model-value="currencies.selectedCode"
-            :options="
-              currencies.currencies.map(c => ({ value: c.code, label: c.code }))
-            "
+            :options="currencyOptions()"
             :disabled="busy"
             @update:model-value="currencies.selectCurrency"
           />
@@ -289,7 +294,7 @@ defineExpose({ showModal })
             {{ currencyTitle || currencies.selectedCode }}
           </p>
         </div>
-        <template v-if="limits && methods.length">
+        <template v-if="hasTopUpOptions">
           <PaymentMethodOptions
             v-model="method"
             :methods="methods"

@@ -6,13 +6,10 @@ import ProfileFormError from './ProfileFormError.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { useDisplay } from '@/composables/useDisplay'
+import { fieldErrorAttributes, profileFormProps } from './profileForm'
 
-const props = defineProps({
-  busy: Boolean,
-  save: { type: Function, required: true },
-  feedback: String,
-  fields: { type: Array, default: () => [] },
-})
+const props = defineProps(profileFormProps)
+const feedbackId = 'profile-password-feedback'
 
 const { t } = useDisplay()
 const current = ref('')
@@ -56,15 +53,12 @@ async function submit() {
     @submit="submit"
   >
     <h2>{{ t('common_password') }}</h2>
-    <ProfileFormError id="profile-password-feedback" :feedback="feedback" />
+    <ProfileFormError :id="feedbackId" :feedback="feedback" />
     <BaseInput
       v-model="current"
-      :aria-describedby="
-        fields.includes('current_password')
-          ? 'profile-password-feedback'
-          : undefined
+      v-bind="
+        fieldErrorAttributes(fields.includes('current_password'), feedbackId)
       "
-      :aria-invalid="fields.includes('current_password')"
       required
       type="password"
       :label="t('account_current_password')"
@@ -72,10 +66,7 @@ async function submit() {
     />
     <BaseInput
       v-model="password"
-      :aria-describedby="
-        fields.includes('password') ? 'profile-password-feedback' : undefined
-      "
-      :aria-invalid="fields.includes('password')"
+      v-bind="fieldErrorAttributes(fields.includes('password'), feedbackId)"
       required
       type="password"
       :label="t('account_new_password')"
@@ -86,9 +77,7 @@ async function submit() {
     />
     <BaseInput
       v-model="repeat"
-      :aria-describedby="
-        confirmationInvalid ? 'profile-password-feedback' : undefined
-      "
+      v-bind="fieldErrorAttributes(confirmationInvalid, feedbackId)"
       required
       type="password"
       :label="t('common_repeat')"
@@ -100,7 +89,6 @@ async function submit() {
           ? t('common_mismatch')
           : undefined
       "
-      :aria-invalid="confirmationInvalid"
     />
     <BaseButton variant="primary" type="submit" :disabled="busy">{{
       t('profile_forms_change_password')

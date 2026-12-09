@@ -1,5 +1,6 @@
 <script setup>
 import { useClientCatalog } from '@/composables/useClientCatalog'
+import { clientPlatforms } from '@/utils/clientCatalog'
 import GuideIntro from './components/guide/GuideIntro.vue'
 import GuidePurchaseSection from './components/guide/GuidePurchaseSection.vue'
 import GuideInstallSection from './components/guide/GuideInstallSection.vue'
@@ -11,11 +12,7 @@ import './assets/guide-page.css'
 
 const { apps, appState, loadApps } = useClientCatalog()
 
-const available = computed(() => [
-  ...new Set(
-    apps.value.flatMap(app => app.downloads.map(link => link.platform)),
-  ),
-])
+const available = computed(() => clientPlatforms(apps.value))
 
 const choice = ref('')
 

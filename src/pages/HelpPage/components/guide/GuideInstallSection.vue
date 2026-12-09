@@ -1,12 +1,12 @@
 <script setup>
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
-import BaseButton from '@/components/base/BaseButton.vue'
 import ClientDownloads from '@/components/clients/ClientDownloads.vue'
-import { platforms } from '@/components/clients/platforms'
-import SvgIcon from '@/components/icons/SvgIcon.vue'
+import ClientPlatformPicker from '@/components/clients/ClientPlatformPicker.vue'
+import { clientDownloadsForPlatform } from '@/utils/clientCatalog'
+import { computed } from 'vue'
 import GuideSection from './GuideSection.vue'
 
-defineProps({
+const props = defineProps({
   apps: { type: Array, required: true },
   available: { type: Array, required: true },
   appState: { type: String, required: true },
@@ -14,6 +14,12 @@ defineProps({
 })
 
 const emit = defineEmits(['retry', 'select'])
+
+const availableApps = computed(() =>
+  clientDownloadsForPlatform(props.apps, props.platform).filter(
+    app => app.downloads.length,
+  ),
+)
 </script>
 
 <template>
@@ -37,37 +43,23 @@ const emit = defineEmits(['retry', 'select'])
         </p>
       </div>
       <div>
-        <div class="filter-links" :aria-label="$t('guide_page_platform')">
-          <BaseButton
-            v-for="os in available"
-            :key="os"
-            variant="pill"
-            :show-selection="false"
-            :aria-pressed="os === platform"
-            @click="emit('select', os)"
-          >
-            <SvgIcon v-if="platforms[os]" :icon="platforms[os].icon" />{{
-              platforms[os]?.name || os
-            }}
-          </BaseButton>
+        <ClientPlatformPicker
+          :available="available"
+          :model-value="platform"
+          :aria-label="$t('guide_page_platform')"
+          @update:model-value="emit('select', $event)"
+        />
+        <div
+          v-for="app in availableApps"
+          :key="app.client"
+          class="guide-download"
+        >
+          <span class="app-initial" aria-hidden="true">{{
+            Array.from(app.name.trim() || app.client)[0]
+          }}</span>
+          <strong>{{ app.name }}</strong>
+          <ClientDownloads :downloads="app.downloads" show-store />
         </div>
-        <template v-for="app in apps" :key="app.client">
-          <div
-            v-if="app.downloads.some(link => link.platform === platform)"
-            class="guide-download"
-          >
-            <span class="app-initial" aria-hidden="true">{{
-              Array.from(app.name.trim() || app.client)[0]
-            }}</span>
-            <strong>{{ app.name }}</strong>
-            <ClientDownloads
-              :downloads="
-                app.downloads.filter(link => link.platform === platform)
-              "
-              show-store
-            />
-          </div>
-        </template>
       </div>
     </div>
   </GuideSection>

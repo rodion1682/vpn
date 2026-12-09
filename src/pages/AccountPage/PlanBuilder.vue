@@ -38,7 +38,6 @@ const store = useBuilder()
               :hint="t('common_devices_help')"
               :step="4"
               :options="store.options.device_limits"
-              value-key="limit"
               :state="store.sections.options"
               @retry="store.reload"
             />
@@ -50,10 +49,9 @@ const store = useBuilder()
               :hint="t('common_month_traffic')"
               :step="5"
               :options="store.options.traffic_packages"
-              value-key="gb"
+              traffic
               :state="store.sections.options"
               @retry="store.reload"
-              :unit="t('common_gb')"
             >
               <CustomTrafficInput />
             </LimitOptions>
