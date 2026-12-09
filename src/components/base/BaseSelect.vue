@@ -132,7 +132,8 @@ watch(options, closeList)
       @keydown="handleKey"
       @blur="closeList"
     >
-      <slot>{{ selectedLabel }}</slot> <SvgIcon :icon="ChevronDownIcon" />
+      <slot name="leading" /><slot>{{ selectedLabel }}</slot>
+      <SvgIcon :icon="ChevronDownIcon" />
     </BaseButton>
     <Transition name="popover">
       <ul
@@ -153,10 +154,12 @@ watch(options, closeList)
           :aria-disabled="item.disabled || undefined"
           class="selection-control"
           :class="{ active: activeIndex === index }"
-          @pointerdown.prevent
+          @mousedown.prevent
           @click="choose(index)"
         >
-          <span>{{ item.label }}</span>
+          <slot name="option" :option="item"
+            ><span>{{ item.label }}</span></slot
+          >
           <SelectionMark
             v-if="showSelection"
             :selected="value === item.value"

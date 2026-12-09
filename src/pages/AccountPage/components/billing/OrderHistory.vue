@@ -6,10 +6,12 @@ import { ChevronDownIcon } from '@/components/icons'
 import { apiFeatures } from '@/config/apiFeatures'
 import InvoiceDownload from './InvoiceDownload.vue'
 import HistoryPagination from './HistoryPagination.vue'
-import { ref, useId, watch, onWatcherCleanup } from 'vue'
+import { computed, ref, useId, watch, onWatcherCleanup } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { api } from '@/services/apiClient'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
+
+const emit = defineEmits(['total'])
 
 const { t, money } = useDisplay()
 const selected = ref(null)
@@ -57,6 +59,13 @@ async function loadOrders({ pageNumber }) {
   } catch {
     if (!signal.aborted) orderState.value = 'error'
   }
+}
+const total = computed(() => orders.value?.meta?.total)
+
+watch(total, reportTotal)
+
+function reportTotal(count) {
+  if (Number.isSafeInteger(count)) emit('total', 'orders', count)
 }
 </script>
 

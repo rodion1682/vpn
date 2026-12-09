@@ -1,10 +1,12 @@
 <script setup>
 import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import HistoryPagination from './HistoryPagination.vue'
+
+const emit = defineEmits(['total'])
 
 const props = defineProps({ recent: Boolean })
 
@@ -25,6 +27,13 @@ const rows = computed(() => {
   const all = data.value?.data || []
   return props.recent ? all.slice(0, 4) : all
 })
+const total = computed(() => data.value?.meta?.total)
+
+watch(total, reportTotal)
+
+function reportTotal(count) {
+  if (Number.isSafeInteger(count)) emit('total', 'statement', count)
+}
 </script>
 <template>
   <section v-enter-view class="glass account-panel">

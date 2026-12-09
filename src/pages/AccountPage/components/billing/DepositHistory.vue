@@ -1,10 +1,9 @@
 <script setup>
 import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import BaseForm from '@/components/base/BaseForm.vue'
-import BaseAmountInput from '@/components/base/BaseAmountInput.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
-import { CreditCardIcon, BoltIcon } from '@/components/icons'
-import { computed, ref } from 'vue'
+import { CreditCardIcon, BoltIcon, SortDirectionIcon } from '@/components/icons'
+import { computed, onWatcherCleanup, ref, watch } from 'vue'
 import { apiFeatures } from '@/config/apiFeatures'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
@@ -14,13 +13,17 @@ import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import HistoryPagination from './HistoryPagination.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseSelect from '@/components/base/BaseSelect.vue'
-import BaseButton from '@/components/base/BaseButton.vue'
+import DepositRangeFilter from './DepositRangeFilter.vue'
+import DepositStatus from './DepositStatus.vue'
 import InvoiceDownload from './InvoiceDownload.vue'
+
+const emit = defineEmits(['total'])
 
 const { t, money, locale } = useDisplay()
 const site = useSiteSettings()
 const showInvoices = apiFeatures.depositHistory && apiFeatures.invoices
 const page = ref(1)
+const search = ref('')
 const filters = ref({
   status: '',
   transaction_id: '',
@@ -30,9 +33,8 @@ const filters = ref({
   date_to: '',
   sort_by: 'date_desc',
 })
-const applied = ref({})
 const statuses = computed(() => [
-  { value: '', label: t('deposits_all_statuses') },
+  { value: '', label: t('deposits_status_all') },
   { value: 'pending', label: t('deposits_pending') },
   { value: 'paid', label: t('deposits_paid') },
   { value: 'failed', label: t('deposits_failed') },
@@ -65,15 +67,70 @@ const timeFormat = computed(
     }),
 )
 
-const invalidAmountRange = computed(() => {
-  const { amount_min, amount_max } = filters.value
-
-  return (
-    amount_min !== '' &&
-    amount_max !== '' &&
-    toMinorUnits(amount_min) > toMinorUnits(amount_max)
-  )
+const statusLabel = computed(() => statusTitle(filters.value.status))
+const isFiltered = computed(() => {
+  const { sort_by, ...criteria } = filters.value
+  return Object.values(criteria).some(Boolean)
 })
+const endpoint = computed(() => {
+  if (!apiFeatures.depositHistory)
+    return '/balance/transactions?page=' + page.value + '&type=top_up'
+
+  const query = { ...filters.value }
+  for (const key of ['amount_min', 'amount_max']) {
+    if (query[key] !== '') query[key] = toMinorUnits(query[key])
+  }
+
+  const searchParams = new URLSearchParams({ page: page.value })
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== '') searchParams.set(key, value)
+  }
+  return '/deposit/history?' + searchParams
+})
+
+const { state, data, retry } = useAccountResource(endpoint)
+const total = computed(() => data.value?.meta?.total)
+
+watch(search, queueSearch)
+watch(total, reportTotal)
+
+function reportTotal(count) {
+  if (!isFiltered.value && Number.isSafeInteger(count))
+    emit('total', 'deposits', count)
+}
+
+function queueSearch() {
+  const timer = setTimeout(applySearch, 350)
+  onWatcherCleanup(() => clearTimeout(timer))
+}
+
+function applySearch() {
+  applyFilters({ transaction_id: search.value.trim() })
+}
+
+function applyFilters(updates) {
+  if (
+    Object.entries(updates).every(
+      ([key, value]) => filters.value[key] === value,
+    )
+  )
+    return
+
+  page.value = 1
+  filters.value = { ...filters.value, ...updates }
+}
+
+function applyAmounts(from, to) {
+  applyFilters({ amount_min: from, amount_max: to })
+}
+
+function applyDates(from, to) {
+  applyFilters({ date_from: from, date_to: to })
+}
+
+function statusTitle(status) {
+  return statuses.value.find(option => option.value === status)?.label ?? status
+}
 
 function depositDateTime(value) {
   const date = new Date(value)
@@ -81,86 +138,61 @@ function depositDateTime(value) {
     ', ',
   )
 }
-
-function apply() {
-  if (invalidAmountRange.value) return
-
-  const query = { ...filters.value }
-  for (const key of ['amount_min', 'amount_max']) {
-    if (query[key] !== '') query[key] = toMinorUnits(query[key])
-  }
-  page.value = 1
-  applied.value = Object.fromEntries(
-    Object.entries(query).filter(([, value]) => value !== ''),
-  )
-}
-
-const endpoint = computed(() =>
-  apiFeatures.depositHistory
-    ? '/deposit/history?' +
-      new URLSearchParams({ ...applied.value, page: page.value })
-    : '/balance/transactions?page=' + page.value + '&type=top_up',
-)
-
-const { state, data, retry } = useAccountResource(endpoint)
 </script>
 <template>
-  <section v-enter-view class="glass account-panel">
+  <section v-enter-view class="glass account-panel deposit-history-shell">
     <h2>{{ t('deposits_history') }}</h2>
-    <BaseForm
-      v-if="apiFeatures.depositHistory"
-      class="history-filters"
-      @submit="apply"
-    >
+    <div v-if="apiFeatures.depositHistory" class="history-filters">
       <BaseSelect
-        v-model="filters.status"
+        class="status-filter"
+        :model-value="filters.status"
         :label="t('deposits_status')"
         :options="statuses"
+        :show-selection="false"
+        @update:model-value="applyFilters({ status: $event })"
+      >
+        {{ t('deposits_status_value', { status: statusLabel }) }}
+        <template #option="{ option }">
+          <DepositStatus v-if="option.value" :status="option.value">{{
+            option.label
+          }}</DepositStatus>
+          <span v-else>{{ option.label }}</span>
+        </template>
+      </BaseSelect>
+      <BaseForm class="history-search" role="search" @submit="applySearch">
+        <BaseInput
+          v-model="search"
+          type="search"
+          :aria-label="t('deposits_transaction_id')"
+          :placeholder="t('deposits_transaction_id')"
+          :validate-success="false"
+          enterkeyhint="search"
+          maxlength="255"
+        />
+      </BaseForm>
+      <DepositRangeFilter
+        :from="filters.amount_min"
+        :to="filters.amount_max"
+        @apply="applyAmounts"
       />
-      <BaseInput
-        v-model.trim="filters.transaction_id"
-        :validate-success="false"
-        :label="t('deposits_transaction_id')"
-        maxlength="255"
-      />
-      <BaseAmountInput
-        v-model="filters.amount_min"
-        :validate-success="false"
-        :label="t('deposits_amount_min')"
-      />
-      <BaseAmountInput
-        v-model="filters.amount_max"
-        :validate-success="false"
-        :label="t('deposits_amount_max')"
-        :error="
-          invalidAmountRange ? t('deposits_invalid_amount_range') : undefined
-        "
-      />
-      <BaseInput
-        v-model="filters.date_from"
-        :validate-success="false"
-        :label="t('deposits_date_from')"
-        type="date"
-        :max="filters.date_to || undefined"
-        :range-message="t('field_validation_date_range')"
-      />
-      <BaseInput
-        v-model="filters.date_to"
-        :validate-success="false"
-        :label="t('deposits_date_to')"
-        type="date"
-        :min="filters.date_from || undefined"
-        :range-message="t('field_validation_date_range')"
+      <DepositRangeFilter
+        class="date-filter"
+        date
+        :from="filters.date_from"
+        :to="filters.date_to"
+        @apply="applyDates"
       />
       <BaseSelect
-        v-model="filters.sort_by"
+        class="sort-filter"
+        :model-value="filters.sort_by"
         :label="t('deposits_sort')"
         :options="sortOptions"
-      />
-      <BaseButton type="submit" :disabled="invalidAmountRange">{{
-        t('promo_apply')
-      }}</BaseButton>
-    </BaseForm>
+        :show-selection="false"
+        @update:model-value="applyFilters({ sort_by: $event })"
+      >
+        <template #leading><SvgIcon :icon="SortDirectionIcon" /></template>
+      </BaseSelect>
+    </div>
     <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="retry">
       <template #loading>
         <CabinetSkeleton layout="rows" :count="4" />
@@ -223,11 +255,14 @@ const { state, data, retry } = useAccountResource(endpoint)
                 class="deposit-number"
                 :data-label="t('deposits_number')"
               >
-                <b v-if="row.order_nr">{{
+                <b v-if="row.order_nr" :title="row.order_nr">{{
                   t('deposits_order_reference', { number: row.order_nr })
                 }}</b>
-                <b v-else>{{ row.transaction_id || '-' }}</b>
+                <b v-else :title="row.transaction_id">{{
+                  row.transaction_id || '-'
+                }}</b>
                 <small
+                  :title="row.transaction_id"
                   v-if="
                     row.order_nr &&
                     row.transaction_id &&
@@ -268,10 +303,9 @@ const { state, data, retry } = useAccountResource(endpoint)
                   >
                 </td>
                 <td role="cell" :data-label="t('deposits_status')">
-                  <span class="deposit-status" :data-status="row.status">{{
-                    statuses.find(s => s.value === row.status)?.label ||
-                    row.status
-                  }}</span>
+                  <DepositStatus :status="row.status">{{
+                    statusTitle(row.status)
+                  }}</DepositStatus>
                 </td>
               </template>
               <td role="cell" v-else :data-label="t('statement_operation')">
@@ -306,28 +340,98 @@ const { state, data, retry } = useAccountResource(endpoint)
   </section>
 </template>
 <style scoped>
+.deposit-history-shell {
+  container: deposit-history / inline-size;
+}
 .history-filters {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-  align-items: end;
-  gap: 10px;
-  margin: 0 0 8px;
+  grid-template-columns:
+    minmax(0, 170px) minmax(0, 200px) minmax(0, 180px)
+    minmax(0, 156px) minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  margin-bottom: 5px;
+  container-type: inline-size;
 }
 .history-filters :deep([role='combobox']) {
+  display: flex;
   justify-content: space-between;
+  gap: 8px;
   width: 100%;
   min-height: 44px;
-  border-radius: 12px;
-}
-.history-filters :deep(input) {
-  min-height: 44px;
-  padding: 9px 10px;
-}
-.history-filters > .button {
   margin: 0;
-  min-height: 44px;
-  justify-content: center;
   padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #ffffff0b;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: start;
+  white-space: normal;
+}
+.history-filters :deep([role='combobox'] svg) {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.history-filters :deep([role='listbox']) {
+  min-width: 100%;
+  max-width: 100cqi;
+  background: #151c2d;
+  border: 1px solid var(--line);
+}
+.status-filter :deep([role='listbox']) {
+  inset-inline: 0 auto;
+}
+.history-filters :deep([role='option']) {
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: 0.875rem;
+}
+.history-filters :deep([role='option'][aria-selected='true']) {
+  color: var(--ink);
+  background: #25314d;
+}
+.sort-filter {
+  justify-self: end;
+}
+.sort-filter :deep([role='listbox']) {
+  width: max-content;
+}
+.history-search {
+  min-width: 0;
+}
+.history-search :deep(input) {
+  min-height: 44px;
+  border-radius: 14px;
+  background: #ffffff0b;
+  font-size: 0.875rem;
+}
+@container deposit-history (width < 940px) {
+  .history-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .date-filter :deep(.range-menu) {
+    inset-inline: auto 0;
+  }
+  .sort-filter {
+    grid-column: 1 / -1;
+  }
+}
+@container deposit-history (width < 440px) {
+  .history-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+}
+@container deposit-history (width < 300px) {
+  .history-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sort-filter {
+    justify-self: stretch;
+  }
 }
 .deposit-table {
   container-type: inline-size;
@@ -391,11 +495,18 @@ const { state, data, retry } = useAccountResource(endpoint)
   color: var(--muted);
   font-size: 0.72rem;
 }
+@container (width >= 700px) {
+  .deposit-number :is(b, small) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 .deposit-amount strong {
   font-size: 1rem;
 }
-.deposit-method,
-.deposit-status {
+.deposit-method {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -405,33 +516,6 @@ const { state, data, retry } = useAccountResource(endpoint)
   width: 16px;
   height: 16px;
   color: var(--muted);
-}
-.deposit-status {
-  padding: 4px 10px;
-  border-radius: 20px;
-  background: #ffffff0b;
-  color: #a4b1ce;
-  font-size: 0.75rem;
-  line-height: 1.4;
-}
-.deposit-status::before {
-  content: '';
-  flex: 0 0 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.deposit-status[data-status='pending'] {
-  color: #a9bfff;
-  background: #151f40;
-}
-.deposit-status[data-status='paid'] {
-  color: #55e4d6;
-  background: #0c303a;
-}
-.deposit-status[data-status='failed'] {
-  color: #ff829f;
-  background: #331c31;
 }
 .deposit-invoice :deep(.button) {
   min-height: 36px;
@@ -450,13 +534,6 @@ const { state, data, retry } = useAccountResource(endpoint)
 .deposit-invoice :deep([role='status']) {
   display: block;
   margin-top: 4px;
-}
-@media (min-width: 1500px) {
-  .history-filters {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr)) repeat(2, minmax(0, 0.75fr))
-      repeat(2, minmax(0, 0.9fr)) minmax(0, 1.2fr) auto;
-  }
 }
 @container (width < 700px) {
   .deposit-list thead {

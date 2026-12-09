@@ -1,4 +1,5 @@
 export const ArrowUpRightIcon = 'M6 18 18 6 M6 6h12v12'
+export const SortDirectionIcon = 'M8 20V4 M4 8l4-4 4 4 M16 4v16 M12 16l4 4 4-4'
 export const ArrowUpIcon = 'M12 20V4 M5 11l7-7 7 7'
 export const ArrowLeftIcon = 'M20 12H4 M11 5l-7 7 7 7'
 export const ArrowRightIcon = 'M4 12h16 M13 5l7 7-7 7'

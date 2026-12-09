@@ -42,6 +42,11 @@ const histories = [
 const historyView = computed(() => route.query.view)
 const activeHistory = shallowRef(historyForView(historyView.value))
 const historyTabs = ref(null)
+const historyTotals = ref({})
+
+function rememberHistoryTotal(tab, total) {
+  historyTotals.value[tab] = total
+}
 
 watch(historyView, showHistoryView)
 
@@ -199,11 +204,15 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
           :id="'history-tab-' + tab.id"
           aria-controls="funds-history-content"
           :aria-selected="activeHistory.id === tab.id"
+          :show-selection="false"
           :tabindex="activeHistory.id === tab.id ? 0 : -1"
           @click="activeHistory = tab"
           @keydown="navigateHistory($event, index)"
         >
           {{ t(tab.title) }}
+          <small v-if="historyTotals[tab.id] != null">{{
+            historyTotals[tab.id]
+          }}</small>
         </BaseButton>
       </div>
     </div>
@@ -214,7 +223,10 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
       tabindex="0"
     >
       <KeepAlive>
-        <component :is="activeHistory.component" />
+        <component
+          :is="activeHistory.component"
+          @total="rememberHistoryTotal"
+        />
       </KeepAlive>
     </div>
   </section>
@@ -309,13 +321,12 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
 }
 .history-heading {
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 .history-heading h2 {
   margin: 0;
 }
 .history-tabs button {
-  --selection-mark-size: 14px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -325,10 +336,17 @@ function openRequestedTopUp({ modal, amount, currency, fund }) {
   color: var(--muted);
   min-height: 40px;
   padding: 8px 14px;
+  border-radius: 12px;
+  background: #ffffff0b;
+}
+.history-tabs small {
+  font-size: 0.78rem;
+  opacity: 0.78;
 }
 .history-tabs button[aria-selected='true'] {
   color: #0a1430;
   background: #fff;
+  box-shadow: none;
 }
 .funds-history :deep(#funds-history-content > section) {
   background: none;
