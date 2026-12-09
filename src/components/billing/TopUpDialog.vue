@@ -14,18 +14,10 @@ import BaseAmountInput from '@/components/base/BaseAmountInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 
 import PaymentMethodOptions from './PaymentMethodOptions.vue'
+import TopUpPayerFields from './TopUpPayerFields.vue'
+import { useTopUpPayer } from './useTopUpPayer'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CloseIcon, InfoIcon, LockIcon } from '@/components/icons'
-
-const payerFields = new Set([
-  'first_name',
-  'last_name',
-  'address',
-  'city',
-  'zip_code',
-  'country',
-  'phone',
-])
 
 const emit = defineEmits(['closed'])
 const props = defineProps({
@@ -36,6 +28,14 @@ const props = defineProps({
 const { t, money, locale } = useDisplay()
 const currencies = useCurrencyStore()
 const site = useSiteSettings()
+const {
+  payer,
+  openPayer,
+  closePayer,
+  editPayer,
+  rememberBilling,
+  payerDetails,
+} = useTopUpPayer()
 
 const modal = ref(null)
 const amount = ref('')
@@ -128,7 +128,10 @@ function showModal(initial = null, isShortfall = false) {
   suggested.value = initial
   shortfall.value = isShortfall ? initial : null
   resetAmount()
-  if (!modal.value.open) modal.value.showModal()
+  if (!modal.value.open) {
+    openPayer()
+    modal.value.showModal()
+  }
   nextTick(focusAmount)
 }
 
@@ -136,9 +139,24 @@ function focusAmount() {
   amountField.value?.focus()
 }
 
-function paymentErrorMessage(error, fields) {
-  if (error.status === 422 && fields.some(field => payerFields.has(field)))
-    return 'common_short_form_unavailable'
+function changePayer(field, value) {
+  editPayer(field, value)
+  clearFieldError(field)
+}
+
+function clearFieldError(field) {
+  invalid.value = invalid.value.filter(name => name !== field)
+  if (!invalid.value.length && message.value === 'common_validation_failed')
+    message.value = ''
+}
+
+function closeModal() {
+  if (modal.value?.open) return
+  closePayer()
+  emit('closed')
+}
+
+function paymentErrorMessage(error) {
   if (error.code === 'email_not_verified' || error.code === 'validation_failed')
     return 'common_' + error.code
   if (error.status === 422) return 'common_validation_failed'
@@ -164,18 +182,25 @@ async function submit() {
     amount: amountInMinorUnits.value,
     currency: currency.value,
     payment_method: method.value,
+    ...payerDetails(),
   }
 
+  rememberBilling()
   try {
     const url = await createTopUpPayment(body, isCurrent)
     if (url && isCurrent()) window.location.assign(url)
   } catch (error) {
     if (!isCurrent()) return
     invalid.value = error.fields || []
-    message.value = paymentErrorMessage(error, invalid.value)
+    message.value = paymentErrorMessage(error)
+    if (invalid.value.length) nextTick(focusInvalidField)
   } finally {
     busy.value = false
   }
+}
+
+function focusInvalidField() {
+  modal.value?.querySelector('input[aria-invalid="true"]')?.focus()
 }
 
 watch(paymentOptions, resetPaymentFields, { immediate: true })
@@ -191,7 +216,7 @@ defineExpose({ showModal })
     v-dismiss-on-backdrop="!busy"
     ref="modal"
     class="glass topup-modal"
-    @close="emit('closed')"
+    @close="closeModal"
     :aria-label="t('account_add_funds')"
     @cancel="busy && $event.preventDefault()"
   >
@@ -246,6 +271,7 @@ defineExpose({ showModal })
                     : undefined
                 "
                 @blur="amountChecked = true"
+                @update:model-value="clearFieldError('amount')"
                 aria-describedby="topup-range"
                 autofocus
                 required
@@ -299,6 +325,11 @@ defineExpose({ showModal })
             v-model="method"
             :methods="methods"
             :busy="busy"
+          />
+          <TopUpPayerFields
+            :values="payer"
+            :invalid="invalid"
+            @edit="changePayer"
           />
           <p
             v-if="message && message !== 'common_validation_failed'"
