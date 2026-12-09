@@ -1,7 +1,7 @@
 <script setup>
 import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseForm from '@/components/base/BaseForm.vue'
-import { nextTick, reactive, ref } from 'vue'
+import { computed, nextTick, reactive, ref } from 'vue'
 import { api } from '@/services/apiClient'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -11,7 +11,7 @@ import TermsConsent from '@/components/help/TermsConsent.vue'
 import RecaptchaField from './RecaptchaField.vue'
 import { useI18n } from 'vue-i18n'
 
-defineProps({ siteKey: String, supportEmail: String })
+const props = defineProps({ siteKey: String, supportEmail: String })
 
 const { t } = useI18n()
 
@@ -30,10 +30,20 @@ const heading = ref(null)
 const successHeading = ref(null)
 const token = ref('')
 const captchaRequired = ref(false)
+const captchaState = ref('loading')
 const captcha = ref(null)
 const busy = ref(false)
 const notice = ref('')
 const invalid = ref([])
+
+const captchaKey = computed(() => props.siteKey?.trim() || '')
+const validCaptchaKey = computed(() =>
+  /^[A-Za-z0-9_-]{40}$/.test(captchaKey.value),
+)
+const captchaUnavailable = computed(
+  () =>
+    !validCaptchaKey.value || ['loading', 'error'].includes(captchaState.value),
+)
 
 async function anotherMessage() {
   sentTo.value = ''
@@ -52,12 +62,13 @@ async function showConfirmation(response) {
 }
 
 async function submit() {
-  if (busy.value) return
+  if (busy.value || captchaUnavailable.value) return
   captchaRequired.value = !token.value
   if (captchaRequired.value || !form.terms_accepted) return
   busy.value = true
   notice.value = ''
   invalid.value = []
+  let captchaRejected = false
   try {
     const response = await api('/contact-us', {
       method: 'POST',
@@ -65,14 +76,18 @@ async function submit() {
     })
     await showConfirmation(response)
   } catch (error) {
-    invalid.value = error.fields || []
-    notice.value =
-      error.status === 422
-        ? 'contact_form_validation'
-        : 'contact_form_send_failed'
+    const fields = error.fields || []
+    captchaRejected = fields.includes('recaptcha_token')
+    invalid.value = fields.filter(field => field !== 'recaptcha_token')
+    if (!captchaRejected || invalid.value.length) {
+      notice.value =
+        error.status === 422
+          ? 'contact_form_validation'
+          : 'contact_form_send_failed'
+    }
   } finally {
     busy.value = false
-    captcha.value?.reset()
+    captcha.value?.reset(captchaRejected ? 'rejected' : 'ready')
   }
 }
 </script>
@@ -170,25 +185,43 @@ async function submit() {
       :invalid="invalid.includes('terms_accepted')"
     />
     <RecaptchaField
-      v-if="siteKey"
+      v-if="validCaptchaKey"
+      :key="captchaKey"
       ref="captcha"
       v-model="token"
-      :site-key="siteKey"
+      v-model:state="captchaState"
+      :site-key="captchaKey"
     />
-    <BaseNotice v-else tone="error" :title="t('contact_form_unavailable')" />
+    <BaseNotice
+      v-else
+      tone="error"
+      :title="t('contact_form_unavailable')"
+      :message="captchaKey ? t('captcha_configuration_error') : undefined"
+    />
     <BaseFieldFeedback
-      v-if="siteKey && !token && captchaRequired"
+      v-if="
+        validCaptchaKey && captchaState === 'ready' && !token && captchaRequired
+      "
       error
       role="alert"
     >
       {{ t('field_validation_captcha') }}
     </BaseFieldFeedback>
-    <BaseButton variant="primary" type="submit" :disabled="busy || !siteKey">{{
-      busy ? t('contact_form_sending') : t('contact_form_send')
-    }}</BaseButton>
+    <BaseButton
+      variant="primary"
+      type="submit"
+      :disabled="busy || captchaUnavailable"
+      >{{
+        busy ? t('contact_form_sending') : t('contact_form_send')
+      }}</BaseButton
+    >
 
     <a
-      v-if="!siteKey && !notice && supportEmail"
+      v-if="
+        (!validCaptchaKey || captchaState === 'error') &&
+        !notice &&
+        supportEmail
+      "
       :href="'mailto:' + supportEmail"
       >{{ supportEmail }}</a
     >
