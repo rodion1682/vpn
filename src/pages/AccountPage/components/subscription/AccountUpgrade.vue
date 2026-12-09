@@ -16,7 +16,7 @@ defineProps({
 })
 const emit = defineEmits(['cart-updated'])
 
-const { t, te, money } = useDisplay()
+const { t, money, quoteLineLabel } = useDisplay()
 const account = useAccountStore()
 const { selectedCode } = storeToRefs(useCurrencyStore())
 
@@ -66,11 +66,6 @@ function updateSelection(items, withQueuedPremium) {
   selection.value = items
   includesQueuedPremium.value = withQueuedPremium
 }
-
-function quoteLabel(kind) {
-  const key = 'quote_line_' + kind
-  return t(te(key) ? key : 'quote_line_other')
-}
 </script>
 
 <template>
@@ -96,7 +91,7 @@ function quoteLabel(kind) {
       <template v-else-if="quote">
         <dl v-if="quote.lines?.length" class="upgrade-breakdown">
           <div v-for="(line, index) in quote.lines" :key="index">
-            <dt>{{ quoteLabel(line.kind) }}</dt>
+            <dt>{{ quoteLineLabel(line.kind) }}</dt>
             <dd>{{ money(line.amount) }}</dd>
           </div>
         </dl>

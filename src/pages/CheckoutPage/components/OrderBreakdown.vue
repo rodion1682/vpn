@@ -10,7 +10,7 @@ const props = defineProps({
   itemCount: Number,
 })
 
-const { t, money } = useDisplay()
+const { t, money, quoteLineLabel } = useDisplay()
 
 const difference = computed(() =>
   props.baseTotal?.currency === props.total.currency
@@ -46,12 +46,7 @@ const difference = computed(() =>
   </template>
   <template v-else>
     <div v-for="(line, index) in lines" :key="index" class="summary-row">
-      <span>{{
-        line.label ||
-        ($te('quote_line_' + line.kind)
-          ? t('quote_line_' + line.kind)
-          : t('quote_line_other'))
-      }}</span>
+      <span>{{ line.label || quoteLineLabel(line.kind) }}</span>
       <strong>{{ money(line.amount) }}</strong>
     </div>
   </template>

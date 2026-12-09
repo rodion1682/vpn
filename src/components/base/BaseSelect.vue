@@ -1,6 +1,6 @@
 <script setup>
+import { computed, ref, toRef, useId, watch } from 'vue'
 import SelectionMark from './SelectionMark.vue'
-import { computed, ref, useId, watch } from 'vue'
 import BaseButton from './BaseButton.vue'
 import SvgIcon from '../icons/SvgIcon.vue'
 import { ChevronDownIcon } from '../icons/index.js'
@@ -14,46 +14,51 @@ const props = defineProps({
 })
 const value = defineModel({ type: [String, Number], required: true })
 
+const options = toRef(props, 'options')
 const selectedLabel = computed(
   () =>
     props.valueLabel ??
-    props.options.find(option => option.value === value.value)?.label ??
+    options.value.find(option => option.value === value.value)?.label ??
     value.value,
 )
 
 const listId = useId()
 const open = ref(false)
-const active = ref(0)
-const list = ref(null)
+const activeIndex = ref(0)
+const listbox = ref(null)
 let prefix = ''
 let lastKeyTime = 0
 
-function show() {
-  active.value = Math.max(
+function openList() {
+  activeIndex.value = Math.max(
     0,
-    props.options.findIndex(item => item.value === value.value),
+    options.value.findIndex(item => item.value === value.value),
   )
   open.value = true
 }
 
+function toggleList() {
+  if (open.value) closeList()
+  else openList()
+}
+
 function revealActiveOption() {
-  const option = list.value?.children[active.value]
+  const box = listbox.value
+  const option = box?.children[activeIndex.value]
 
   if (!open.value || !option) return
 
   const top = option.offsetTop
   const bottom = top + option.offsetHeight
 
-  if (top < list.value.scrollTop) list.value.scrollTop = top
-  else if (bottom > list.value.scrollTop + list.value.clientHeight)
-    list.value.scrollTop = bottom - list.value.clientHeight
+  if (top < box.scrollTop) box.scrollTop = top
+  else if (bottom > box.scrollTop + box.clientHeight)
+    box.scrollTop = bottom - box.clientHeight
 }
 
-watch([open, active], revealActiveOption, { flush: 'post' })
-
 function choose(index) {
-  value.value = props.options[index].value
-  open.value = false
+  value.value = options.value[index].value
+  closeList()
 }
 
 function selectByPrefix(event) {
@@ -62,13 +67,13 @@ function selectByPrefix(event) {
   const now = Date.now()
   prefix = (now - lastKeyTime < 650 ? prefix : '') + event.key.toLowerCase()
   lastKeyTime = now
-  if (!open.value) show()
-  const index = props.options.findIndex(
+  if (!open.value) openList()
+  const index = options.value.findIndex(
     item =>
       String(item.value).toLowerCase().startsWith(prefix) ||
       item.label.toLowerCase().startsWith(prefix),
   )
-  if (index >= 0) active.value = index
+  if (index >= 0) activeIndex.value = index
 }
 
 function handleKey(event) {
@@ -88,25 +93,27 @@ function handleKey(event) {
   }
   event.preventDefault()
   if (!open.value) {
-    show()
+    openList()
     return
   }
 
-  const last = props.options.length - 1
+  const last = options.value.length - 1
 
-  if (event.key === 'Home') active.value = 0
-  else if (event.key === 'End') active.value = last
+  if (event.key === 'Home') activeIndex.value = 0
+  else if (event.key === 'End') activeIndex.value = last
   else if (event.key === 'ArrowDown')
-    active.value = Math.min(last, active.value + 1)
-  else if (event.key === 'ArrowUp') active.value = Math.max(0, active.value - 1)
-  else choose(active.value)
+    activeIndex.value = Math.min(last, activeIndex.value + 1)
+  else if (event.key === 'ArrowUp')
+    activeIndex.value = Math.max(0, activeIndex.value - 1)
+  else choose(activeIndex.value)
 }
-
-watch(() => props.options, closeList)
 
 function closeList() {
   open.value = false
 }
+
+watch([open, activeIndex], revealActiveOption, { flush: 'post' })
+watch(options, closeList)
 </script>
 <template>
   <div class="base-select">
@@ -117,10 +124,10 @@ function closeList() {
       :aria-label="label + ': ' + selectedLabel"
       :aria-expanded="open"
       :aria-controls="listId"
-      :aria-activedescendant="open ? listId + '-' + active : undefined"
-      @click="open ? (open = false) : show()"
+      :aria-activedescendant="open ? listId + '-' + activeIndex : undefined"
+      @click="toggleList"
       @keydown="handleKey"
-      @blur="open = false"
+      @blur="closeList"
     >
       <slot>{{ selectedLabel }}</slot> <SvgIcon :icon="ChevronDownIcon" />
     </BaseButton>
@@ -128,7 +135,7 @@ function closeList() {
       <ul
         :inert="!open"
         v-show="open"
-        ref="list"
+        ref="listbox"
         :id="listId"
         class="glass"
         role="listbox"
@@ -141,7 +148,7 @@ function closeList() {
           role="option"
           :aria-selected="value === item.value"
           class="selection-control"
-          :class="{ active: active === index }"
+          :class="{ active: activeIndex === index }"
           @pointerdown.prevent
           @click="choose(index)"
         >

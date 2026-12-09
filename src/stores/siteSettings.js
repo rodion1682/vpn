@@ -1,10 +1,12 @@
 import { referenceData } from '@/services/referenceData'
-import { defineStore } from 'pinia'
+import { defineStore, storeToRefs } from 'pinia'
 import { computed, ref, watch, onWatcherCleanup } from 'vue'
 import { useCurrencyStore } from './currency'
 
 export const useSiteSettings = defineStore('site-settings', () => {
-  const currency = useCurrencyStore()
+  const { selectedCode, status: currencyStatus } =
+    storeToRefs(useCurrencyStore())
+
   const settings = ref(null)
   const status = ref('idle')
   const revision = ref(0)
@@ -12,22 +14,13 @@ export const useSiteSettings = defineStore('site-settings', () => {
     () => settings.value?.support_email?.trim() || '',
   )
 
-  watch(settingsRequest, refreshSettings, { immediate: true })
-
-  function settingsRequest() {
-    return {
-      status: currency.status,
-      code: currency.selectedCode,
-      revision: revision.value,
-    }
-  }
-
-  function refreshSettings({ status, code }) {
+  function refreshSettings() {
     settings.value = null
-    if (status !== 'ready') return
+    if (currencyStatus.value !== 'ready') return
+
     const controller = new AbortController()
     onWatcherCleanup(() => controller.abort())
-    return loadSettings(code, controller.signal)
+    return loadSettings(selectedCode.value, controller.signal)
   }
 
   async function loadSettings(code, signal) {
@@ -45,6 +38,10 @@ export const useSiteSettings = defineStore('site-settings', () => {
   function retry() {
     revision.value++
   }
+
+  watch([currencyStatus, selectedCode, revision], refreshSettings, {
+    immediate: true,
+  })
 
   return { settings, status, supportEmail, retry }
 })

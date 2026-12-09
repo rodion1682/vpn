@@ -31,7 +31,7 @@ const emit = defineEmits(['available'])
 const currency = useCurrencyStore()
 const account = useAccountStore()
 const { selectedCode, status: currencyStatus } = storeToRefs(currency)
-const { t, te, money, country, locale } = useDisplay()
+const { t, money, country, locale, quoteLineLabel } = useDisplay()
 
 const submitButton = ref(null)
 const renewalChanges = ref({})
@@ -228,9 +228,7 @@ async function addToCart() {
 }
 
 function renewalLineLabel(kind) {
-  const fallback = te('quote_line_' + kind)
-    ? t('quote_line_' + kind)
-    : t('quote_line_other')
+  const fallback = quoteLineLabel(kind)
   if (
     previewState.value !== 'ready' ||
     preview.value?.lines?.filter(line => line.kind === kind).length !== 1

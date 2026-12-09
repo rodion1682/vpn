@@ -22,12 +22,18 @@ export function useDisplay() {
     return regions.value.of(row.country_code) || row.country_name
   }
 
+  function quoteLineLabel(kind) {
+    const key = 'quote_line_' + kind
+    return t(te(key) ? key : 'quote_line_other')
+  }
+
   return {
     t,
     te,
     locale,
     money: value => formatPrice(value, locale.value) || t('common_empty'),
     country,
+    quoteLineLabel,
     months: number => unit.value.format(number),
   }
 }

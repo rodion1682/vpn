@@ -26,6 +26,7 @@ export function cartItemConfiguration(row) {
 
 export function quoteItems(rows) {
   const result = []
+  const locationIds = new Set()
   let locations
 
   for (const row of rows) {
@@ -39,9 +40,9 @@ export function quoteItems(rows) {
       locations = { type: item.type, location_ids: [] }
       result.push(locations)
     }
-    locations.location_ids = [
-      ...new Set([...locations.location_ids, ...(item.location_ids ?? [])]),
-    ]
+    for (const id of item.location_ids ?? []) locationIds.add(id)
   }
+
+  if (locations) locations.location_ids = [...locationIds]
   return result
 }
