@@ -7,6 +7,13 @@ import { useCurrencyStore } from '@/stores/currency'
 const pollInterval = 2500
 const pollDuration = 120000
 
+const paymentLabels = {
+  paid: 'credited',
+  failed: 'failed',
+  expired: 'paymentExpired',
+  pending: 'pending',
+}
+
 export function useTopUpStatus() {
   const route = useRoute()
   const currencyStore = useCurrencyStore()
@@ -16,14 +23,6 @@ export function useTopUpStatus() {
   const balanceFailed = ref(false)
   const payment = ref(null)
   const revision = ref(0)
-  const labels = {
-    paid: 'credited',
-    failed: 'failed',
-    expired: 'paymentExpired',
-    pending: 'pending',
-  }
-
-  watch(paymentRequest, refreshPayment, { immediate: true })
 
   function paymentRequest() {
     return {
@@ -35,7 +34,9 @@ export function useTopUpStatus() {
     }
   }
 
-  function refreshPayment({ id, type, currencyStatus, currency }) {
+  function refreshPayment(request) {
+    const { id, type, currencyStatus, currency } = request
+
     resetPayment(currencyStatus)
     if (currencyStatus !== 'ready') return
     if (
@@ -82,11 +83,13 @@ export function useTopUpStatus() {
         signal,
       })
       if (signal.aborted) return
-      status.value = labels[row.status]
+      status.value = paymentLabels[row.status]
       payment.value = row
       if (!status.value) throw new Error('Invalid status')
-      const pending = row.status === 'pending'
-      if (pending && Date.now() + pollInterval <= poll.deadline) {
+
+      const shouldPollAgain =
+        row.status === 'pending' && Date.now() + pollInterval <= poll.deadline
+      if (shouldPollAgain) {
         poll.timer = setTimeout(() => pollPayment(poll), pollInterval)
       } else {
         await loadBalance(currency, signal)
@@ -110,6 +113,8 @@ export function useTopUpStatus() {
     if (currencyStore.status === 'error') return currencyStore.loadCurrencies()
     return revision.value++
   }
+
+  watch(paymentRequest, refreshPayment, { immediate: true })
 
   return { state, status, funds, balanceFailed, payment, reload }
 }

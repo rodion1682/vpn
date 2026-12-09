@@ -23,7 +23,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['remove', 'remove-selection', 'change-subscription'])
 
-const { t, money, country, locale } = useDisplay()
+const { t, money, country, dayAndMonth } = useDisplay()
 const { data: subscription } = useAccountResource(() =>
   props.addOns ? '/subscription' : null,
 )
@@ -66,7 +66,7 @@ function itemIcon(item) {
   return CartIcon
 }
 
-function trafficSize(megabytes, gigabytes) {
+function trafficGigabytes(megabytes, gigabytes) {
   return megabytes != null ? megabytes / 1024 : gigabytes
 }
 
@@ -80,7 +80,7 @@ function itemTitle(item) {
   }
   if (item.type === 'add_devices' && item.device_limit)
     return t('cart_lines_device_limit', { value: item.device_limit })
-  const size = trafficSize(item.traffic_mb, item.traffic_gb)
+  const size = trafficGigabytes(item.traffic_mb, item.traffic_gb)
   if (item.type === 'change_traffic_package' && size)
     return t('cart_lines_traffic', { value: trafficLabel(size) })
   return t('cart_action_' + item.type)
@@ -94,7 +94,10 @@ function itemDetail(item) {
 
   const sub = subscription.value
   if (item.type === 'change_traffic_package' && sub) {
-    const previous = trafficSize(sub.traffic_package_mb, sub.traffic_package_gb)
+    const previous = trafficGigabytes(
+      sub.traffic_package_mb,
+      sub.traffic_package_gb,
+    )
     if (previous)
       return t('cart_lines_previous', { value: trafficLabel(previous) })
   }
@@ -106,7 +109,7 @@ function itemDetail(item) {
   const details = [cities, item.tier]
   if (item.type !== 'add_devices' && item.device_limit)
     details.push(t('common_ticket_devices', item.device_limit))
-  const size = trafficSize(item.traffic_mb, item.traffic_gb)
+  const size = trafficGigabytes(item.traffic_mb, item.traffic_gb)
   if (item.type !== 'change_traffic_package' && size)
     details.push(trafficLabel(size))
   return details.filter(Boolean).join(' · ')
@@ -117,17 +120,12 @@ function validUntil(item) {
 
   if (!sub || !props.addOns) return ''
 
-  const date =
-    item.type === 'add_traffic' ? sub.traffic?.resets_at : sub.expires_at
-
+  const trafficTopUp = item.type === 'add_traffic'
+  const date = trafficTopUp ? sub.traffic?.resets_at : sub.expires_at
   if (!date) return ''
 
-  const end = new Date(date).toLocaleDateString(locale.value, {
-    day: 'numeric',
-    month: 'long',
-  })
-
-  return item.type !== 'add_traffic' && sub.days_left != null
+  const end = dayAndMonth(date)
+  return !trafficTopUp && sub.days_left != null
     ? t('cart_lines_for_period', {
         days: t('account_days', sub.days_left),
         end,

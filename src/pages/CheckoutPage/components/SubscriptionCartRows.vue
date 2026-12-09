@@ -46,6 +46,9 @@ const tier = computed(() =>
     tier => tier.tier === selection.value.tier,
   ),
 )
+const period = computed(
+  () => periodLabel(plan.value) || plan.value?.name || selection.value.period,
+)
 const canChange = computed(() =>
   Boolean(props.removeLabel && props.item.type === 'new_subscription'),
 )
@@ -169,7 +172,7 @@ function removeCountry(location) {
 <template>
   <CheckoutRow
     :title="t('cart_action_' + item.type)"
-    :detail="periodLabel(plan) || plan?.name || selection.period"
+    :detail="period"
     :icon="CartIcon"
     :amount="amountFor('plan')"
     :remove-label="removeLabel"

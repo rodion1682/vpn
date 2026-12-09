@@ -15,6 +15,11 @@ function draftSelectionKey(draft) {
   return draft && JSON.stringify([draft.config, draft.promoCode])
 }
 
+function checkoutErrorMessage(error) {
+  if (checkoutErrors.has(error.code)) return 'common_' + error.code
+  return error.status === 422 ? 'common_validation_failed' : 'common_error'
+}
+
 export function useCheckout() {
   const currencyStore = useCurrencyStore()
   const checkout = useCheckoutResources(currencyStore)
@@ -49,12 +54,7 @@ export function useCheckout() {
       return
     }
     checkout.shortfall.value = error.details?.shortfall
-    if (checkoutErrors.has(error.code)) {
-      message.value = 'common_' + error.code
-    } else {
-      message.value =
-        error.status === 422 ? 'common_validation_failed' : 'common_error'
-    }
+    message.value = checkoutErrorMessage(error)
   }
 
   async function applyDraft() {

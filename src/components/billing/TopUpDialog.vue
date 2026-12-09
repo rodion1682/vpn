@@ -17,6 +17,16 @@ import PaymentMethodOptions from './PaymentMethodOptions.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { CloseIcon, InfoIcon, LockIcon } from '@/components/icons'
 
+const payerFields = new Set([
+  'first_name',
+  'last_name',
+  'address',
+  'city',
+  'zip_code',
+  'country',
+  'phone',
+])
+
 const emit = defineEmits(['closed'])
 const props = defineProps({
   methods: { type: Array, required: true },
@@ -24,14 +34,15 @@ const props = defineProps({
 })
 
 const { t, money, locale } = useDisplay()
+const currencies = useCurrencyStore()
+const site = useSiteSettings()
+
 const modal = ref(null)
 const amount = ref('')
 const method = ref('')
 const busy = ref(false)
 const message = ref('')
 const invalid = ref([])
-const currencies = useCurrencyStore()
-const site = useSiteSettings()
 const suggested = ref(null)
 const shortfall = ref(null)
 const amountField = ref(null)
@@ -57,13 +68,29 @@ const minor = computed(() =>
     : NaN,
 )
 
+const currencyTitle = computed(() =>
+  currency.value
+    ? new Intl.DisplayNames(locale.value, { type: 'currency' }).of(
+        currency.value,
+      ) +
+      ' · ' +
+      currency.value
+    : '',
+)
+const payable = computed(() =>
+  Number.isSafeInteger(minor.value) && minor.value > 0 && currency.value
+    ? money({ amount: minor.value, currency: currency.value })
+    : '',
+)
+const amountOutOfRange = computed(
+  () =>
+    props.limits &&
+    Number.isSafeInteger(minor.value) &&
+    (minor.value < props.limits.min_amount.amount ||
+      minor.value > props.limits.max_amount.amount),
+)
+
 let live = true
-
-onScopeDispose(() => {
-  live = false
-})
-
-watch(paymentOptions, resetPaymentFields, { immediate: true })
 
 function paymentOptions() {
   return {
@@ -99,34 +126,8 @@ function focusAmount() {
   amountField.value?.focus()
 }
 
-defineExpose({ showModal })
-
-const currencyTitle = computed(() =>
-  currency.value
-    ? new Intl.DisplayNames(locale.value, { type: 'currency' }).of(
-        currency.value,
-      ) +
-      ' · ' +
-      currency.value
-    : '',
-)
-const payable = computed(() =>
-  Number.isSafeInteger(minor.value) && minor.value > 0 && currency.value
-    ? money({ amount: minor.value, currency: currency.value })
-    : '',
-)
-
 function paymentErrorMessage(error, fields) {
-  const payerFields = [
-    'first_name',
-    'last_name',
-    'address',
-    'city',
-    'zip_code',
-    'country',
-    'phone',
-  ]
-  if (error.status === 422 && fields.some(field => payerFields.includes(field)))
+  if (error.status === 422 && fields.some(field => payerFields.has(field)))
     return 'common_short_form_unavailable'
   if (error.code === 'email_not_verified' || error.code === 'validation_failed')
     return 'common_' + error.code
@@ -134,21 +135,9 @@ function paymentErrorMessage(error, fields) {
   return 'common_error'
 }
 
-const amountOutOfRange = computed(
-  () =>
-    props.limits &&
-    Number.isSafeInteger(minor.value) &&
-    (minor.value < props.limits.min_amount.amount ||
-      minor.value > props.limits.max_amount.amount),
-)
-
 async function submit() {
-  if (
-    busy.value ||
-    !props.limits ||
-    !props.methods.some(row => row.code === method.value)
-  )
-    return
+  const hasPaymentMethod = props.methods.some(row => row.code === method.value)
+  if (busy.value || !props.limits || !hasPaymentMethod) return
   if (!Number.isSafeInteger(minor.value) || amountOutOfRange.value) {
     amountChecked.value = true
     await nextTick()
@@ -178,6 +167,14 @@ async function submit() {
     busy.value = false
   }
 }
+
+watch(paymentOptions, resetPaymentFields, { immediate: true })
+
+onScopeDispose(() => {
+  live = false
+})
+
+defineExpose({ showModal })
 </script>
 <template>
   <dialog
