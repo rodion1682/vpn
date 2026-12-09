@@ -553,6 +553,8 @@
   "deposits_date": "Дата",
   "deposits_method": "Способ",
   "deposits_invoice": "Инвойс",
+  "deposits_download": "Скачать",
+  "deposits_order_reference": "№{number}",
   "order_details_item": "Позиция заказа",
   "country_picker_base_countries": "Базовых стран:",
   "country_picker_collapse": "Свернуть список",

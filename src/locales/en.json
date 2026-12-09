@@ -553,6 +553,8 @@
   "deposits_date": "Date",
   "deposits_method": "Method",
   "deposits_invoice": "Invoice",
+  "deposits_download": "Download",
+  "deposits_order_reference": "#{number}",
   "order_details_item": "Order item",
   "country_picker_base_countries": "Included countries:",
   "country_picker_collapse": "Collapse list",
