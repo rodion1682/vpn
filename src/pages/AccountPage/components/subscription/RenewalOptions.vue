@@ -24,7 +24,7 @@ const emit = defineEmits(['change'])
 
 const account = useAccountStore()
 const { selectedCode } = storeToRefs(useCurrencyStore())
-const { t, money, country } = useDisplay()
+const { t, money, country, monthlyOptionPrice } = useDisplay()
 const catalog = ref(null)
 const status = ref('loading')
 const revision = ref(0)
@@ -242,9 +242,7 @@ function renewalChanges() {
             >
               <b>{{ row.label }}</b>
               <small v-if="row.price">{{
-                row.price.amount
-                  ? '+' + money(row.price) + t('prices_per_month')
-                  : t('prices_included')
+                monthlyOptionPrice(row.price)
               }}</small>
             </BaseRadio>
           </fieldset>
@@ -357,7 +355,7 @@ function renewalChanges() {
             >
               <b>{{ row.label }}</b>
               <small v-if="row.price?.amount">{{
-                '+' + money(row.price) + t('prices_per_month')
+                monthlyOptionPrice(row.price)
               }}</small>
             </BaseRadio>
           </fieldset>

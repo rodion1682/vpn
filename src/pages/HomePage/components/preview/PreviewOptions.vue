@@ -11,7 +11,7 @@ import { useBuilder } from '@/stores/subscriptionBuilder'
 import { periodLabel, trafficLabel } from '@/utils/subscriptionCatalog'
 
 const store = useBuilder()
-const { t, money, country } = useDisplay()
+const { t, money, country, monthlyOptionPrice } = useDisplay()
 
 const devices = computed(() =>
   store.options.device_limits.map(row => ({
@@ -80,9 +80,7 @@ const traffic = computed(() =>
           <strong>{{ tier.name }}</strong>
           <small
             ><b v-if="tier.price_per_month">{{
-              tier.price_per_month.amount
-                ? '+' + money(tier.price_per_month) + t('prices_per_month')
-                : t('prices_included')
+              monthlyOptionPrice(tier.price_per_month)
             }}</b>
             {{ tier.description || tier.features?.[0] }}</small
           >

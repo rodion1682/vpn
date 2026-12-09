@@ -26,7 +26,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['selection'])
 
-const { t, money, country } = useDisplay()
+const { t, country, monthlyOptionPrice } = useDisplay()
 const currency = useCurrencyStore()
 const { selectedCode, status: currencyStatus } = storeToRefs(currency)
 
@@ -85,15 +85,16 @@ const trafficPackages = computed(() => {
         (row.gb === currentTraffic.value ||
           row.gb * 1024 !== queued.value.trafficMb),
     )
-    .map(row => ({
-      value: row.gb,
-      label: row.price_per_month?.amount
-        ? trafficLabel(row.gb) +
-          ' · +' +
-          money(row.price_per_month) +
-          t('prices_per_month')
-        : trafficLabel(row.gb),
-    }))
+    .map(row => {
+      const label = trafficLabel(row.gb)
+      const price = row.price_per_month
+      return {
+        value: row.gb,
+        label: price?.amount
+          ? label + ' · ' + monthlyOptionPrice(price)
+          : label,
+      }
+    })
   if (
     Number.isFinite(currentTraffic.value) &&
     !packages.some(row => row.value === currentTraffic.value)
@@ -181,16 +182,20 @@ async function loadOptions() {
     const data = await referenceData('/catalog/options', selectedCode.value)
     if (controller.signal.aborted) return
     catalog.value = catalogOptions(data)
-    if (!tiers.value.some(row => row.value === tier.value && row.enabled))
-      tier.value = currentTier.value
-    if (!deviceLimits.value.some(row => row.value === devices.value))
-      devices.value = currentDevices.value
-    if (!trafficPackages.value.some(row => row.value === traffic.value))
-      traffic.value = currentTraffic.value
+    resetUnavailableChoices()
     status.value = 'ready'
   } catch {
     if (!controller.signal.aborted) status.value = 'error'
   }
+}
+
+function resetUnavailableChoices() {
+  if (!tiers.value.some(row => row.value === tier.value && row.enabled))
+    tier.value = currentTier.value
+  if (!deviceLimits.value.some(row => row.value === devices.value))
+    devices.value = currentDevices.value
+  if (!trafficPackages.value.some(row => row.value === traffic.value))
+    traffic.value = currentTraffic.value
 }
 
 function requestCountryCatalog(section) {
@@ -254,12 +259,6 @@ function resolveSelection() {
   return result
 }
 
-function monthlyPrice(price) {
-  return price.amount
-    ? '+' + money(price) + t('prices_per_month')
-    : t('prices_included')
-}
-
 function retry() {
   if (currencyStatus.value === 'error') currency.loadCurrencies()
   else revision.value++
@@ -318,7 +317,9 @@ function retryCountries() {
             <small v-if="row.queued" class="queued-note">{{
               t('account_upgrade_in_cart')
             }}</small>
-            <small v-else-if="row.price">{{ monthlyPrice(row.price) }}</small>
+            <small v-else-if="row.price">{{
+              monthlyOptionPrice(row.price)
+            }}</small>
           </BaseRadio>
         </fieldset>
       </div>
@@ -342,7 +343,9 @@ function retryCountries() {
             <small v-if="row.queued" class="queued-note">{{
               t('account_upgrade_in_cart')
             }}</small>
-            <small v-else-if="row.price">{{ monthlyPrice(row.price) }}</small>
+            <small v-else-if="row.price">{{
+              monthlyOptionPrice(row.price)
+            }}</small>
           </BaseRadio>
         </fieldset>
       </div>

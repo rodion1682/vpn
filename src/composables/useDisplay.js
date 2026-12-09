@@ -18,6 +18,16 @@ export function useDisplay() {
       }),
   )
 
+  function money(value) {
+    return formatPrice(value, locale.value) || t('common_empty')
+  }
+
+  function monthlyOptionPrice(price) {
+    return price.amount
+      ? '+' + money(price) + t('prices_per_month')
+      : t('prices_included')
+  }
+
   function country(row) {
     return regions.value.of(row.country_code) || row.country_name
   }
@@ -46,7 +56,8 @@ export function useDisplay() {
     t,
     te,
     locale,
-    money: value => formatPrice(value, locale.value) || t('common_empty'),
+    money,
+    monthlyOptionPrice,
     country,
     dayAndMonth,
     fullDate,
