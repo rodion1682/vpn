@@ -146,7 +146,7 @@ async function copy(key) {
           <time v-if="row.created_at" :datetime="row.created_at">{{
             dayAndMonth(row.created_at)
           }}</time>
-          <span v-else>—</span>
+          <span v-else>-</span>
           <div>
             <span class="reward-status" :class="row.status">{{
               rewardLabels[row.status] || row.status
@@ -157,7 +157,7 @@ async function copy(key) {
           </div>
           <b>{{
             row.status === 'cancelled'
-              ? '—'
+              ? '-'
               : (row.status === 'credited' ? '+' : '') + money(row.reward)
           }}</b>
         </article>

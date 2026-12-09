@@ -174,21 +174,21 @@ async function confirmRemoval(device, event) {
         ><i v-if="device.app" class="app-mark" aria-hidden="true">{{
           device.app[0]
         }}</i
-        >{{ device.app || '—' }}</span
+        >{{ device.app || '-' }}</span
       >
       <span class="device-meta"
         ><small>{{ t('common_selected') }}</small
         ><time v-if="device.added_at" :datetime="device.added_at">{{
           dayAndMonth(device.added_at)
         }}</time
-        ><template v-else>—</template></span
+        ><template v-else>-</template></span
       >
       <span class="device-meta"
         ><small>{{ t('device_list_last_seen') }}</small
         ><time v-if="device.last_seen_at" :datetime="device.last_seen_at">{{
           dayAndMonth(device.last_seen_at)
         }}</time
-        ><template v-else>—</template></span
+        ><template v-else>-</template></span
       >
       <BaseButton
         class="remove-device"

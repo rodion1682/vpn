@@ -174,7 +174,7 @@ const { state, data, retry } = useAccountResource(endpoint)
               v-if="apiFeatures.depositHistory"
               :data-label="t('deposits_number')"
             >
-              <b>{{ row.order_nr || row.transaction_id || '—' }}</b>
+              <b>{{ row.order_nr || row.transaction_id || '-' }}</b>
               <small v-if="row.order_nr && row.transaction_id">
                 {{ t('deposits_transaction_id') }} {{ row.transaction_id }}
               </small>
@@ -201,7 +201,7 @@ const { state, data, retry } = useAccountResource(endpoint)
                   />{{
                     paymentLabels[row.payment_method] ||
                     row.payment_method ||
-                    '—'
+                    '-'
                   }}</span
                 >
               </td>
@@ -224,7 +224,7 @@ const { state, data, retry } = useAccountResource(endpoint)
                 :path="'/deposit/download/' + encodeURIComponent(row.id)"
                 :filename="'deposit-' + row.id"
               />
-              <span v-else>—</span>
+              <span v-else>-</span>
             </td>
           </tr>
         </tbody>
