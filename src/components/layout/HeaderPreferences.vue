@@ -14,6 +14,10 @@ const currencyOptions = computed(() =>
   })),
 )
 const selected = computed(() => currency.displayCurrency)
+const selectedLabel = computed(() => {
+  const { symbol } = selected.value
+  return symbol ? symbol + ' ' + currency.selectedCode : currency.selectedCode
+})
 const rateLabel = computed(() => {
   const rate = Number(selected.value?.value)
   if (!Number.isFinite(rate) || rate <= 0) return undefined
@@ -38,11 +42,7 @@ const uniqueSymbol = computed(
       :title="rateLabel"
       :options="currencyOptions"
       :model-value="currency.selectedCode"
-      :value-label="
-        selected?.symbol
-          ? selected.symbol + ' ' + currency.selectedCode
-          : currency.selectedCode
-      "
+      :value-label="selectedLabel"
       @update:model-value="currency.selectCurrency"
     >
       <span>

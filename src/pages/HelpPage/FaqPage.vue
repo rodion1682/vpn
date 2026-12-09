@@ -18,6 +18,11 @@ const tabs = computed(() => [
 
 const search = ref('')
 const category = ref('all')
+
+function categoryLabel(category) {
+  const key = 'site_filters_' + category
+  return te(key) ? t(key) : category
+}
 </script>
 <template>
   <main class="public-page faq-page">
@@ -35,9 +40,7 @@ const category = ref('all')
             variant="pill"
             :aria-pressed="category === tab"
             @click="category = tab"
-            >{{
-              te('site_filters_' + tab) ? t('site_filters_' + tab) : tab
-            }}</BaseButton
+            >{{ categoryLabel(tab) }}</BaseButton
           >
         </div>
         <BaseInput

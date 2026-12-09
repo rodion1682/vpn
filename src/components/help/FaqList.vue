@@ -15,17 +15,15 @@ const faq = useFaqStore()
 
 faq.load()
 
-const filtered = computed(() =>
-  faq.questions
-    .filter(
-      row =>
-        (props.category === 'all' || props.category === row.category) &&
-        (row.question + ' ' + row.answer)
-          .toLowerCase()
-          .includes(props.query.trim().toLowerCase()),
-    )
-    .slice(0, props.compact ? 5 : undefined),
-)
+const filtered = computed(() => {
+  const category = props.category
+  const query = props.query.trim().toLowerCase()
+  const matches = faq.questions.filter(row => {
+    if (category !== 'all' && category !== row.category) return false
+    return (row.question + ' ' + row.answer).toLowerCase().includes(query)
+  })
+  return props.compact ? matches.slice(0, 5) : matches
+})
 </script>
 <template>
   <div class="help-list" :class="{ compact }">

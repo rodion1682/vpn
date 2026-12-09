@@ -10,7 +10,6 @@ import SiteLogo from './SiteLogo.vue'
 import SiteNavigation from './SiteNavigation.vue'
 import { useAuth } from '@/stores/auth'
 import { useSiteSettings } from '@/stores/siteSettings'
-
 import { useSocialLinksStore } from '@/stores/socialLinks'
 import { useAccountStore } from '@/stores/accountOverview'
 import { useCurrencyStore } from '@/stores/currency'
@@ -24,9 +23,16 @@ const { t, money } = useDisplay()
 const menu = ref(null)
 const site = useSiteSettings()
 const socialLinks = useSocialLinksStore()
-const cabinetFunds = computed(
-  () => account.balanceForHeader(currency.selectedCode)?.balance,
-)
+const routePath = computed(() => route.fullPath)
+const mobileAccount = computed(() => {
+  if (!auth.loggedIn) return { to: '/login', label: t('common_sign_in') }
+
+  const accountLabel = t('common_account')
+  if (!route.meta.cabinet) return { to: '/account', label: accountLabel }
+
+  const funds = account.balanceForHeader(currency.selectedCode)?.balance
+  return { to: '/account/top-ups', label: funds ? money(funds) : accountLabel }
+})
 
 socialLinks.load()
 
@@ -44,7 +50,11 @@ function closeFromKeyboard() {
   menu.value.querySelector('summary')?.focus()
 }
 
-watch(() => route.fullPath, closeMenu)
+function closeOnNavigationClick(event) {
+  if (event.target.closest('a')) closeMenu()
+}
+
+watch(routePath, closeMenu)
 
 onMounted(() => document.addEventListener('pointerdown', closeFromOutside))
 onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
@@ -63,23 +73,8 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
     <div class="header-actions">
       <HeaderPreferences class="desktop-prefs" />
       <HeaderAccountLinks class="desktop-account" />
-      <RouterLink
-        class="mobile-account"
-        :to="
-          auth.loggedIn
-            ? route.meta.cabinet
-              ? '/account/top-ups'
-              : '/account'
-            : '/login'
-        "
-      >
-        {{
-          auth.loggedIn
-            ? route.meta.cabinet && cabinetFunds
-              ? money(cabinetFunds)
-              : t('common_account')
-            : t('common_sign_in')
-        }}
+      <RouterLink class="mobile-account" :to="mobileAccount.to">
+        {{ mobileAccount.label }}
       </RouterLink>
       <details
         v-disclosure
@@ -97,11 +92,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', closeFromOutside))
           <SiteNavigation
             class="glass mobile-links"
             :aria-label="t('common_main_navigation')"
-            @click="
-              event => {
-                if (event.target.closest('a')) closeMenu()
-              }
-            "
+            @click="closeOnNavigationClick"
           >
             <HeaderPreferences class="menu-prefs" />
             <HeaderAccountLinks class="menu-account" />

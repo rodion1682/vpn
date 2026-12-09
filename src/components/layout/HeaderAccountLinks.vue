@@ -19,30 +19,41 @@ const displayName = computed(() => {
   const user = account.user || auth.user
   return user?.first_name || user?.name?.split(' ')[0] || ''
 })
-const currentUser = computed(() => {
+const publicUser = computed(() => {
   const accountUser = account.state === 'ready' ? account.user : null
   return auth.user || accountUser
 })
 
 const publicInitial = computed(() => {
-  const user = currentUser.value
+  const user = publicUser.value
   return (user?.first_name || user?.name || '').slice(0, 1)
 })
 
 const headerBalance = computed(() => {
   if (!auth.loggedIn) return null
-  if (route.meta.cabinet) return account.balanceForHeader(currency.selectedCode)
-  if (
-    account.state !== 'ready' ||
-    account.user?.id == null ||
-    currentUser.value?.id !== account.user.id ||
-    account.balanceState !== 'ready' ||
-    currency.status !== 'ready' ||
-    account.balanceCurrency !== currency.selectedCode ||
-    account.balance?.currency !== currency.selectedCode
-  )
-    return null
-  return { balance: account.balance, label: 'balance' }
+  const code = currency.selectedCode
+  if (route.meta.cabinet) return account.balanceForHeader(code)
+
+  const ownsBalance =
+    account.state === 'ready' &&
+    account.user?.id != null &&
+    publicUser.value?.id === account.user.id
+  if (!ownsBalance) return null
+
+  const hasLoadedBalance =
+    account.balanceState === 'ready' &&
+    currency.status === 'ready' &&
+    account.balanceCurrency === code &&
+    account.balance?.currency === code
+  return hasLoadedBalance
+    ? { balance: account.balance, label: 'balance' }
+    : null
+})
+
+const cartLabel = computed(() => {
+  const count = account.displayedCartCount
+  const label = t('account_cart')
+  return count ? label + ' · ' + t('account_cart_positions', count) : label
 })
 </script>
 
@@ -65,17 +76,7 @@ const headerBalance = computed(() => {
       >
     </div>
     <template v-if="$route.meta.cabinet && auth.loggedIn">
-      <RouterLink
-        class="header-cart"
-        to="/checkout"
-        :aria-label="
-          account.displayedCartCount
-            ? t('account_cart') +
-              ' · ' +
-              t('account_cart_positions', account.displayedCartCount)
-            : t('account_cart')
-        "
-      >
+      <RouterLink class="header-cart" to="/checkout" :aria-label="cartLabel">
         <SvgIcon :icon="CartIcon" />
         <small
           v-if="account.displayedCartCount"
