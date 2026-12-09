@@ -215,15 +215,6 @@ function barHeight(bytes) {
           dayAndMonth(slots.at(-1).date)
         }}</time>
       </div>
-      <details v-disclosure>
-        <summary>{{ t('account_daily') }}</summary>
-        <div>
-          <div v-for="day in data.daily" :key="day.date" class="key-row">
-            <time :datetime="day.date">{{ dayAndMonth(day.date) }}</time>
-            <b>{{ dayAmount(day.bytes) }}</b>
-          </div>
-        </div>
-      </details>
     </template>
     <p v-else>{{ t('common_empty') }}</p>
   </section>
@@ -398,7 +389,6 @@ function barHeight(bytes) {
   justify-content: space-between;
   color: var(--muted);
   font-size: 0.76rem;
-  margin-bottom: 16px;
 }
 
 .chart-plot {
