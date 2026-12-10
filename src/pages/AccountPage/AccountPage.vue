@@ -248,10 +248,6 @@ const steps = computed(() => [
   gap: 8px;
   margin-top: 18px;
 }
-.account-grid :deep(.funds-row .covered)::before {
-  content: '✓';
-  margin-right: 8px;
-}
 @media (max-width: 820px) {
   .account-grid > :deep(.renewal-panel) {
     padding: 22px;
