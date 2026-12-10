@@ -136,7 +136,7 @@
   "common_missing": "Page not found",
   "common_lang": "Language",
   "common_currency": "Currency",
-  "common_currency_rate": "Exchange rate: 1 EUR = {amount} {currency}",
+  "common_currency_rate": "Exchange rate: 1 {base} = {amount} {currency}",
   "quote_line_plan": "Subscription term",
   "quote_line_tier": "Tier",
   "quote_line_devices": "Device limit",

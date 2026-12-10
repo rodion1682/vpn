@@ -9,18 +9,14 @@ const fallbackCurrency = {
   value: Number(import.meta.env.VITE_FALLBACK_CURRENCY_VALUE),
 }
 
-function defaultCurrency(currencies) {
-  return (
-    currencies.find(item => item.default) ||
-    currencies.find(item => item.code === fallbackCurrency.code) ||
-    currencies[0]
-  )
-}
-
 export const useCurrencyStore = defineStore('currency', () => {
   const currencies = ref([])
   const selectedCode = ref(localStorage.getItem(storageKey) || '')
   const status = ref('idle')
+
+  const baseCurrency = computed(() =>
+    currencies.value.find(item => item.default === true),
+  )
   const displayCurrency = computed(
     () =>
       currencies.value.find(item => item.code === selectedCode.value) ||
@@ -44,7 +40,12 @@ export const useCurrencyStore = defineStore('currency', () => {
       const available = await referenceData('/currencies')
       currencies.value = available
       if (!hasCurrency(selectedCode.value)) {
-        selectCurrency(defaultCurrency(available).code)
+        const initialCurrency =
+          baseCurrency.value ||
+          available.find(item => item.code === fallbackCurrency.code) ||
+          available[0]
+        selectedCode.value = initialCurrency.code
+        localStorage.removeItem(storageKey)
       }
       status.value = 'ready'
     } catch {
@@ -56,6 +57,7 @@ export const useCurrencyStore = defineStore('currency', () => {
     currencies,
     selectedCode,
     displayCurrency,
+    baseCurrency,
     status,
     selectCurrency,
     loadCurrencies,

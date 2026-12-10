@@ -19,10 +19,12 @@ const selectedLabel = computed(() => {
   return symbol ? symbol + ' ' + currency.selectedCode : currency.selectedCode
 })
 const rateLabel = computed(() => {
+  const base = currency.baseCurrency
   const rate = Number(selected.value?.value)
-  if (!Number.isFinite(rate) || rate <= 0) return undefined
+  if (!base || !Number.isFinite(rate) || rate <= 0) return undefined
 
   return t('common_currency_rate', {
+    base: base.code,
     amount: n(rate, { maximumFractionDigits: 8 }),
     currency: selected.value.code,
   })

@@ -136,7 +136,7 @@
   "common_missing": "Страница не найдена",
   "common_lang": "Язык",
   "common_currency": "Валюта",
-  "common_currency_rate": "Курс: 1 EUR = {amount} {currency}",
+  "common_currency_rate": "Курс: 1 {base} = {amount} {currency}",
   "quote_line_plan": "Срок подписки",
   "quote_line_tier": "Тариф",
   "quote_line_devices": "Лимит устройств",
