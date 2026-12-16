@@ -149,7 +149,6 @@ textarea {
   display: block;
   width: 100%;
   margin-top: 8px;
-  resize: vertical;
   background: var(--field-fill, #0c1525);
   border: 1px solid var(--line);
   border-radius: 14px;

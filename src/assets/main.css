@@ -53,6 +53,9 @@ input,
 select {
   font: inherit;
 }
+textarea {
+  resize: none;
+}
 input[type='number'] {
   appearance: textfield;
 }

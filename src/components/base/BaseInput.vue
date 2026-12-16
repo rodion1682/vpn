@@ -220,7 +220,6 @@ defineExpose({
 }
 .field-textarea {
   display: block;
-  resize: vertical;
   font: inherit;
 }
 .field-heading {
