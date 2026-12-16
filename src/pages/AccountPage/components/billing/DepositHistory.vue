@@ -26,7 +26,7 @@ const page = ref(1)
 const search = ref('')
 const filters = ref({
   status: '',
-  transaction_id: '',
+  order_nr: '',
   amount_min: '',
   amount_max: '',
   date_from: '',
@@ -105,7 +105,7 @@ function queueSearch() {
 }
 
 function applySearch() {
-  applyFilters({ transaction_id: search.value.trim() })
+  applyFilters({ order_nr: search.value.trim().replace(/^№\s*/, '') })
 }
 
 function applyFilters(updates) {
@@ -163,11 +163,11 @@ function depositDateTime(value) {
         <BaseInput
           v-model="search"
           type="search"
-          :aria-label="t('deposits_transaction_id')"
-          :placeholder="t('deposits_transaction_id')"
+          :aria-label="t('deposits_order_number')"
+          :placeholder="t('deposits_order_number')"
           :validate-success="false"
           enterkeyhint="search"
-          maxlength="255"
+          maxlength="32"
         />
       </BaseForm>
       <DepositRangeFilter
@@ -258,19 +258,7 @@ function depositDateTime(value) {
                 <b v-if="row.order_nr" :title="row.order_nr">{{
                   t('deposits_order_reference', { number: row.order_nr })
                 }}</b>
-                <b v-else :title="row.transaction_id">{{
-                  row.transaction_id || '-'
-                }}</b>
-                <small
-                  :title="row.transaction_id"
-                  v-if="
-                    row.order_nr &&
-                    row.transaction_id &&
-                    row.transaction_id !== row.order_nr
-                  "
-                >
-                  {{ t('deposits_transaction_id') }} {{ row.transaction_id }}
-                </small>
+                <b v-else>-</b>
               </td>
               <td role="cell" :data-label="t('deposits_date')">
                 <time :datetime="row.created_at">{{
@@ -489,14 +477,8 @@ function depositDateTime(value) {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-.deposit-number small {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 0.72rem;
-}
 @container (width >= 700px) {
-  .deposit-number :is(b, small) {
+  .deposit-number b {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;

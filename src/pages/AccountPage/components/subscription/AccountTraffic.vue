@@ -7,6 +7,7 @@ import { createDebugTrafficData } from '@/config/debugTraffic'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import AddOnCard from './AddOnCard.vue'
+import { trafficLabel } from '@/utils/subscriptionCatalog'
 import {
   bytesPerGigabyte,
   bytesPerMegabyte,
@@ -111,7 +112,9 @@ function barHeight(bytes) {
               transform="rotate(-90 50 50)"
             />
           </svg>
-          <strong>{{ gigabyteLabel(summary.remaining_bytes) }}</strong>
+          <strong>{{
+            trafficLabel(summary.remaining_bytes / bytesPerGigabyte)
+          }}</strong>
           <small>{{ t('account_available') }}</small>
         </div>
         <div class="period-details">
@@ -122,11 +125,11 @@ function barHeight(bytes) {
           <div class="period-values">
             <div class="key-row">
               <span>{{ t('account_used') }}</span>
-              <b>{{ gigabyteLabel(summary.used_bytes) }}</b>
+              <b>{{ trafficLabel(summary.used_bytes / bytesPerGigabyte) }}</b>
             </div>
             <div class="key-row">
               <span>{{ t('account_limit') }}</span>
-              <b>{{ gigabyteLabel(summary.limit_bytes) }}</b>
+              <b>{{ trafficLabel(summary.limit_bytes / bytesPerGigabyte) }}</b>
             </div>
             <div v-if="summary.resets_at" class="key-row">
               <span>{{ t('account_traffic_reset') }}</span>

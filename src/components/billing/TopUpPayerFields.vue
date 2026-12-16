@@ -5,6 +5,7 @@ import { useDisplay } from '@/composables/useDisplay'
 defineProps({
   values: { type: Object, required: true },
   invalid: { type: Array, required: true },
+  requiredFields: { type: Array, required: true },
 })
 const emit = defineEmits(['edit'])
 
@@ -81,7 +82,14 @@ const fields = [
           :format-message="field.format ? t(field.format) : undefined"
           :model-value="values[field.name] || ''"
           :aria-invalid="invalid.includes(field.name)"
-          required
+          :required="requiredFields.includes(field.name)"
+          :error="
+            invalid.includes(field.name) &&
+            requiredFields.includes(field.name) &&
+            !values[field.name]?.trim()
+              ? t('field_validation_required')
+              : undefined
+          "
           @update:model-value="emit('edit', field.name, $event)"
         />
       </div>

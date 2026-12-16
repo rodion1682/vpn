@@ -44,6 +44,7 @@ const method = ref('')
 const busy = ref(false)
 const message = ref('')
 const invalid = ref([])
+const requiredPayerFields = ref([])
 const suggested = ref(null)
 const shortfall = ref(null)
 const amountField = ref(null)
@@ -130,6 +131,7 @@ function showModal(initial = null, isShortfall = false) {
   shortfall.value = isShortfall ? initial : null
   resetAmount()
   if (!modal.value.open) {
+    requiredPayerFields.value = []
     openPayer()
     modal.value.showModal()
   }
@@ -181,11 +183,12 @@ async function submit() {
 
   const token = sessionToken()
   const isCurrent = () => live && token === sessionToken()
+  const billing = payerDetails()
   const body = {
     amount: amountInMinorUnits.value,
     currency: currency.value,
     payment_method: method.value,
-    ...payerDetails(),
+    ...Object.fromEntries(Object.entries(billing).filter(([, value]) => value)),
   }
 
   rememberBilling()
@@ -195,6 +198,14 @@ async function submit() {
   } catch (error) {
     if (!isCurrent()) return
     invalid.value = error.fields || []
+    if (error.status === 422) {
+      const missing = invalid.value.filter(
+        field => Object.hasOwn(billing, field) && !billing[field],
+      )
+      requiredPayerFields.value = [
+        ...new Set([...requiredPayerFields.value, ...missing]),
+      ]
+    }
     message.value = paymentErrorMessage(error)
     if (invalid.value.length) nextTick(focusInvalidField)
   } finally {
@@ -332,6 +343,7 @@ defineExpose({ showModal })
           <TopUpPayerFields
             :values="payer"
             :invalid="invalid"
+            :required-fields="requiredPayerFields"
             @edit="changePayer"
           />
           <BaseNotice

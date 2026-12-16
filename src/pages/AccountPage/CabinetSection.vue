@@ -11,6 +11,7 @@ import CabinetLogout from './components/CabinetLogout.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
 import { LogoutIcon } from '@/components/icons'
 import ClientConnection from './components/connection/ClientConnection.vue'
+import AppQrLogin from './components/connection/AppQrLogin.vue'
 import AccountDevices from './components/subscription/AccountDevices.vue'
 import AccountTraffic from './components/subscription/AccountTraffic.vue'
 import AccountReferrals from './components/referrals/AccountReferrals.vue'
@@ -79,6 +80,7 @@ function profileSubtitle(user) {
       }}</CabinetLogout
     >
   </header>
+  <AppQrLogin v-if="section === 'connect'" />
   <AccountTopUps v-if="section === 'top-ups'" />
   <AccountProfile v-else-if="section === 'profile'" />
   <AccountReferrals v-else-if="section === 'referrals'" />

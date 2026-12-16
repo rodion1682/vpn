@@ -4,23 +4,30 @@ import { computed } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useAccountStore } from '@/stores/accountOverview'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
+import { bytesPerGigabyte } from '../../utils/trafficChart'
 
-const { t, dayAndMonth, gigabyteNumber } = useDisplay()
+const { t, dayAndMonth } = useDisplay()
 const account = useAccountStore()
 const sub = computed(() => account.subscription)
 
+const usage = computed(() => sub.value?.traffic)
 const used = computed(() =>
-  sub.value?.traffic?.used_bytes == null
+  usage.value?.used_bytes == null
     ? null
-    : gigabyteNumber(sub.value.traffic.used_bytes),
+    : trafficLabel(usage.value.used_bytes / bytesPerGigabyte),
+)
+const trafficLimit = computed(() =>
+  usage.value?.limit_bytes == null
+    ? trafficLabel(sub.value?.traffic_package_gb)
+    : trafficLabel(usage.value.limit_bytes / bytesPerGigabyte),
 )
 const included = computed(
   () => sub.value?.locations?.filter(row => row.is_included).length ?? 0,
 )
 const availableTraffic = computed(() =>
-  sub.value?.traffic?.remaining_bytes == null
+  usage.value?.remaining_bytes == null
     ? ''
-    : gigabyteNumber(sub.value.traffic.remaining_bytes) + ' ' + t('common_gb'),
+    : trafficLabel(usage.value.remaining_bytes / bytesPerGigabyte),
 )
 </script>
 <template>
@@ -113,14 +120,12 @@ const availableTraffic = computed(() =>
       </template>
       <template v-else-if="key === 'traffic'">
         <b v-if="used !== null" class="compact-detail"
-          >{{ used }} / {{ trafficLabel(sub.traffic_package_gb) }}</b
+          >{{ used }} / {{ trafficLimit }}</b
         >
         <b :class="{ 'full-detail': used !== null }">{{
           used === null
-            ? trafficLabel(sub.traffic_package_gb)
-            : used +
-              (' ' + t('overview_counts_of') + ' ') +
-              trafficLabel(sub.traffic_package_gb)
+            ? trafficLimit
+            : used + (' ' + t('overview_counts_of') + ' ') + trafficLimit
         }}</b>
         <progress
           v-if="sub.traffic?.limit_bytes > 0"
