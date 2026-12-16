@@ -16,12 +16,13 @@ import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 const { t } = useI18n()
 const site = useSiteSettings()
 
-const captchaKey = computed(
-  () =>
-    site.settings?.recaptcha_site_key ||
-    import.meta.env.VITE_RECAPTCHA_SITE_KEY ||
-    '',
-)
+const captchaKey = computed(() => {
+  const settings = site.settings
+  if (settings && Object.hasOwn(settings, 'recaptcha_site_key'))
+    return settings.recaptcha_site_key ?? ''
+
+  return import.meta.env.VITE_RECAPTCHA_SITE_KEY || ''
+})
 
 const icons = {
   company: DocumentIcon,

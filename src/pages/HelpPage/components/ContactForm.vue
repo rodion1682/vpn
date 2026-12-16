@@ -1,17 +1,22 @@
 <script setup>
 import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseForm from '@/components/base/BaseForm.vue'
-import { computed, nextTick, reactive, ref } from 'vue'
+import { computed, nextTick, onScopeDispose, reactive, ref } from 'vue'
 import { api } from '@/services/apiClient'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import BaseFieldFeedback from '@/components/base/BaseFieldFeedback.vue'
 import BaseFormError from '@/components/base/BaseFormError.vue'
 import TermsConsent from '@/components/help/TermsConsent.vue'
 import RecaptchaField from './RecaptchaField.vue'
+import { requestContactCaptcha } from '../utils/contactCaptcha'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps({ siteKey: String, supportEmail: String })
+
+const controller = new AbortController()
+onScopeDispose(() => controller.abort())
+
+const messageLimit = 5000
 
 const { t } = useI18n()
 
@@ -28,21 +33,15 @@ const sentTo = ref('')
 const ticket = ref('')
 const heading = ref(null)
 const successHeading = ref(null)
-const token = ref('')
-const captchaRequired = ref(false)
-const captchaState = ref('loading')
-const captcha = ref(null)
+const captchaFailure = ref('')
 const busy = ref(false)
 const notice = ref('')
 const invalid = ref([])
 
 const captchaKey = computed(() => props.siteKey?.trim() || '')
-const validCaptchaKey = computed(() =>
-  /^[A-Za-z0-9_-]{40}$/.test(captchaKey.value),
-)
-const captchaUnavailable = computed(
+const captchaMisconfigured = computed(
   () =>
-    !validCaptchaKey.value || ['loading', 'error'].includes(captchaState.value),
+    Boolean(captchaKey.value) && !/^[A-Za-z0-9_-]{40}$/.test(captchaKey.value),
 )
 
 async function anotherMessage() {
@@ -52,34 +51,62 @@ async function anotherMessage() {
   heading.value?.focus()
 }
 
-async function showConfirmation(response) {
-  sentTo.value = form.email
+async function showConfirmation(email, response) {
+  sentTo.value = email
   ticket.value = response?.ticket_number ?? response?.ticket_id ?? ''
   Object.assign(form, emptyForm)
-  token.value = ''
   await nextTick()
   successHeading.value?.focus()
 }
 
+function contactPayload() {
+  return {
+    name: [form.first_name, form.last_name].join(' '),
+    email: form.email,
+    topic: form.subject || null,
+    message: form.message,
+    consent: form.terms_accepted,
+  }
+}
+
 async function submit() {
-  if (busy.value || captchaUnavailable.value) return
-  captchaRequired.value = !token.value
-  if (captchaRequired.value || !form.terms_accepted) return
+  if (busy.value || captchaMisconfigured.value || !form.terms_accepted) return
+
+  const body = contactPayload()
+  const key = captchaKey.value
   busy.value = true
   notice.value = ''
   invalid.value = []
-  let captchaRejected = false
+  captchaFailure.value = ''
   try {
+    if (key) {
+      try {
+        body.recaptcha_token = await requestContactCaptcha(key)
+      } catch {
+        if (!controller.signal.aborted)
+          captchaFailure.value = 'captcha_load_failed'
+        return
+      }
+    }
+    if (controller.signal.aborted || key !== captchaKey.value) return
+
     const response = await api('/contact-us', {
       method: 'POST',
-      body: { ...form, recaptcha_token: token.value },
+      body,
+      signal: controller.signal,
     })
-    await showConfirmation(response)
+    if (controller.signal.aborted) return
+    if (response?.sent !== true) throw new Error('Invalid contact response')
+
+    await showConfirmation(body.email, response)
   } catch (error) {
+    if (controller.signal.aborted) return
+
     const fields = error.fields || []
-    captchaRejected = fields.includes('recaptcha_token')
+    if (fields.includes('recaptcha_token'))
+      captchaFailure.value = 'captcha_rejected'
     invalid.value = fields.filter(field => field !== 'recaptcha_token')
-    if (!captchaRejected || invalid.value.length) {
+    if (!captchaFailure.value || invalid.value.length) {
       notice.value =
         error.status === 422
           ? 'contact_form_validation'
@@ -87,7 +114,6 @@ async function submit() {
     }
   } finally {
     busy.value = false
-    captcha.value?.reset(captchaRejected ? 'rejected' : 'ready')
   }
 }
 </script>
@@ -134,7 +160,7 @@ async function submit() {
         autocomplete="given-name"
         required
         maxlength="64"
-        :aria-invalid="invalid.includes('first_name')"
+        :aria-invalid="invalid.includes('name')"
       />
       <BaseInput
         v-model.trim="form.last_name"
@@ -142,7 +168,7 @@ async function submit() {
         autocomplete="family-name"
         required
         maxlength="64"
-        :aria-invalid="invalid.includes('last_name')"
+        :aria-invalid="invalid.includes('name')"
       />
     </div>
     <BaseInput
@@ -161,9 +187,8 @@ async function submit() {
     <BaseInput
       v-model.trim="form.subject"
       :label="t('site_subject')"
-      maxlength="180"
-      required
-      :aria-invalid="invalid.includes('subject')"
+      maxlength="255"
+      :aria-invalid="invalid.includes('topic')"
     />
     <BaseInput
       id="contact-message"
@@ -173,55 +198,41 @@ async function submit() {
       aria-describedby="contact-length"
       rows="5"
       required
-      maxlength="2000"
+      :maxlength="messageLimit"
       :aria-invalid="invalid.includes('message')"
     >
       <template #label-action>
-        <small id="contact-length">{{ form.message.length }} / 2000</small>
+        <small id="contact-length"
+          >{{ form.message.length }} / {{ messageLimit }}</small
+        >
       </template>
     </BaseInput>
     <TermsConsent
       v-model="form.terms_accepted"
-      :invalid="invalid.includes('terms_accepted')"
+      :invalid="invalid.includes('consent')"
     />
-    <RecaptchaField
-      v-if="validCaptchaKey"
-      :key="captchaKey"
-      ref="captcha"
-      v-model="token"
-      v-model:state="captchaState"
-      :site-key="captchaKey"
-    />
+    <RecaptchaField v-if="captchaKey && !captchaMisconfigured" />
     <BaseNotice
-      v-else
+      v-if="captchaMisconfigured || captchaFailure"
       tone="error"
-      :title="t('contact_form_unavailable')"
-      :message="captchaKey ? t('captcha_configuration_error') : undefined"
-    />
-    <BaseFieldFeedback
-      v-if="
-        validCaptchaKey && captchaState === 'ready' && !token && captchaRequired
+      :title="
+        t(captchaMisconfigured ? 'contact_form_unavailable' : captchaFailure)
       "
-      error
-      role="alert"
-    >
-      {{ t('field_validation_captcha') }}
-    </BaseFieldFeedback>
+      :message="
+        captchaMisconfigured ? t('captcha_configuration_error') : undefined
+      "
+    />
     <BaseButton
       variant="primary"
       type="submit"
-      :disabled="busy || captchaUnavailable"
+      :disabled="busy || captchaMisconfigured"
       >{{
         busy ? t('contact_form_sending') : t('contact_form_send')
       }}</BaseButton
     >
 
     <a
-      v-if="
-        (!validCaptchaKey || captchaState === 'error') &&
-        !notice &&
-        supportEmail
-      "
+      v-if="(captchaMisconfigured || captchaFailure) && !notice && supportEmail"
       :href="'mailto:' + supportEmail"
       >{{ supportEmail }}</a
     >
