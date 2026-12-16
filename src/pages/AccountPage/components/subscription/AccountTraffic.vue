@@ -2,8 +2,6 @@
 import CabinetSkeleton from '@/pages/AccountPage/components/CabinetSkeleton.vue'
 import SelectionMark from '@/components/base/SelectionMark.vue'
 import { computed, ref, watch } from 'vue'
-import { config } from '@/config'
-import { createDebugTrafficData } from '@/config/debugTraffic'
 import { useAccountResource } from '@/composables/useAccountResource'
 import { useDisplay } from '@/composables/useDisplay'
 import AddOnCard from './AddOnCard.vue'
@@ -18,16 +16,9 @@ import {
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 
 const { t, locale, dayAndMonth, gigabyteNumber } = useDisplay()
-const preview = import.meta.env.DEV && config.use_debug_traffic_data
-const debugTraffic = preview ? createDebugTrafficData() : null
-const {
-  data: apiData,
-  state: apiState,
-  retry,
-} = useAccountResource(preview ? null : '/subscription/traffic?days=30')
-
-const data = computed(() => debugTraffic ?? apiData.value)
-const state = computed(() => (preview ? 'ready' : apiState.value))
+const { data, state, retry } = useAccountResource(
+  '/subscription/traffic?days=30',
+)
 
 const days = computed(() => data.value?.daily)
 const summary = computed(() => data.value?.summary)
@@ -118,10 +109,7 @@ function barHeight(bytes) {
           <small>{{ t('account_available') }}</small>
         </div>
         <div class="period-details">
-          <span class="eyebrow"
-            ><i></i
-            >{{ t(preview ? 'site_preview' : 'account_traffic_period') }}</span
-          >
+          <span class="eyebrow"><i></i>{{ t('account_traffic_period') }}</span>
           <div class="period-values">
             <div class="key-row">
               <span>{{ t('account_used') }}</span>

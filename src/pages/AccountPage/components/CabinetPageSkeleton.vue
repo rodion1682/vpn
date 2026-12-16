@@ -8,6 +8,19 @@ const hero = { layout: 'hero', action: true }
 const table = { layout: 'rows', count: 4 }
 const review = { layout: 'rows', count: 2, action: true }
 const layouts = {
+  buy: [
+    {
+      grid: 'account-grid',
+      panels: [{ layout: 'options', count: 5, columns: 5 }, review],
+    },
+    { panels: [table] },
+  ],
+  checkout: [{ grid: 'account-grid', panels: [table, summary] }],
+  'top-ups': [
+    { grid: 'account-grid', panels: [hero, summary] },
+    { panels: [table] },
+  ],
+  more: [{ panels: [summary, table] }],
   overview: [
     { grid: 'account-grid', panels: [hero, summary] },
     { grid: 'skeleton-tiles', panels: Array(4).fill({ layout: 'summary' }) },
@@ -60,7 +73,7 @@ const layouts = {
   <div class="cabinet-page-skeleton" role="status">
     <span class="sr-only">{{ $t('common_loading') }}</span>
     <div
-      v-for="(group, index) in layouts[page]"
+      v-for="(group, index) in layouts[page] ?? layouts.overview"
       :key="index"
       class="skeleton-group"
       :class="group.grid"

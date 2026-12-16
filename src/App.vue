@@ -1,5 +1,6 @@
 <script setup>
 import BaseLoadError from '@/components/base/BaseLoadError.vue'
+import InitialPageSkeleton from '@/components/layout/InitialPageSkeleton.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
 import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -16,6 +17,16 @@ const auth = useAuth()
 const site = useSiteSettings()
 const route = useRoute()
 const router = useRouter()
+const initialRoute = router.resolve(router.options.history.location)
+
+const initialNavigation = computed(() => route.matched.length === 0)
+const initialCabinet = computed(
+  () => initialNavigation.value && auth.loggedIn && initialRoute.meta.cabinet,
+)
+const cabinet = computed(() => initialCabinet.value || route.meta.cabinet)
+const skeletonPage = computed(() =>
+  initialCabinet.value ? initialRoute.name?.replace(/^account-/, '') : '',
+)
 
 const googleTag = computed(() => {
   if (!route.name || route.query.token) return null
@@ -60,7 +71,7 @@ onUnmounted(() => {
     class="app-frame"
     :class="{
       'home-frame': route.name === 'home',
-      'cabinet-frame': route.meta.cabinet,
+      'cabinet-frame': cabinet,
     }"
   >
     <SiteHeader />
@@ -74,10 +85,14 @@ onUnmounted(() => {
       class="site-error"
       @retry="currency.loadCurrencies"
     />
+    <InitialPageSkeleton
+      v-if="initialNavigation && !failedRoute"
+      :cabinet-page="skeletonPage"
+    />
     <RouterView
-      v-if="!route.meta.auth || auth.loggedIn"
+      v-else-if="!route.meta.auth || auth.loggedIn"
       :key="route.meta.cabinet ? 'cabinet' : route.path"
     />
-    <SiteFooter v-if="!route.meta.cabinet" />
+    <SiteFooter v-if="!cabinet" />
   </div>
 </template>
