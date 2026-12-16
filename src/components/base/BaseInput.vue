@@ -267,6 +267,9 @@ defineExpose({
   color: #91a2c6;
   opacity: 1;
 }
+.base-input:focus:where(:not([aria-invalid='true'])) {
+  background-color: var(--field-focus-fill);
+}
 .base-input:focus {
   outline: 2px solid #6f9cff;
   outline-offset: 1px;

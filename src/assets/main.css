@@ -27,6 +27,7 @@
   --muted: #acb7cf;
   --cyan: #87e9ff;
   --focus-ring: #a6c4ff;
+  --field-focus-fill: #0b1228;
   --line: rgb(179 214 255 / 17%);
   --glass: linear-gradient(130deg, rgb(29 44 66 / 92%), rgb(12 22 42 / 94%));
   font-family: 'Inter Variable', Inter, Arial, sans-serif;

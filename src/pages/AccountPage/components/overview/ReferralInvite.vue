@@ -94,6 +94,9 @@ async function copyCode() {
   background: #ffffff0d;
   gap: 6px;
 }
+.invite-code:has(input:focus) {
+  background-color: var(--field-focus-fill);
+}
 .invite-code input {
   min-width: 0;
   width: 100%;
