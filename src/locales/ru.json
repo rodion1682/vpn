@@ -147,7 +147,7 @@
   "common_open_summary": "Открыть итог заказа",
   "common_empty_cart": "Выберите параметры подписки в конструкторе.",
   "common_confirm_replace": "Корзина обновится по выбранным параметрам",
-  "common_use_config": "Перенести выбор в корзину",
+  "checkout_replace_cart": "Заменить содержимое корзины",
   "common_return_account": "Открыть кабинет",
   "common_panel_error": "Данные подключения временно недоступны.",
   "common_apps_missing": "Список приложений пока пуст.",

@@ -159,13 +159,21 @@ function showShortfallDialog() {
             <span>{{ t('common_total') }}</span>
             <strong>{{ money(selection.total) }}</strong>
           </div>
+          <BaseAsyncNotice v-if="busy && !cart?.items.length" state="loading" />
           <BaseButton
+            v-else
             variant="primary"
             wide
             :disabled="busy"
             @click="applyDraft"
           >
-            {{ t('common_use_config') }}
+            {{
+              t(
+                cart?.items.length
+                  ? 'checkout_replace_cart'
+                  : 'account_add_to_cart',
+              )
+            }}
           </BaseButton>
         </template>
         <OrderBreakdown

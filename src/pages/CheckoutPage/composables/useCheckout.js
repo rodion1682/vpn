@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useCurrencyStore } from '@/stores/currency'
 import { useCheckoutResources } from './useCheckoutResources'
 import { useCheckoutPromo } from './useCheckoutPromo'
@@ -35,6 +35,8 @@ export function useCheckout() {
   const busy = ref(false)
   const message = ref('')
 
+  let triedAutomaticAdd = false
+
   async function runAction(action) {
     if (busy.value) return
     busy.value = true
@@ -62,6 +64,19 @@ export function useCheckout() {
     }
     checkout.shortfall.value = error.details?.shortfall
     message.value = checkoutErrorMessage(error)
+  }
+
+  function addDraftToEmptyCart() {
+    if (triedAutomaticAdd || checkout.state.value !== 'ready') return
+    if (
+      !checkout.draft.value ||
+      checkout.pending.value ||
+      checkout.cart.value?.items.length !== 0
+    )
+      return
+
+    triedAutomaticAdd = true
+    return runAction(applyDraft)
   }
 
   async function applyDraft() {
@@ -122,6 +137,8 @@ export function useCheckout() {
     await checkout.request('/auth/email/resend', { method: 'POST' })
     return 'common_sent'
   }
+
+  watch(checkout.state, addDraftToEmptyCart, { immediate: true })
 
   return {
     cart: checkout.cart,

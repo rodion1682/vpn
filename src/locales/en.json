@@ -147,7 +147,7 @@
   "common_open_summary": "Open order summary",
   "common_empty_cart": "Choose your subscription options in the builder.",
   "common_confirm_replace": "Your cart will use your selected options",
-  "common_use_config": "Use selection in cart",
+  "checkout_replace_cart": "Replace cart contents",
   "common_return_account": "Open account",
   "common_panel_error": "Connection details are temporarily unavailable.",
   "common_apps_missing": "No clients are listed.",

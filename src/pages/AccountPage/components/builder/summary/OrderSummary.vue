@@ -56,7 +56,7 @@ function edit(id) {
   scrollToSection(document.getElementById(id), { center: true })
 }
 
-function checkout() {
+function addToCart() {
   if (!store.quote || !store.valid) return
   saveCheckoutDraft({
     config: store.config,
@@ -111,13 +111,9 @@ function checkout() {
       variant="primary"
       wide
       :disabled="!store.quote"
-      @click="checkout"
+      @click="addToCart"
     >
-      {{
-        store.quote
-          ? t('common_buy_for', { price: quotePrice })
-          : t('common_buy')
-      }}
+      {{ t('account_add_to_cart') }}
       <SvgIcon :icon="ArrowRightIcon" />
     </BaseButton>
     <p class="fine">
@@ -148,9 +144,9 @@ function checkout() {
       variant="primary"
       small
       :disabled="!store.quote"
-      @click="checkout"
+      @click="addToCart"
     >
-      {{ t('common_buy') }} <SvgIcon :icon="ArrowUpRightIcon" />
+      {{ t('account_add_to_cart') }} <SvgIcon :icon="ArrowUpRightIcon" />
     </BaseButton>
   </div>
 </template>
