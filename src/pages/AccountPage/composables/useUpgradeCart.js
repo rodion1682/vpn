@@ -5,7 +5,6 @@ import { clearCheckoutDraft, hasPendingPurchase } from '@/storage/checkout'
 import { useAccountStore } from '@/stores/accountOverview'
 import { useCurrencyStore } from '@/stores/currency'
 import { isPayableTotal } from '@/utils/formatPrice'
-import { isSubscriptionItem } from '@/utils/orderItems'
 import { remainingUpgrades } from '../utils/queuedUpgrades'
 
 export function useUpgradeCart(selection, { quoteBeforeWrite = false } = {}) {
@@ -16,7 +15,6 @@ export function useUpgradeCart(selection, { quoteBeforeWrite = false } = {}) {
   const message = ref('')
   const saved = ref(0)
   const cart = ref(null)
-  const replacement = ref(null)
 
   const messageTone = computed(() => {
     if (
@@ -31,15 +29,7 @@ export function useUpgradeCart(selection, { quoteBeforeWrite = false } = {}) {
   })
   const controller = new AbortController()
 
-  const selectionKey = computed(() =>
-    JSON.stringify([currency.selectedCode, selection.value]),
-  )
-  const replacing = computed(
-    () => replacement.value?.selection === selectionKey.value,
-  )
-
   function resetAttempt() {
-    replacement.value = null
     retryPending.value = false
     message.value = ''
   }
@@ -55,21 +45,6 @@ export function useUpgradeCart(selection, { quoteBeforeWrite = false } = {}) {
     message.value = status
   }
 
-  function confirmReplacement(items, selection) {
-    const subscriptionItems = items.filter(isSubscriptionItem)
-    if (!subscriptionItems.length) return true
-
-    const cart = JSON.stringify(subscriptionItems)
-    if (
-      replacement.value?.selection === selection &&
-      replacement.value.cart === cart
-    )
-      return true
-
-    replacement.value = { selection, cart }
-    return false
-  }
-
   async function addUpgrades() {
     if (busy.value || !selection.value.length) return
     if (hasPendingPurchase()) {
@@ -78,7 +53,6 @@ export function useUpgradeCart(selection, { quoteBeforeWrite = false } = {}) {
     }
 
     const items = selection.value
-    const key = selectionKey.value
     const code = currency.selectedCode
     const token = sessionToken()
     const { signal } = controller
@@ -102,13 +76,10 @@ export function useUpgradeCart(selection, { quoteBeforeWrite = false } = {}) {
       const pending = remainingUpgrades(items, currentCart.items)
       if (!pending.length) {
         publishCart(currentCart)
-        replacement.value = null
         finishAdding('account_upgrade_already_queued')
         return true
       }
-      if (!confirmReplacement(currentCart.items, key)) return
 
-      replacement.value = null
       if (quoteBeforeWrite) {
         const quote = await api('/orders/quote', {
           ...request,
@@ -153,7 +124,6 @@ export function useUpgradeCart(selection, { quoteBeforeWrite = false } = {}) {
     retryPending,
     message,
     messageTone,
-    replacing,
     saved,
     cart,
   }

@@ -62,7 +62,7 @@ const openUpgrade = toRef(props, 'openUpgrade')
 const countriesOpen = ref(false)
 const countriesStarted = ref(false)
 const countriesId = useId()
-const { message, messageTone, replacing, running, selection, waiting } = direct
+const { message, messageTone, running, selection, waiting } = direct
 const directBusy = computed(
   () => countryEditor.value?.busy === true || cartState.value !== 'ready',
 )
@@ -441,7 +441,7 @@ function renewalChanges() {
           v-if="countriesStarted"
           ref="countryEditor"
           :cart-items="cartItems"
-          :blocked="running || replacing || cartState !== 'ready'"
+          :blocked="running || cartState !== 'ready'"
           @cart-updated="updateCart"
         />
       </BaseDisclosurePanel>
@@ -531,25 +531,17 @@ function renewalChanges() {
           to="/checkout"
           >{{ t('account_cart') }}</BaseButton
         >
-        <BaseNotice
-          v-if="replacing"
-          :title="t('account_upgrade_replace_exclusive')"
-        />
-        <BaseNotice
-          v-else-if="message"
-          :tone="messageTone"
-          :title="t(message)"
-        />
+        <BaseNotice v-if="message" :tone="messageTone" :title="t(message)" />
         <div
-          v-if="replacing || (message && selection.length && !running)"
+          v-if="message && selection.length && !running"
           class="renew-cart-actions"
         >
           <BaseButton
-            v-if="replacing || message !== 'account_upgrade_finish_purchase'"
+            v-if="message !== 'account_upgrade_finish_purchase'"
             :disabled="directBusy"
             @click="direct.retryUpgrade"
           >
-            {{ t(replacing ? 'account_replace' : 'common_retry') }}
+            {{ t('common_retry') }}
           </BaseButton>
           <BaseButton variant="link" @click="direct.cancelUpgrade">{{
             t('account_cancel')

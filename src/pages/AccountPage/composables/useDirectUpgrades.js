@@ -57,11 +57,7 @@ export function useDirectUpgrades(currency) {
         waiting.value = rest
         selection.value = [item]
         if (await cart.addUpgrades()) continue
-        if (
-          cart.replacing.value ||
-          !waiting.value.some(next => next.type === item.type)
-        )
-          return
+        if (!waiting.value.some(next => next.type === item.type)) return
         cart.resetAttempt()
       }
       if (isCurrent()) selection.value = []

@@ -39,7 +39,6 @@ const {
   retryPending,
   message,
   messageTone,
-  replacing,
   saved,
   cart: savedCart,
 } = useUpgradeCart(selection)
@@ -53,10 +52,9 @@ const showCart = computed(
     ].includes(message.value),
 )
 
-const submitLabel = computed(() => {
-  if (replacing.value) return 'account_replace'
-  return retryPending.value ? 'common_retry' : 'account_upgrade_add_to_cart'
-})
+const submitLabel = computed(() =>
+  retryPending.value ? 'common_retry' : 'account_upgrade_add_to_cart',
+)
 
 defineExpose({ busy })
 
@@ -106,11 +104,7 @@ function updateSelection(items, withQueuedPremium) {
           t('account_upgrade_queued_premium')
         }}</small>
       </template>
-      <BaseNotice
-        v-if="replacing"
-        :title="t('account_upgrade_replace_exclusive')"
-      />
-      <BaseNotice v-else-if="message" :tone="messageTone" :title="t(message)" />
+      <BaseNotice v-if="message" :tone="messageTone" :title="t(message)" />
       <BaseButton
         variant="primary"
         wide
