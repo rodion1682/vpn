@@ -33,9 +33,10 @@ export function useCheckout() {
   const promo = useCheckoutPromo(checkout, currencyStore)
   const purchase = useCheckoutPurchase(checkout, promo, currencyStore)
   const busy = ref(false)
+  const applyingDraft = ref(false)
   const message = ref('')
 
-  let triedAutomaticAdd = false
+  let triedAutomaticApply = false
 
   async function runAction(action) {
     if (busy.value) return
@@ -66,16 +67,11 @@ export function useCheckout() {
     message.value = checkoutErrorMessage(error)
   }
 
-  function addDraftToEmptyCart() {
-    if (triedAutomaticAdd || checkout.state.value !== 'ready') return
-    if (
-      !checkout.draft.value ||
-      checkout.pending.value ||
-      checkout.cart.value?.items.length !== 0
-    )
-      return
+  function applyDraftOnEntry() {
+    if (triedAutomaticApply || checkout.state.value !== 'ready') return
+    if (!checkout.draft.value || checkout.pending.value) return
 
-    triedAutomaticAdd = true
+    triedAutomaticApply = true
     return runAction(applyDraft)
   }
 
@@ -84,9 +80,14 @@ export function useCheckout() {
     if (!selection || checkout.pending.value) return
 
     const submittedSelection = draftSelectionKey(selection)
-    await replaceSubscription(selection.config)
-    if (draftSelectionKey(checkout.draft.value) === submittedSelection)
-      checkout.discardDraft()
+    applyingDraft.value = true
+    try {
+      await replaceSubscription(selection.config)
+      if (draftSelectionKey(checkout.draft.value) === submittedSelection)
+        checkout.discardDraft()
+    } finally {
+      applyingDraft.value = false
+    }
   }
 
   async function updateCart(path, options) {
@@ -138,7 +139,7 @@ export function useCheckout() {
     return 'common_sent'
   }
 
-  watch(checkout.state, addDraftToEmptyCart, { immediate: true })
+  watch(checkout.state, applyDraftOnEntry, { immediate: true })
 
   return {
     cart: checkout.cart,
@@ -155,6 +156,7 @@ export function useCheckout() {
     price: promo.price,
     retryPromo: promo.retryPromo,
     busy,
+    applyingDraft,
     message,
     applyDraft: () => runAction(applyDraft),
     changeSubscription,

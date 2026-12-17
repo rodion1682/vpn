@@ -30,6 +30,7 @@ const {
   balance,
   state,
   busy,
+  applyingDraft,
   message,
   shortfall,
   draft,
@@ -45,6 +46,10 @@ const {
 } = useCheckout()
 
 const selection = computed(() => (pending.value ? null : draft.value))
+
+const panelState = computed(() =>
+  applyingDraft.value ? 'loading' : state.value,
+)
 
 const cartSelection = computed(() =>
   selection.value && state.value === 'draft-promo-rate-limited'
@@ -113,7 +118,7 @@ function showShortfallDialog() {
     <CartItems
       :cart="cart"
       :cart-name="cartName"
-      :state="state === 'draft-promo-rate-limited' ? 'ready' : state"
+      :state="panelState === 'draft-promo-rate-limited' ? 'ready' : panelState"
       :add-ons="addOns"
       :can-remove="!pending"
       :selection="cartSelection"
@@ -127,7 +132,7 @@ function showShortfallDialog() {
         {{ addOns ? t('checkout_screen_total') : t('common_summary_total') }}
       </h2>
       <BaseNotice
-        v-if="state === 'draft-promo-rate-limited'"
+        v-if="panelState === 'draft-promo-rate-limited'"
         tone="error"
         :title="t('common_too_many_requests')"
         :message="t('promo_remove_to_continue')"
@@ -140,8 +145,8 @@ function showShortfallDialog() {
         </template>
       </BaseNotice>
       <BaseAsyncNotice
-        v-else-if="state !== 'ready'"
-        :state="state"
+        v-else-if="panelState !== 'ready'"
+        :state="panelState"
         @retry="reload"
       >
         <template #loading>
@@ -154,26 +159,17 @@ function showShortfallDialog() {
           <b>{{ money(balance) }}</b>
         </div>
         <template v-if="selection">
-          <p v-if="cart?.items.length">{{ t('common_confirm_replace') }}</p>
           <div class="key-row selection-total">
             <span>{{ t('common_total') }}</span>
             <strong>{{ money(selection.total) }}</strong>
           </div>
-          <BaseAsyncNotice v-if="busy && !cart?.items.length" state="loading" />
           <BaseButton
-            v-else
             variant="primary"
             wide
             :disabled="busy"
             @click="applyDraft"
           >
-            {{
-              t(
-                cart?.items.length
-                  ? 'checkout_replace_cart'
-                  : 'account_add_to_cart',
-              )
-            }}
+            {{ t('common_retry') }}
           </BaseButton>
         </template>
         <OrderBreakdown
