@@ -8,11 +8,7 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
 import BaseLoadError from '@/components/base/BaseLoadError.vue'
 import SvgIcon from '@/components/icons/SvgIcon.vue'
-import {
-  ArrowUpIcon,
-  ArrowUpRightIcon,
-  ArrowRightIcon,
-} from '@/components/icons/index.js'
+import { ArrowRightIcon } from '@/components/icons/index.js'
 import { computed } from 'vue'
 import SubscriptionBreakdown from '@/components/subscription/SubscriptionBreakdown.vue'
 import { useDisplay } from '@/composables/useDisplay'
@@ -126,10 +122,7 @@ function addToCart() {
   </section>
   <div class="mobile-total glass">
     <BaseButton variant="plain" class="summary-link" @click="edit('summary')">
-      <small
-        >{{ summaryPeriod || t('common_open_summary') }}
-        <SvgIcon :icon="ArrowUpIcon"
-      /></small>
+      <small>{{ summaryPeriod || t('common_open_summary') }} </small>
       <strong
         ><BaseAsyncValue
           :state="store.quoteState"
@@ -146,7 +139,7 @@ function addToCart() {
       :disabled="!store.quote"
       @click="addToCart"
     >
-      {{ t('account_add_to_cart') }} <SvgIcon :icon="ArrowUpRightIcon" />
+      {{ t('account_add_to_cart') }}
     </BaseButton>
   </div>
 </template>
