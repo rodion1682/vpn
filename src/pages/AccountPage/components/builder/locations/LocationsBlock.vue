@@ -203,7 +203,7 @@ function chipName(row) {
         v-if="filtered.length > 6 && !searchTerm"
         ref="expandButton"
         class="expand-countries"
-        variant="text"
+        variant="link"
         aria-controls="builder-locations-list"
         :aria-expanded="expanded"
         @click="expanded = !expanded"
