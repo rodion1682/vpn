@@ -207,6 +207,7 @@
     border-radius: 20px;
   }
   .cabinet-tabs a {
+    color: var(--muted);
     min-width: 0;
     flex: 1 1 auto;
     display: grid;
