@@ -52,8 +52,10 @@ export function useBuilderQuote({ selection, config, availability }) {
       quoteState.value = 'ready'
     } catch (error) {
       if (signal.aborted) return
-      quoteState.value = 'error'
-      invalidPromo.value = Boolean(code && error.fields?.includes('promo_code'))
+      quoteState.value = code && error.status === 429 ? 'rate-limited' : 'error'
+      invalidPromo.value = Boolean(
+        code && error.status !== 429 && error.fields?.includes('promo_code'),
+      )
     }
   }
 

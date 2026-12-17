@@ -16,6 +16,13 @@ function draftSelectionKey(draft) {
 }
 
 function checkoutErrorMessage(error) {
+  if (error.status === 429) return 'common_too_many_requests'
+  if (
+    error.status === 422 &&
+    error.fields?.some(field => /^items\.\d+\.traffic_mb$/.test(field))
+  ) {
+    return 'checkout_traffic_unavailable'
+  }
   if (checkoutErrors.has(error.code)) return 'common_' + error.code
   return error.status === 422 ? 'common_validation_failed' : 'common_error'
 }
@@ -94,9 +101,15 @@ export function useCheckout() {
     return runAction(() => replaceSubscription(config))
   }
 
+  function clearDraftPromo() {
+    promo.promoCode.value = ''
+    checkout.clearDraftPromo()
+  }
+
   function removeDraft() {
     promo.promoCode.value = ''
     checkout.discardDraft()
+    if (checkout.state.value === 'draft-promo-rate-limited') checkout.reload()
   }
 
   function removeCartItem(item) {
@@ -118,6 +131,7 @@ export function useCheckout() {
     draft: checkout.draft,
     pending: checkout.pending,
     reload: checkout.reload,
+    clearDraftPromo,
     promoCode: promo.promoCode,
     invalidPromo: promo.invalidPromo,
     promoState: promo.promoState,

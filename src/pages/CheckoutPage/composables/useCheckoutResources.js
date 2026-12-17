@@ -77,14 +77,31 @@ export function useCheckoutResources(currencyStore) {
       const intent = purchaseForUser(snapshot.user.id)
       const savedDraft = draft.value
       if (!intent && savedDraft && draftNeedsQuote(savedDraft, currency)) {
-        const updatedDraft = await quoteDraft(savedDraft, currency, signal)
+        const updatedDraft = await refreshDraftQuote(
+          savedDraft,
+          currency,
+          signal,
+        )
         if (!isCurrent()) return
-        replaceDraftIfCurrent(savedDraft, updatedDraft)
+        if (!updatedDraft && draft.value === savedDraft) {
+          state.value = 'draft-promo-rate-limited'
+          return
+        }
+        if (updatedDraft) replaceDraftIfCurrent(savedDraft, updatedDraft)
       }
 
       showCheckout(snapshot, intent, currency)
     } catch {
       if (isCurrent()) state.value = 'error'
+    }
+  }
+
+  async function refreshDraftQuote(selection, currency, signal) {
+    try {
+      return await quoteDraft(selection, currency, signal)
+    } catch (error) {
+      if (!selection.promoCode || error.status !== 429) throw error
+      return null
     }
   }
 
@@ -155,6 +172,12 @@ export function useCheckoutResources(currencyStore) {
     else reload()
   }
 
+  function clearDraftPromo() {
+    if (!draft.value?.promoCode) return
+    saveCheckoutDraft({ ...draft.value, promoCode: '', total: null, lines: [] })
+    reload()
+  }
+
   function discardDraft() {
     clearCheckoutDraft()
   }
@@ -180,6 +203,7 @@ export function useCheckoutResources(currencyStore) {
     acceptCart,
     requoteDraft,
     discardDraft,
+    clearDraftPromo,
     reload,
   }
 }

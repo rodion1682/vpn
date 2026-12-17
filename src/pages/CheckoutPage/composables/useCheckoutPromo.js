@@ -54,9 +54,16 @@ export function useCheckoutPromo(checkout, currencyStore) {
       promoState.value = 'ready'
     } catch (error) {
       if (signal.aborted || error.name === 'AbortError') return
+      if (error.status === 429) return markRateLimited()
       invalidPromo.value = error.fields?.includes('promo_code') ?? false
       promoState.value = 'error'
     }
+  }
+
+  function markRateLimited() {
+    promoQuote.value = null
+    invalidPromo.value = false
+    promoState.value = 'rate-limited'
   }
 
   function retryPromo() {
@@ -69,6 +76,7 @@ export function useCheckoutPromo(checkout, currencyStore) {
     invalidPromo,
     price,
     requestQuote,
+    markRateLimited,
     retryPromo,
   }
 }

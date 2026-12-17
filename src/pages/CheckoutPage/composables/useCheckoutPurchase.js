@@ -38,10 +38,11 @@ export function useCheckoutPurchase(checkout, promo, currencyStore) {
     }
     if (
       selection.promoCode &&
-      (await promoQuoteChanged(cart.items, selection))
+      !(await confirmPromoQuote(cart.items, selection))
     ) {
-      promo.retryPromo()
-      return 'common_changed'
+      return promo.promoState.value === 'rate-limited'
+        ? undefined
+        : 'common_changed'
     }
     if (!cart.items.length) {
       checkout.acceptCart(cart, selection.currency)
@@ -120,14 +121,27 @@ export function useCheckoutPurchase(checkout, promo, currencyStore) {
     )
   }
 
-  async function promoQuoteChanged(items, selection) {
-    const quote = await promo.requestQuote(
-      items,
-      selection.promoCode,
-      selection.currency,
-    )
-    if (!selectionIsCurrent(selection)) return true
-    return JSON.stringify(quote.total) !== JSON.stringify(selection.price.total)
+  async function confirmPromoQuote(items, selection) {
+    try {
+      const quote = await promo.requestQuote(
+        items,
+        selection.promoCode,
+        selection.currency,
+      )
+      if (!selectionIsCurrent(selection)) return false
+      if (JSON.stringify(quote.total) === JSON.stringify(selection.price.total))
+        return true
+
+      promo.retryPromo()
+      return false
+    } catch (error) {
+      if (error.name === 'AbortError') throw error
+      if (!selectionIsCurrent(selection)) return false
+      if (error.status !== 429) throw error
+
+      promo.markRateLimited()
+      return false
+    }
   }
 
   return purchase

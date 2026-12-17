@@ -41,9 +41,16 @@ const {
   purchase,
   resend,
   reload,
+  clearDraftPromo,
 } = useCheckout()
 
 const selection = computed(() => (pending.value ? null : draft.value))
+
+const cartSelection = computed(() =>
+  selection.value && state.value === 'draft-promo-rate-limited'
+    ? { ...selection.value, lines: [] }
+    : selection.value,
+)
 const addOns = computed(
   () =>
     !selection.value &&
@@ -106,10 +113,10 @@ function showShortfallDialog() {
     <CartItems
       :cart="cart"
       :cart-name="cartName"
-      :state="state"
+      :state="state === 'draft-promo-rate-limited' ? 'ready' : state"
       :add-ons="addOns"
       :can-remove="!pending"
-      :selection="selection"
+      :selection="cartSelection"
       :busy="busy"
       @remove="removeItem"
       @remove-selection="removeDraft"
@@ -119,7 +126,24 @@ function showShortfallDialog() {
       <h2>
         {{ addOns ? t('checkout_screen_total') : t('common_summary_total') }}
       </h2>
-      <BaseAsyncNotice v-if="state !== 'ready'" :state="state" @retry="reload">
+      <BaseNotice
+        v-if="state === 'draft-promo-rate-limited'"
+        tone="error"
+        :title="t('common_too_many_requests')"
+        :message="t('promo_remove_to_continue')"
+      >
+        <template #actions>
+          <BaseButton @click="clearDraftPromo">{{
+            t('promo_clear')
+          }}</BaseButton>
+          <BaseButton @click="reload">{{ t('common_retry') }}</BaseButton>
+        </template>
+      </BaseNotice>
+      <BaseAsyncNotice
+        v-else-if="state !== 'ready'"
+        :state="state"
+        @retry="reload"
+      >
         <template #loading>
           <CabinetSkeleton layout="rows" :count="2" action />
         </template>

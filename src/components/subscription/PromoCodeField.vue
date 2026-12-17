@@ -46,7 +46,14 @@ function remove() {
 <template>
   <BaseForm class="promo-field" @submit="apply">
     <BaseFormError
-      v-if="rejected"
+      v-if="active && state === 'rate-limited'"
+      :id="errorId"
+      class="promo-error"
+      :title="$t('common_too_many_requests')"
+      :message="$t('promo_remove_to_continue')"
+    />
+    <BaseFormError
+      v-else-if="rejected"
       :id="errorId"
       class="promo-error"
       :message="$t('promo_failed')"
@@ -63,7 +70,9 @@ function remove() {
       :readonly="!!active && !invalid"
       maxlength="32"
       :aria-invalid="rejected"
-      :aria-describedby="rejected ? errorId : undefined"
+      :aria-describedby="
+        rejected || state === 'rate-limited' ? errorId : undefined
+      "
     />
     <BaseButton v-if="!active || invalid" type="submit" :disabled="!canApply">{{
       $t('promo_apply')

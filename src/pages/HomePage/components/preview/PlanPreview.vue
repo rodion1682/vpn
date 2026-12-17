@@ -6,6 +6,7 @@ import { useDisplay } from '@/composables/useDisplay'
 import { useBuilder } from '@/stores/subscriptionBuilder'
 import PreviewOptions from './PreviewOptions.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseNotice from '@/components/base/BaseNotice.vue'
 import BaseAsyncNotice from '@/components/base/BaseAsyncNotice.vue'
 import BaseAsyncValue from '@/components/base/BaseAsyncValue.vue'
 import BaseCountryFlag from '@/components/base/BaseCountryFlag.vue'
@@ -96,6 +97,18 @@ const rows = computed(() => [
           state="error"
           @retry="store.retryQuote"
         />
+        <BaseNotice
+          v-if="store.quoteState === 'rate-limited'"
+          tone="error"
+          :title="t('common_too_many_requests')"
+          :message="t('promo_remove_to_continue')"
+        >
+          <template #actions>
+            <BaseButton @click="store.promoCode = ''">{{
+              t('promo_clear')
+            }}</BaseButton>
+          </template>
+        </BaseNotice>
         <BaseButton variant="primary" wide to="/account/buy"
           >{{ t('site_buy') }} <span aria-hidden="true">→</span></BaseButton
         >
